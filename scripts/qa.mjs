@@ -19,8 +19,8 @@ try{
   assert.ok(ready,"Static preview did not serve the GitHub Pages base path");
   await mkdir("artifacts",{recursive:true});
   browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-
-  const desktop=await browser.newPage({viewport:{width:1365,height:900}});
+  const desktopContext=await browser.newContext({viewport:{width:1365,height:900}});
+  const desktop=await desktopContext.newPage();
   const homeResponse=await desktop.goto(base,{waitUntil:"networkidle"});
   assert.equal(homeResponse?.status(),200);
   assert.ok((await desktop.title()).includes("مکاهوش"));
@@ -37,7 +37,8 @@ try{
     assert.equal(response?.status(),200,`Route failed: ${route}`);
   }
 
-  const mobile=await browser.newPage({viewport:{width:390,height:844}});
+  const mobileContext=await browser.newContext({viewport:{width:390,height:844}});
+  const mobile=await mobileContext.newPage();
   const labResponse=await mobile.goto(base+"lab/",{waitUntil:"networkidle"});
   assert.equal(labResponse?.status(),200);
   await mobile.locator("#lab").waitFor();
@@ -54,14 +55,16 @@ try{
   assert.equal(await mobile.locator('#dots circle[stroke="white"]').count(),baseline,"KNN reset must restore baseline");
   const labAxe=await new AxeBuilder({page:mobile}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
 
-  const gears=await browser.newPage({viewport:{width:390,height:844}});
+  const gearsContext=await browser.newContext({viewport:{width:390,height:844}});
+  const gears=await gearsContext.newPage();
   await gears.goto(base+"learn/gears/",{waitUntil:"networkidle"});
   await gears.locator(".calc input").nth(0).fill("20");
   await gears.locator(".calc input").nth(1).fill("40");
   await gears.locator(".calc input").nth(2).fill("600");
   assert.ok((await gears.locator(".calc output").textContent()).includes("۳۰۰"),"Gear ratio calculator should return 300 rpm");
 
-  const contact=await browser.newPage();
+  const contactContext=await browser.newContext();
+  const contact=await contactContext.newPage();
   await contact.goto(base+"contact/",{waitUntil:"networkidle"});
   assert.equal(await contact.locator(".contact-form").count(),0,"Contact form must stay hidden while webhook is empty");
 
