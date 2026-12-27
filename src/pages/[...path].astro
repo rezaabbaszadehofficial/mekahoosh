@@ -7,7 +7,6 @@ import {
   cat,
   kind,
   socials,
-  valid,
   type Post,
 } from "../lib";
 import s from "../site.json";
@@ -62,7 +61,14 @@ const abs = (p: string) => new URL(url(p), Astro.site).href;
 const canonical = abs(path === "404" ? "404.html" : path ? path + "/" : "");
 const photo = abs(d?.og || d?.cover || s.hero);
 const nav = ["", "learn", "lab", "portfolio", "blog", "services", "about"];
-const showWebhookForm = valid(s.webhook || "");
+const showWebhookForm = (() => {
+  try {
+    const webhook = new URL(s.webhook || "");
+    return webhook.protocol === "https:" && webhook.hostname.length > 0;
+  } catch {
+    return false;
+  }
+})();
 const schema = [
   {
     "@type": "Person",
@@ -120,7 +126,7 @@ const next = idx >= 0 ? lessons[idx + 1] : undefined;
 const tracks = [
   { title: "مهندسی مکانیک و طراحی اجزا", href: cat("مکانیک"), description: "مبانی، انتقال حرکت و تحلیل رفتار قطعات.", status: "آموزش‌های موجود", Icon: Cog },
   { title: "SolidWorks و طراحی سه‌بعدی", href: cat("طراحی سه‌بعدی"), description: "مدل‌سازی پارامتریک و مستندسازی هندسه.", status: "آموزش‌های موجود", Icon: Box },
-  { title: "هوش مصنوعی و یادگیری ماشین", href: "learn", description: "از سواد داده و NotebookLM تا مدل KNN.", status: "آموزش و آزمایشگاه فعال", Icon: BrainCircuit },
+  { title: "هوش مصنوعی و یادگیری ماشین", href: mlPath, description: "از سواد داده و NotebookLM تا مدل KNN.", status: "آموزش و آزمایشگاه فعال", Icon: BrainCircuit },
   { title: "اتوماسیون n8n و رباتیک", href: cat("اتوماسیون n8n و رباتیک"), description: "گردش‌کارهای مقدماتی؛ مباحث پیشرفته مرحله‌ای تکمیل می‌شوند.", status: "مقدماتی / در حال تکمیل", Icon: Layers },
 ] as const;
 const reels = socials.find((l) => l.url.includes("instagram.com/"));
@@ -308,6 +314,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             ["learn", "آموزش‌های منتخب"],
             ["portfolio", "دفتر پروژه‌ها"],
             ["blog", "تازه‌ترین مقاله‌ها"],
+            ["videos", "ویدئوهای آموزشی"],
           ].map(([k, t]) => (
             <section class="block">
               <div class="row">

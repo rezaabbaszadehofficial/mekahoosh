@@ -29,7 +29,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mekahoosh-validation-reports
-          path: artifacts/
+          name: mekahoosh-preview-and-validation
+          path: |
+            dist/
+            artifacts/
           if-no-files-found: warn
           retention-days: 14
