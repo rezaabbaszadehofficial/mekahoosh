@@ -60,18 +60,22 @@ const desc =
 const abs = (p: string) => new URL(url(p), Astro.site).href;
 const canonical = abs(path === "404" ? "404.html" : path ? path + "/" : "");
 const photo = abs(d?.og || d?.cover || s.hero);
-const nav = [
-  "",
-  "learn",
-  "category/machine-learning",
-  "portfolio",
-  "blog",
-  "videos",
-  "services",
-  "about",
-];
+const nav = ["", "learn", "lab", "portfolio", "blog", "services", "about"];
+const showWebhookForm = (() => {
+  try {
+    const webhook = new URL(s.webhook || "");
+    return webhook.protocol === "https:" && webhook.hostname.length > 0;
+  } catch {
+    return false;
+  }
+})();
 const schema = [
-  { "@type": "Person", name: "رضا عباس‌زاده", url: abs("about/") },
+  {
+    "@type": "Person",
+    name: "رضا عباس‌زاده",
+    url: abs("about/"),
+    sameAs: s.links.map((link) => link.url),
+  },
   {
     "@type": "BreadcrumbList",
     itemListElement: [
@@ -120,10 +124,10 @@ const lessons = all
 const idx = lessons.findIndex((p) => route(p) === path);
 const next = idx >= 0 ? lessons[idx + 1] : undefined;
 const tracks = [
-  [mlKey, mlKey, "از داده تا تشخیص خطای موتور", BrainCircuit],
-  ["مکانیک", "مبانی مکانیک", "چرخ‌دنده و انتقال حرکت", Cog],
-  ["طراحی سه‌بعدی", "طراحی سه‌بعدی", "مدل‌سازی با سالیدورکس", Box],
-  ["هوش مصنوعی", "هوش مصنوعی", "ابزارهای مطالعه و پژوهش", BrainCircuit],
+  { title: "مهندسی مکانیک و طراحی اجزا", href: cat("مکانیک"), description: "مبانی، انتقال حرکت و تحلیل رفتار قطعات.", status: "آموزش‌های موجود", Icon: Cog },
+  { title: "SolidWorks و طراحی سه‌بعدی", href: cat("طراحی سه‌بعدی"), description: "مدل‌سازی پارامتریک و مستندسازی هندسه.", status: "آموزش‌های موجود", Icon: Box },
+  { title: "هوش مصنوعی و یادگیری ماشین", href: mlPath, description: "از سواد داده و NotebookLM تا مدل KNN.", status: "آموزش و آزمایشگاه فعال", Icon: BrainCircuit },
+  { title: "اتوماسیون n8n و رباتیک", href: cat("اتوماسیون n8n و رباتیک"), description: "گردش‌کارهای مقدماتی؛ مباحث پیشرفته مرحله‌ای تکمیل می‌شوند.", status: "مقدماتی / در حال تکمیل", Icon: Layers },
 ] as const;
 const reels = socials.find((l) => l.url.includes("instagram.com/"));
 ---
@@ -178,14 +182,14 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               {n === mlPath ? mlKey : labels[n] || "خانه"}
             </a>
           ))}
-          <a class="mobile-contact" href={url("contact/")}>ارتباط با من</a>
+          <a class="mobile-contact" href={url("contact/")}>تماس و سفارش</a>
         </nav>
         <div class="actions">
           <a aria-label="جست‌وجو" class="icon" href={url("search/")}>
             <Search size={21} />
           </a>
           <a class="btn outline" href={url("contact/")}>
-            ارتباط با من <ArrowUpLeft size={18} />
+            تماس و سفارش <ArrowUpLeft size={18} />
           </a>
           <button
             class="icon"
@@ -213,12 +217,12 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </h1>
               <p>{s.intro}</p>
               <div class="buttons">
-                <a class="btn" href={url(mlPath + "/")}>
+                <a class="btn" href={url("learn/washer/")}>
                   <BookOpen size={20} />
-                  شروع یادگیری ماشین
+                  مسیر شروع رایگان
                 </a>
-                <a class="btn secondary" href={url("portfolio/")}>
-                  دیدن پروژه‌ها <ArrowLeft size={19} />
+                <a class="btn secondary" href={url("lab/")}>
+                  آزمایشگاه آنلاین <ArrowLeft size={19} />
                 </a>
               </div>
             </div>
@@ -244,26 +248,53 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </figcaption>
             </figure>
           </section>
-          <section class="block">
+          <section class="block tracks-section">
             <div class="row">
-              <h2>مسیرهای یادگیری</h2>
-              <a href={url("learn/")}>
-                همه آموزش‌ها <ArrowLeft size={18} />
-              </a>
+              <div>
+                <h2>چهار شاخه تخصصی مکاهوش</h2>
+                <p>شاخه‌ها بر پایه محتوای منتشرشده و وضعیت واقعی هر مسیر تعریف شده‌اند.</p>
+              </div>
+              <a href={url("learn/")}>فهرست همه آموزش‌ها <ArrowLeft size={18} /></a>
             </div>
             <div class="tracks">
-              {tracks
-                .filter(([c]) => cats.includes(c))
-                .map(([c, t, sub, Icon]) => (
-                  <a href={url(cat(c) + "/")}>
-                    <Icon size={34} stroke-width={1.5} />
-                    <div>
-                      <h3>{t}</h3>
-                      <span>{sub}</span>
-                    </div>
-                    <ArrowUpLeft size={22} />
-                  </a>
-                ))}
+              {tracks.map(({ href, title, description, status, Icon }) => (
+                <a href={url(href + "/")}>
+                  <Icon size={32} stroke-width={1.5} />
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <span class="track-status">{status}</span>
+                  </div>
+                  <ArrowUpLeft size={20} />
+                </a>
+              ))}
+            </div>
+          </section>
+          <section class="block roadmap">
+            <div class="row">
+              <div>
+                <h2>نقشه راه چهارمرحله‌ای یادگیری</h2>
+                <p>از فهم مسئله تا ساخت نمونه قابل ارزیابی و مستندسازی.</p>
+              </div>
+            </div>
+            <ol class="roadmap-steps">
+              {s.roadmap.map((item) => (
+                <li>
+                  <span class="roadmap-number">{item.step}</span>
+                  <div><h3>{item.title}</h3><p>{item.description}</p></div>
+                </li>
+              ))}
+            </ol>
+            <div class="free-start">
+              <div>
+                <small>مسیر شروع رایگان</small>
+                <h3>با یک تمرین کوچک شروع کن</h3>
+                <p>ابتدا ساخت واشر در SolidWorks را تمرین کن، سپس نسبت چرخ‌دنده‌ها و رفتار مدل KNN را در مرورگر بررسی کن.</p>
+              </div>
+              <div class="buttons">
+                <a class="btn" href={url("learn/washer/")}>تمرین ساخت واشر <ArrowLeft size={18} /></a>
+                <a class="btn secondary" href={url("learn/gears/")}>ماشین‌حساب چرخ‌دنده <ArrowLeft size={18} /></a>
+              </div>
             </div>
           </section>
           <section class="promo">
@@ -283,6 +314,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             ["learn", "آموزش‌های منتخب"],
             ["portfolio", "دفتر پروژه‌ها"],
             ["blog", "تازه‌ترین مقاله‌ها"],
+            ["videos", "ویدئوهای آموزشی"],
           ].map(([k, t]) => (
             <section class="block">
               <div class="row">
@@ -311,7 +343,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               alt="رضا عباس‌زاده"
             />
             <div>
-              <h2>پشت {s.name}</h2>
+              <h2>پشت {s.name} / {s.brand}</h2>
               <p>{s.about}</p>
               <a class="btn" href={url("services/")}>
                 خدمات طراحی <Layers size={18} />
@@ -436,25 +468,45 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               {path === "contact" && (
                 <>
                   <p>{s.contact}</p>
+                  <h2 class="contact-heading">شبکه‌های رسمی RezaMechLab</h2>
                   <div class="buttons">
                     {socials.map((l) => (
-                      <a
-                        class={
-                          l.url.includes("linkedin.com/")
-                            ? "btn linkedin"
-                            : "btn secondary"
-                        }
-                        href={l.url}
-                      >
-                        {l.url.includes("linkedin.com/") && (
-                          <b lang="en" dir="ltr">
-                            in
-                          </b>
-                        )}
+                      <a class={l.url.includes("linkedin.com/") ? "btn linkedin" : "btn secondary"} href={l.url} target="_blank" rel="noopener noreferrer">
+                        {l.url.includes("linkedin.com/") && <b lang="en" dir="ltr">in</b>}
                         {l.label} <ArrowUpLeft size={18} />
                       </a>
                     ))}
                   </div>
+                  <h2 class="contact-heading">تماس مستقیم برای سفارش</h2>
+                  <div class="buttons">
+                    {s.orderLinks.map((l) => (
+                      <a class="btn secondary" href={l.url} target="_blank" rel="noopener noreferrer">
+                        {l.label} <ArrowUpLeft size={18} />
+                      </a>
+                    ))}
+                  </div>
+                  {showWebhookForm ? (
+                    <form class="contact-form" action={s.webhook} method="POST" target="_blank">
+                      <h2>فرم درخواست مشاوره یا سفارش</h2>
+                      <label>نام و نام خانوادگی<input name="fullName" autocomplete="name" required maxlength="100" /></label>
+                      <label>راه ارتباطی<input name="contact" required maxlength="160" placeholder="شماره تماس، ایمیل یا شناسه پیام‌رسان" /></label>
+                      <label>موضوع درخواست
+                        <select name="service" required>
+                          <option value="">انتخاب کن</option>
+                          <option>مدل‌سازی و مهندسی معکوس SolidWorks</option>
+                          <option>مستندسازی فنی و گردش‌کار هوش مصنوعی</option>
+                          <option>گرافیک و موشن‌گرافیک صنعتی</option>
+                          <option>سایر / مشاوره اولیه</option>
+                        </select>
+                      </label>
+                      <label>شرح مسئله و خروجی موردنیاز<textarea name="message" required maxlength="3000" rows="5"></textarea></label>
+                      <div class="honeypot" aria-hidden="true"><label>این فیلد را خالی بگذار<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+                      <button class="btn" type="submit">ارسال درخواست <ArrowUpLeft size={18} /></button>
+                      <p class="note">ارسال فرم به سرویس وب‌هوک پیکربندی‌شده انجام می‌شود. اطلاعات محرمانه، رمزها و فایل‌های حساس را در فرم وارد نکن.</p>
+                    </form>
+                  ) : (
+                    <p class="note">فرم آنلاین در حال حاضر فعال نیست. برای ثبت درخواست از تلگرام یا ایتا استفاده کن.</p>
+                  )}
                 </>
               )}
               {path === "privacy" && (
@@ -471,29 +523,37 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   بازگشت به خانه
                 </a>
               )}
-              {path === mlPath ? (
+              {path === "lab" ? (
                 <>
-                  <p>
-                    با یک مثال از موتورهای دوار، از خواندن داده به ساخت مدل و
-                    ارزیابی هشدارها برس. برای تمرین داخل مرورگر به پایتون نیاز
-                    نداری.
-                  </p>
+                  <p>در این آزمایشگاه، مدل KNN با داده‌های آموزشی شبیه‌سازی‌شده، وضعیت موتور را بر اساس دما و لرزش دسته‌بندی می‌کند. آستانه و تعداد همسایه‌ها را تغییر بده و اثر آن را بر هشدارهای درست و اشتباه ببین.</p>
+                  <p class="note">این داده‌ها آموزشی‌اند و برای تصمیم‌گیری یا پایش تجهیزات واقعی اعتبارسنجی نشده‌اند.</p>
+                  <Lab />
                   <div class="buttons">
-                    {lessons[0] && (
-                      <a class="btn" href={url(route(lessons[0]) + "/")}>
-                        شروع درس اول <ArrowLeft size={18} />
-                      </a>
-                    )}
-                    <a class="btn secondary" href="#lab">
-                      مستقیم به آزمایشگاه
-                    </a>
+                    <a class="btn secondary" href={url("learn/ml-01-data/")}>شروع مسیر یادگیری ماشین <ArrowLeft size={18} /></a>
+                    <a class="btn secondary" href={url("learn/gears/")}>تمرین ابزار مکانیک <ArrowLeft size={18} /></a>
+                  </div>
+                </>
+              ) : path === mlPath ? (
+                <>
+                  <p>با یک مثال از موتورهای دوار، از خواندن داده به ساخت مدل و ارزیابی هشدارها برس. برای تمرین داخل مرورگر به پایتون نیاز نداری.</p>
+                  <div class="buttons">
+                    {lessons[0] && <a class="btn" href={url(route(lessons[0]) + "/")}>شروع درس اول <ArrowLeft size={18} /></a>}
+                    <a class="btn secondary" href={url("lab/")}>آزمایشگاه آنلاین</a>
                   </div>
                   <List items={lessons} />
                   <Lab />
                   <Versions />
                 </>
               ) : (
-                <List items={filtered} />
+                <>
+                  {path === "services" && (
+                    <section class="service-intro">
+                      <p>خدمات فعلی در دو مسیر ارائه می‌شوند: خدمات مهندسی و مستندسازی فنی، و خدمات محتوای بصری صنعتی با هویت RA Creative Studio. محدوده، زمان و هزینه هر سفارش پس از بررسی ورودی‌ها مشخص می‌شود.</p>
+                      <p>بازه‌های قیمت گرافیک و موشن در صفحه هر خدمت، بازه آزمایشی اولیه‌اند و قیمت نهایی بدون بررسی شرح کار اعلام نمی‌شود.</p>
+                    </section>
+                  )}
+                  <List items={filtered} />
+                </>
               )}
             </>
           )}
@@ -513,12 +573,13 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
     </main>
     <footer>
       <div class="wrap row">
-        <strong>{s.name} / رضا عباس‌زاده</strong>
+        <strong>{s.name} — پایگاه آموزشی و پروژه‌ای {s.brand}</strong>
         <div class="buttons">
           {["category", "faq", "contact", "privacy"].map((k) => (
             <a href={url(k + "/")}>{labels[k]}</a>
           ))}
           <a href={url("rss.xml")}>RSS</a>
+          <a href={s.brandUrl} target="_blank" rel="noopener noreferrer">RezaMechLab</a>
         </div>
       </div>
     </footer>

@@ -1,0 +1,164 @@
+{
+  "name": "MekaHoosh — RSS to AI Telegram Draft",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "c1f61780-6ef7-47c2-8d92-e7d9c5e0d001",
+      "name": "هر ۶ ساعت",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://rezaabbaszadehofficial.github.io/mekahoosh/rss.xml",
+        "options": {}
+      },
+      "id": "c1f61780-6ef7-47c2-8d92-e7d9c5e0d002",
+      "name": "خواندن RSS مکاهوش",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const store = $getWorkflowStaticData('global');\nconst seen = store.seen || {};\nconst now = Date.now();\nfor (const [key, stamp] of Object.entries(seen)) if (now - stamp > 30*24*60*60*1000) delete seen[key];\nconst fresh = $input.all().filter(item => { const key=item.json.guid||item.json.link||item.json.title; if(!key||seen[key]) return false; seen[key]=now; return true; });\nstore.seen=seen; return fresh;"
+      },
+      "id": "c1f61780-6ef7-47c2-8d92-e7d9c5e0d003",
+      "name": "فیلتر مطالب تکراری",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_OPENAI_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({model:\"gpt-4o-mini\",temperature:0.2,messages:[{role:\"system\",content:\"تو ویراستار فنی فارسی مکاهوش هستی. خلاصه‌ای دقیق، کوتاه و بی‌اغراق بساز. عنوان و پیوند منبع را حفظ کن. هیچ ادعای تازه‌ای اضافه نکن. خروجی را پیش‌نویس برای بازبینی انسانی بنویس.\"},{role:\"user\",content:\"عنوان: \"+($json.title||\"بدون عنوان\")+\"\\\\nپیوند: \"+($json.link||\"\")+\"\\\\nمتن: \"+($json.contentSnippet||$json.content||$json.description||\"\")}]}) }"
+      },
+      "id": "c1f61780-6ef7-47c2-8d92-e7d9c5e0d004",
+      "name": "خلاصه‌سازی با OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/botREPLACE_WITH_TELEGRAM_BOT_TOKEN/sendMessage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({chat_id:\"@RezaMechLab\",text:\"📝 پیش‌نویس برای بررسی انسانی — مکاهوش\\\\n\\\\n\"+($json.choices?.[0]?.message?.content||\"خلاصه تولید نشد.\"),disable_web_page_preview:false}) }"
+      },
+      "id": "c1f61780-6ef7-47c2-8d92-e7d9c5e0d005",
+      "name": "ارسال پیش‌نویس به تلگرام",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "هر ۶ ساعت": {
+      "main": [
+        [
+          {
+            "node": "خواندن RSS مکاهوش",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "خواندن RSS مکاهوش": {
+      "main": [
+        [
+          {
+            "node": "فیلتر مطالب تکراری",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "فیلتر مطالب تکراری": {
+      "main": [
+        [
+          {
+            "node": "خلاصه‌سازی با OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "خلاصه‌سازی با OpenAI": {
+      "main": [
+        [
+          {
+            "node": "ارسال پیش‌نویس به تلگرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c1f61780-6ef7-47c2-8d92-e7d9c5e0d099",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

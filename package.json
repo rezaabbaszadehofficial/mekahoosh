@@ -6,7 +6,9 @@
     "build": "astro build && pagefind --site dist && node index.mjs",
     "check": "astro check",
     "dev": "astro dev",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test:qa": "node scripts/qa.mjs",
+    "test:lighthouse": "node scripts/lighthouse.mjs"
   },
   "keywords": [],
   "author": "",

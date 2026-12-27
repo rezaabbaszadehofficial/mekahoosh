@@ -707,3 +707,23 @@ article pre {
   }
 }
 @media(min-width:851px){#menu .mobile-contact{display:none}}
+
+
+/* MekaHoosh phase-one structure */
+.track-status{display:inline-block;margin-top:10px;color:#8ddbd4;font-size:12px;border:1px solid #28534f;border-radius:999px;padding:2px 9px}
+.tracks a>div{min-width:0}.tracks a p{font-size:13px;line-height:1.8;margin-top:5px}
+.roadmap-steps{list-style:none;padding:0;margin:24px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.roadmap-steps li{display:flex;align-items:flex-start;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.roadmap-number{color:var(--fire);font:800 17px Arial,sans-serif;direction:ltr}
+.roadmap-steps h3{font-size:16px;margin-bottom:6px}.roadmap-steps p,.free-start p{font-size:13px;line-height:1.9}
+.free-start{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px;background:#101d2a;border:1px solid #2a3d4f;border-radius:16px}
+.free-start h3{margin:5px 0}.free-start .buttons{margin:0}
+.contact-heading{margin:28px 0 8px;font-size:21px}
+.contact-form{margin-top:30px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.contact-form h2{font-size:22px;margin-bottom:15px}.contact-form label{display:block;margin:12px 0}
+.contact-form input,.contact-form select,.contact-form textarea{display:block;width:100%;margin-top:6px;padding:11px;background:var(--bg);color:var(--ink);border:1px solid #526174;border-radius:9px;font:inherit}
+.contact-form textarea{resize:vertical}.honeypot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.note{font-size:13px;margin-top:12px}.service-intro{padding:18px;margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.service-intro p+p{margin-top:10px}
+@media(max-width:900px){.roadmap-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.free-start{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.roadmap-steps{grid-template-columns:1fr}.roadmap-steps li{padding:14px}.contact-form{padding:16px}.free-start .buttons{width:100%;flex-direction:column;align-items:stretch}.free-start .btn{justify-content:center}}

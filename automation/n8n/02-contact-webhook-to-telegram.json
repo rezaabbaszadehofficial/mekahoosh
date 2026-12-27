@@ -1,0 +1,191 @@
+{
+  "name": "MekaHoosh — Contact Webhook to Telegram Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mekahoosh-contact",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d001",
+      "name": "دریافت فرم تماس",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d101"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const body=$input.first().json.body??$input.first().json;\nconst fullName=String(body.fullName??'').trim();const contact=String(body.contact??'').trim();const service=String(body.service??'').trim();const message=String(body.message??'').trim();const spam=String(body.website??'').trim().length>0;\nif(!spam&&(!fullName||!contact||!service||!message))throw new Error('فرم ناقص است.');\nif(!spam&&(fullName.length>100||contact.length>160||message.length>3000))throw new Error('طول یکی از فیلدها بیش از حد مجاز است.');\nreturn [{json:{spam,fullName,contact,service,message}}];"
+      },
+      "id": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d002",
+      "name": "اعتبارسنجی و پاک‌سازی",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        470,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d003",
+              "leftValue": "={{ $json.spam }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d004",
+      "name": "فیلد پنهان پر شده؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({ok:true,message:\"درخواست دریافت شد.\"}) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d005",
+      "name": "پاسخ خنثی به ربات",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/botREPLACE_WITH_TELEGRAM_BOT_TOKEN/sendMessage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({chat_id:\"REPLACE_WITH_ADMIN_CHAT_ID\",text:\"درخواست تازه از فرم مکاهوش\\\\nنام: \"+$json.fullName+\"\\\\nراه ارتباطی: \"+$json.contact+\"\\\\nموضوع: \"+$json.service+\"\\\\nشرح: \"+$json.message}) }"
+      },
+      "id": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d006",
+      "name": "هشدار تلگرام مدیر",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({ok:true,message:\"درخواست ثبت شد. برای پیگیری از راه ارتباطی واردشده استفاده می‌شود.\"}) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d007",
+      "name": "پاسخ موفق به کاربر",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "دریافت فرم تماس": {
+      "main": [
+        [
+          {
+            "node": "اعتبارسنجی و پاک‌سازی",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "اعتبارسنجی و پاک‌سازی": {
+      "main": [
+        [
+          {
+            "node": "فیلد پنهان پر شده؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "فیلد پنهان پر شده؟": {
+      "main": [
+        [
+          {
+            "node": "پاسخ خنثی به ربات",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "هشدار تلگرام مدیر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "هشدار تلگرام مدیر": {
+      "main": [
+        [
+          {
+            "node": "پاسخ موفق به کاربر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d2f61780-6ef7-47c2-8d92-e7d9c5e0d099",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

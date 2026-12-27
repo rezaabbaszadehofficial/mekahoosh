@@ -6,7 +6,8 @@ export const labels: Record<string, string> = {
   learn: "آموزش‌ها",
   portfolio: "پروژه‌ها",
   blog: "مقالات",
-  services: "خدمات طراحی",
+  services: "خدمات مهندسی و طراحی",
+  lab: "آزمایشگاه آنلاین",
   about: "درباره من",
   contact: "تماس با من",
   videos: "ویدئوها",
@@ -22,6 +23,7 @@ export const paths: Record<string, string> = {
   "طراحی سه‌بعدی": "cad",
   "هوش مصنوعی": "ai",
   "ارتباط تصویری": "design",
+  "اتوماسیون n8n و رباتیک": "automation",
 };
 export const cat = (c: string) =>
   "category/" + (paths[c] || c.trim().replace(/[^\p{L}\p{N}]+/gu, "-"));

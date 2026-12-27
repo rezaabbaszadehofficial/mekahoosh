@@ -26,8 +26,16 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
     required: true
+    options:
+      values:
+        - مکانیک
+        - طراحی سه‌بعدی
+        - یادگیری ماشین
+        - هوش مصنوعی
+        - ارتباط تصویری
+        - اتوماسیون n8n و رباتیک
   - name: tags
     label: برچسب‌ها
     type: string
@@ -97,8 +105,16 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
     required: true
+    options:
+      values:
+        - مکانیک
+        - طراحی سه‌بعدی
+        - یادگیری ماشین
+        - هوش مصنوعی
+        - ارتباط تصویری
+        - اتوماسیون n8n و رباتیک
   - name: tags
     label: برچسب‌ها
     type: string
@@ -168,8 +184,16 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
     required: true
+    options:
+      values:
+        - مکانیک
+        - طراحی سه‌بعدی
+        - یادگیری ماشین
+        - هوش مصنوعی
+        - ارتباط تصویری
+        - اتوماسیون n8n و رباتیک
   - name: tags
     label: برچسب‌ها
     type: string
@@ -239,8 +263,16 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
     required: true
+    options:
+      values:
+        - مکانیک
+        - طراحی سه‌بعدی
+        - یادگیری ماشین
+        - هوش مصنوعی
+        - ارتباط تصویری
+        - اتوماسیون n8n و رباتیک
   - name: tags
     label: برچسب‌ها
     type: string
@@ -311,8 +343,16 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
     required: true
+    options:
+      values:
+        - مکانیک
+        - طراحی سه‌بعدی
+        - یادگیری ماشین
+        - هوش مصنوعی
+        - ارتباط تصویری
+        - اتوماسیون n8n و رباتیک
   - name: tags
     label: برچسب‌ها
     type: string
@@ -434,4 +474,49 @@ content:
     - name: a
       label: پاسخ
       type: text
+      required: true
+  - name: brand
+    label: نام برند رسانه‌ای
+    type: string
+  - name: brandUrl
+    label: نشانی رسمی برند رسانه‌ای
+    type: string
+  - name: linkedin
+    label: لینک رسمی LinkedIn
+    type: string
+  - name: rubika
+    label: لینک رسمی روبیکا
+    type: string
+  - name: webhook
+    label: نشانی HTTPS وب‌هوک فرم تماس (خالی = بدون فرم)
+    type: string
+  - name: roadmap
+    label: نقشه راه یادگیری
+    type: object
+    list: true
+    fields:
+    - name: step
+      label: شماره مرحله
+      type: string
+      required: true
+    - name: title
+      label: عنوان مرحله
+      type: string
+      required: true
+    - name: description
+      label: توضیح مرحله
+      type: text
+      required: true
+  - name: orderLinks
+    label: راه‌های سفارش مستقیم
+    type: object
+    list: true
+    fields:
+    - name: label
+      label: عنوان
+      type: string
+      required: true
+    - name: url
+      label: نشانی کامل
+      type: string
       required: true
