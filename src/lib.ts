@@ -18,6 +18,7 @@ export const labels: Record<string, string> = {
 };
 export const paths: Record<string, string> = {
   مکانیک: "mechanics",
+  "یادگیری ماشین": "machine-learning",
   "طراحی سه‌بعدی": "cad",
   "هوش مصنوعی": "ai",
   "ارتباط تصویری": "design",

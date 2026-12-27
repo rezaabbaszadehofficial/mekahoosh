@@ -557,3 +557,153 @@ output {
 .item small {
   font-size: 13px;
 }
+.linkedin {
+  background: #095dab;
+  color: white;
+}
+.linkedin b {
+  font: 900 19px Arial;
+}
+.promo,
+.lab {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 12px 0 42px;
+  padding: clamp(16px, 3vw, 34px);
+}
+.promo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  border-inline-start: 4px solid var(--fire);
+  flex-wrap: wrap;
+}
+.lab {
+  margin-top: 42px;
+  scroll-margin-top: 100px;
+}
+.lab h2,
+.tools h2 {
+  margin: 12px 0;
+  font-size: clamp(21px, 3vw, 30px);
+}
+.split,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  margin: 22px 0;
+  align-items: center;
+}
+.lab svg {
+  display: block;
+  width: 100%;
+  direction: ltr;
+}
+.lab label,
+.legend {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab label b,
+.legend span:first-child,
+.lab .row b {
+  color: #59dcd2;
+}
+.lab input {
+  direction: ltr;
+  padding: 0;
+  accent-color: var(--fire);
+  height: 26px;
+  cursor: pointer;
+}
+.metrics {
+  gap: 7px;
+}
+.metrics div {
+  background: #070e17;
+  border-radius: 10px;
+  text-align: center;
+  padding: 8px;
+  font-size: 13px;
+}
+.metrics strong {
+  display: block;
+  font-size: 23px;
+}
+#feedback,
+.lab .note,
+.legend,
+.lab label,
+.lab .row {
+  font-size: 14px;
+}
+.legend {
+  margin-top: 12px;
+}
+.tools .row {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+article pre {
+  direction: ltr;
+  text-align: left;
+  overflow: auto;
+  background: var(--panel);
+  padding: 16px;
+  font-size: 14px;
+}
+@media (min-width: 1051px) {
+  .tracks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tracks a {
+    padding: 21px 14px;
+    gap: 12px;
+  }
+  .tracks h3 {
+    font-size: 19px;
+  }
+  .tracks span {
+    font-size: 13px;
+  }
+}
+@media (min-width: 851px) and (max-width: 1050px) {
+  .tracks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 1140px) {
+  nav {
+    gap: 13px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .lab .btn {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .promo h2 {
+    font-size: 22px;
+  }
+  .lab p {
+    font-size: 15px;
+  }
+  .lab .note {
+    font-size: 13px;
+  }
+  .lab .buttons {
+    margin: 14px 0 0;
+  }
+}
+@media(min-width:851px){#menu .mobile-contact{display:none}}

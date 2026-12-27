@@ -12,9 +12,12 @@ const Heading = home ? "h3" : "h2";
 <div class="list">
   {items.map((p) => {
     const Icon =
-      { مکانیک: Cog, "طراحی سه‌بعدی": Box, "هوش مصنوعی": BrainCircuit }[
-        p.data.category
-      ] || PenTool;
+      {
+        "یادگیری ماشین": BrainCircuit,
+        مکانیک: Cog,
+        "طراحی سه‌بعدی": Box,
+        "هوش مصنوعی": BrainCircuit,
+      }[p.data.category] || PenTool;
     return (
       <a class="item" href={url(route(p) + "/")}>
         {p.data.cover ? (

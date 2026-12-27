@@ -1,0 +1,168 @@
+---
+import { url } from "../lib";
+---
+
+<section class="lab" id="lab">
+  <div class="row">
+    <small>آزمایشگاه تعاملی</small>
+    <b dir="ltr">KNN / 01</b>
+  </div>
+  <h2>کدام موتور به بررسی نیاز دارد؟</h2>
+  <p>
+    مدل برای هر موتور، نزدیک‌ترین نمونه‌های آموزشی را بر اساس دما و لرزش پیدا
+    می‌کند. اگر سهم همسایه‌های دارای برچسب مشکل به آستانه برسد، هشدار می‌دهد.
+  </p>
+  <div class="split">
+    <div>
+      <svg
+        id="plot"
+        viewBox="0 0 360 245"
+        role="img"
+        aria-label="محور افقی دما از ۴۰ تا ۹۰ درجه و محور عمودی لرزش از صفر تا پنج میلی‌متر بر ثانیه. حلقه سفید نشان‌دهنده هشدار مدل است."
+      >
+        {Array.from({ length: 6 }, (_, i) => (
+          <g stroke="#354655" stroke-width=".8">
+            <path
+              d={"M40 " + (20 + i * 38) + "h290 M" + (40 + i * 58) + " 20v190"}
+            />
+            <g fill="#c6d4df" stroke="none" text-anchor="middle" font-size="12">
+              <text x="21" y={24 + i * 38}>
+                {(5 - i).toLocaleString("fa")}
+              </text>
+              <text x={40 + i * 58} y="231">
+                {(40 + 10 * i).toLocaleString("fa")}
+              </text>
+            </g>
+          </g>
+        ))}
+        <g id="dots"></g>
+      </svg>
+      <p class="note">محور افقی دما (°C) ‌‌ | ‌‌ محور عمودی لرزش (mm/s)</p>
+      <div class="legend">
+        <span>● عادی</span>
+        <em>◆ دارای مشکل</em>
+        <span>◯ هشدار مدل</span>
+      </div>
+    </div>
+    <div>
+      <label for="k">
+        تعداد همسایه‌ها <b id="kv">۵</b>
+      </label>
+      <input id="k" type="range" min="1" max="9" step="2" value="5" />
+      <label for="threshold">
+        آستانه هشدار <b id="tv">۵۰٪</b>
+      </label>
+      <input
+        id="threshold"
+        type="range"
+        min="10"
+        max="100"
+        step="10"
+        value="50"
+      />
+      <div aria-live="polite">
+        <div class="metrics">
+          {["هشدار درست", "هشدار اشتباه", "مشکل پنهان", "عادیِ درست"].map(
+            (l, i) => (
+              <div>
+                <strong id={"m" + i}></strong>
+                {l}
+              </div>
+            ),
+          )}
+        </div>
+        <p id="feedback"></p>
+      </div>
+    </div>
+  </div>
+  <p class="note">
+    ۱۲ نمونه ساختگی برای آموزش و ۱۰ نمونه جدا برای آزمایش تنظیمات. نمودار فقط
+    نمونه‌های اعتبارسنجی را نشان می‌دهد. اعداد برای تصمیم‌گیری صنعتی مناسب
+    نیستند.
+  </p>
+  <div class="buttons">
+    <button id="resetlab" class="btn secondary">
+      بازنشانی
+    </button>
+    <a download="motors.csv" class="btn secondary" href={url("motors.csv")}>
+      دریافت داده‌ها (CSV)
+    </a>
+  </div>
+</section>
+<script>
+  import csv from "../motors.csv?raw";
+  const rows = csv
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((row) => {
+      const [part, t, v, y] = row.split(",");
+      return { part, t: +t, v: +v, y: +y };
+    });
+  const train = rows.filter((x) => x.part === "train");
+  const check = rows.filter((x) => x.part === "validation");
+  const el = (s: string) => document.getElementById(s)!;
+  const fa = (n: number) => n.toLocaleString("fa-IR");
+  const k = el("k") as HTMLInputElement,
+    t = el("threshold") as HTMLInputElement;
+  function draw() {
+    const n = k.valueAsNumber,
+      threshold = t.valueAsNumber;
+    el("kv").textContent = fa(n);
+    el("tv").textContent = fa(threshold) + "٪";
+    const counts = [0, 0, 0, 0];
+    el("dots").innerHTML = check
+      .map((p) => {
+        const distance = (a: typeof p) =>
+          Math.hypot((a.t - p.t) / 50, (a.v - p.v) / 5);
+        const votes = train
+          .slice()
+          .sort((a, b) => distance(a) - distance(b))
+          .slice(0, n)
+          .reduce((sum, x) => sum + x.y, 0);
+        const alarm = votes * 100 >= threshold * n;
+        counts[alarm ? (p.y ? 0 : 1) : p.y ? 2 : 3]++;
+        return (
+          '<g transform="translate(' +
+          (40 + 5.8 * (p.t - 40)) +
+          " " +
+          (210 - 38 * p.v) +
+          ')"><title>' +
+          fa(p.t) +
+          " °C / " +
+          fa(p.v) +
+          " mm/s — " +
+          fa(votes) +
+          " رأی از " +
+          fa(n) +
+          "</title>" +
+          (alarm
+            ? '<circle r="11" fill="none" stroke="white" stroke-width="1.6"/>'
+            : "") +
+          (p.y
+            ? '<path d="M0 -7L7 0 0 7 -7 0Z" fill="#ff862e"/>'
+            : '<circle r="5" fill="#59dcd2"/>') +
+          "</g>"
+        );
+      })
+      .join("");
+    counts.forEach((v, i) => (el("m" + i).textContent = fa(v)));
+    const [tp, fp, fn] = counts;
+    el("feedback").textContent =
+      "از " +
+      fa(tp + fn) +
+      " موتور مشکل‌دار، " +
+      fa(tp) +
+      " مورد شناسایی شد. " +
+      (tp + fp
+        ? "از " + fa(tp + fp) + " هشدار، " + fa(fp) + " مورد اشتباه بود."
+        : "هیچ هشداری صادر نشد.");
+  }
+  k.oninput = t.oninput = draw;
+  el("resetlab").onclick = () => {
+    k.value = "5";
+    t.value = "50";
+    draw();
+  };
+  draw();
+</script>
