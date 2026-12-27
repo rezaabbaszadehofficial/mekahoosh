@@ -1,0 +1,437 @@
+media:
+  input: public/uploads
+  output: /uploads
+content:
+- name: learn
+  label: آموزش‌ها
+  type: collection
+  path: src/content/learn
+  filename: '{fields.slug}.md'
+  subfolders: false
+  fields:
+  - name: title
+    label: عنوان
+    type: string
+    required: true
+  - name: slug
+    label: نامک انگلیسی با حروف کوچک و خط تیره
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9-]+$
+      message: فقط a تا z، عدد و خط تیره
+  - name: description
+    label: خلاصه
+    type: text
+    required: true
+  - name: category
+    label: دسته‌بندی
+    type: string
+    required: true
+  - name: tags
+    label: برچسب‌ها
+    type: string
+    list: true
+  - name: author
+    label: نویسنده
+    type: string
+    required: true
+    default: رضا عباس‌زاده
+  - name: date
+    label: تاریخ انتشار
+    type: date
+    required: true
+  - name: updated
+    label: آخرین ویرایش
+    type: date
+  - name: cover
+    label: تصویر شاخص
+    type: image
+  - name: alt
+    label: توضیح تصویر
+    type: string
+  - name: video
+    label: لینک ویدئو با https
+    type: string
+  - name: featured
+    label: منتخب
+    type: boolean
+    default: false
+  - name: draft
+    label: پیش‌نویس
+    type: boolean
+    default: true
+  - name: seo
+    label: عنوان سئو
+    type: string
+  - name: meta
+    label: توضیح سئو
+    type: text
+  - name: og
+    label: تصویر اشتراک‌گذاری
+    type: image
+  - name: body
+    label: متن
+    type: rich-text
+- name: portfolio
+  label: پروژه‌ها
+  type: collection
+  path: src/content/portfolio
+  filename: '{fields.slug}.md'
+  subfolders: false
+  fields:
+  - name: title
+    label: عنوان
+    type: string
+    required: true
+  - name: slug
+    label: نامک انگلیسی با حروف کوچک و خط تیره
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9-]+$
+      message: فقط a تا z، عدد و خط تیره
+  - name: description
+    label: خلاصه
+    type: text
+    required: true
+  - name: category
+    label: دسته‌بندی
+    type: string
+    required: true
+  - name: tags
+    label: برچسب‌ها
+    type: string
+    list: true
+  - name: author
+    label: نویسنده
+    type: string
+    required: true
+    default: رضا عباس‌زاده
+  - name: date
+    label: تاریخ انتشار
+    type: date
+    required: true
+  - name: updated
+    label: آخرین ویرایش
+    type: date
+  - name: cover
+    label: تصویر شاخص
+    type: image
+  - name: alt
+    label: توضیح تصویر
+    type: string
+  - name: video
+    label: لینک ویدئو با https
+    type: string
+  - name: featured
+    label: منتخب
+    type: boolean
+    default: false
+  - name: draft
+    label: پیش‌نویس
+    type: boolean
+    default: true
+  - name: seo
+    label: عنوان سئو
+    type: string
+  - name: meta
+    label: توضیح سئو
+    type: text
+  - name: og
+    label: تصویر اشتراک‌گذاری
+    type: image
+  - name: body
+    label: متن
+    type: rich-text
+- name: blog
+  label: مقاله‌ها
+  type: collection
+  path: src/content/blog
+  filename: '{fields.slug}.md'
+  subfolders: false
+  fields:
+  - name: title
+    label: عنوان
+    type: string
+    required: true
+  - name: slug
+    label: نامک انگلیسی با حروف کوچک و خط تیره
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9-]+$
+      message: فقط a تا z، عدد و خط تیره
+  - name: description
+    label: خلاصه
+    type: text
+    required: true
+  - name: category
+    label: دسته‌بندی
+    type: string
+    required: true
+  - name: tags
+    label: برچسب‌ها
+    type: string
+    list: true
+  - name: author
+    label: نویسنده
+    type: string
+    required: true
+    default: رضا عباس‌زاده
+  - name: date
+    label: تاریخ انتشار
+    type: date
+    required: true
+  - name: updated
+    label: آخرین ویرایش
+    type: date
+  - name: cover
+    label: تصویر شاخص
+    type: image
+  - name: alt
+    label: توضیح تصویر
+    type: string
+  - name: video
+    label: لینک ویدئو با https
+    type: string
+  - name: featured
+    label: منتخب
+    type: boolean
+    default: false
+  - name: draft
+    label: پیش‌نویس
+    type: boolean
+    default: true
+  - name: seo
+    label: عنوان سئو
+    type: string
+  - name: meta
+    label: توضیح سئو
+    type: text
+  - name: og
+    label: تصویر اشتراک‌گذاری
+    type: image
+  - name: body
+    label: متن
+    type: rich-text
+- name: videos
+  label: ویدئوها
+  type: collection
+  path: src/content/videos
+  filename: '{fields.slug}.md'
+  subfolders: false
+  fields:
+  - name: title
+    label: عنوان
+    type: string
+    required: true
+  - name: slug
+    label: نامک انگلیسی با حروف کوچک و خط تیره
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9-]+$
+      message: فقط a تا z، عدد و خط تیره
+  - name: description
+    label: خلاصه
+    type: text
+    required: true
+  - name: category
+    label: دسته‌بندی
+    type: string
+    required: true
+  - name: tags
+    label: برچسب‌ها
+    type: string
+    list: true
+  - name: author
+    label: نویسنده
+    type: string
+    required: true
+    default: رضا عباس‌زاده
+  - name: date
+    label: تاریخ انتشار
+    type: date
+    required: true
+  - name: updated
+    label: آخرین ویرایش
+    type: date
+  - name: cover
+    label: تصویر شاخص
+    type: image
+  - name: alt
+    label: توضیح تصویر
+    type: string
+  - name: video
+    label: لینک ویدئو با https
+    type: string
+    required: true
+  - name: featured
+    label: منتخب
+    type: boolean
+    default: false
+  - name: draft
+    label: پیش‌نویس
+    type: boolean
+    default: true
+  - name: seo
+    label: عنوان سئو
+    type: string
+  - name: meta
+    label: توضیح سئو
+    type: text
+  - name: og
+    label: تصویر اشتراک‌گذاری
+    type: image
+  - name: body
+    label: متن
+    type: rich-text
+- name: services
+  label: خدمات
+  type: collection
+  path: src/content/services
+  filename: '{fields.slug}.md'
+  subfolders: false
+  fields:
+  - name: title
+    label: عنوان
+    type: string
+    required: true
+  - name: slug
+    label: نامک انگلیسی با حروف کوچک و خط تیره
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9-]+$
+      message: فقط a تا z، عدد و خط تیره
+  - name: description
+    label: خلاصه
+    type: text
+    required: true
+  - name: category
+    label: دسته‌بندی
+    type: string
+    required: true
+  - name: tags
+    label: برچسب‌ها
+    type: string
+    list: true
+  - name: author
+    label: نویسنده
+    type: string
+    required: true
+    default: رضا عباس‌زاده
+  - name: date
+    label: تاریخ انتشار
+    type: date
+    required: true
+  - name: updated
+    label: آخرین ویرایش
+    type: date
+  - name: cover
+    label: تصویر شاخص
+    type: image
+  - name: alt
+    label: توضیح تصویر
+    type: string
+  - name: video
+    label: لینک ویدئو با https
+    type: string
+  - name: featured
+    label: منتخب
+    type: boolean
+    default: false
+  - name: draft
+    label: پیش‌نویس
+    type: boolean
+    default: true
+  - name: seo
+    label: عنوان سئو
+    type: string
+  - name: meta
+    label: توضیح سئو
+    type: text
+  - name: og
+    label: تصویر اشتراک‌گذاری
+    type: image
+  - name: body
+    label: متن
+    type: rich-text
+- name: site
+  type: file
+  label: تنظیمات سایت و صفحه اصلی
+  path: src/site.json
+  fields:
+  - name: name
+    label: برند
+    type: string
+    required: true
+  - name: latin
+    label: نام لاتین
+    type: string
+    required: true
+  - name: logo
+    label: نشان
+    type: image
+    required: true
+  - name: headline
+    label: تیتر
+    type: string
+    required: true
+  - name: accent
+    label: تیتر رنگی
+    type: string
+    required: true
+  - name: intro
+    label: معرفی
+    type: text
+    required: true
+  - name: hero
+    label: تصویر اصلی
+    type: image
+    required: true
+  - name: seo
+    label: عنوان سئو
+    type: string
+    required: true
+  - name: about
+    label: درباره من
+    type: text
+    required: true
+  - name: portrait
+    label: پرتره
+    type: image
+    required: true
+  - name: contact
+    label: تماس
+    type: text
+    required: true
+  - name: links
+    label: پیام‌رسان‌ها
+    type: object
+    required: true
+    list: true
+    fields:
+    - name: label
+      label: نام
+      type: string
+      required: true
+    - name: url
+      label: نشانی کامل
+      type: string
+      required: true
+  - name: faq
+    label: پرسش‌ها
+    type: object
+    required: true
+    list: true
+    fields:
+    - name: q
+      label: پرسش
+      type: string
+      required: true
+    - name: a
+      label: پاسخ
+      type: text
+      required: true

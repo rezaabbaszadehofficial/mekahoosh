@@ -1,0 +1,49 @@
+---
+import { url } from "../lib";
+---
+
+<label>
+  در درس‌ها، پروژه‌ها و مقاله‌ها جست‌وجو کن
+  <input
+    id="query"
+    type="search"
+    placeholder="مثلاً چرخ‌دنده"
+    data-root={url()}
+  />
+</label>
+<p role="status" id="status"></p>
+<div id="results"></div>
+<script is:inline type="module">
+  const input = document.querySelector("#query"),
+    out = document.querySelector("#results"),
+    status = document.querySelector("#status"),
+    root = input.dataset.root;
+  let revision = 0;
+  input.oninput = async () => {
+    const current = ++revision,
+      q = input.value.trim().replaceAll("ي", "ی").replaceAll("ك", "ک");
+    out.replaceChildren();
+    status.textContent = "";
+    if (!q) return;
+    try {
+      const pf = await import(root + "pagefind/pagefind.js");
+      await pf.options({ baseUrl: root });
+      const { results } = await pf.search(q);
+      const rows = await Promise.all(results.slice(0, 40).map((r) => r.data()));
+      if (current !== revision) return;
+      status.textContent = rows.length
+        ? rows.length.toLocaleString("fa-IR") + " نتیجه"
+        : "مطلبی پیدا نشد. واژه کوتاه‌تری را امتحان کن.";
+      for (const r of rows) {
+        const a = document.createElement("a");
+        a.textContent = r.meta.title;
+        a.className = "item";
+        a.href = r.url;
+        out.append(a);
+      }
+    } catch {
+      status.textContent =
+        "نمایه جست‌وجو در دسترس نیست. نسخه ساخته‌شده سایت را باز کنید.";
+    }
+  };
+</script>

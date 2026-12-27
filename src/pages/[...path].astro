@@ -1,0 +1,451 @@
+---
+import {
+  url,
+  labels,
+  route,
+  published,
+  cat,
+  kind,
+  socials,
+  type Post,
+} from "../lib";
+import s from "../site.json";
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  Search,
+  Menu,
+  Cog,
+  Box,
+  BrainCircuit,
+  BookOpen,
+  Layers,
+} from "@lucide/astro";
+import List from "../components/List.astro";
+import Finder from "../components/Search.astro";
+import Calc from "../components/Calc.astro";
+import { marked } from "marked";
+import clean from "sanitize-html";
+import "@fontsource-variable/vazirmatn";
+import "../style.css";
+export async function getStaticPaths() {
+  const all = await published();
+  const cats = [...new Set(all.map((p) => p.data.category))];
+  return [
+    undefined,
+    ...Object.keys(labels),
+    ...all.map(route),
+    ...cats.map(cat),
+  ].map((path) => ({ params: { path }, props: { all, cats } }));
+}
+interface Props {
+  all: Post[];
+  cats: string[];
+}
+const { all, cats } = Astro.props;
+const path = Astro.params.path || "",
+  group = path.split("/")[0],
+  home = !path;
+const post = all.find((p) => route(p) === path),
+  d = post?.data,
+  category = cats.find((c) => cat(c) === path);
+const filtered = all.filter((p) =>
+  category ? p.data.category === category : kind(p) === group,
+);
+const title = home ? s.seo : d?.title || category || labels[group];
+const desc =
+  d?.meta || d?.description || (home ? s.intro : title + " | " + s.intro);
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const canonical = abs(path === "404" ? "404.html" : path ? path + "/" : "");
+const photo = abs(d?.og || d?.cover || s.hero);
+const nav = ["", "learn", "portfolio", "blog", "videos", "services", "about"];
+const schema = [
+  { "@type": "Person", name: "رضا عباس‌زاده", url: abs("about/") },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      ["خانه", abs("")],
+      ...(post || category ? [[labels[group], abs(group + "/")]] : []),
+      ...(!home ? [[title, canonical]] : []),
+    ].map(([name, item], i) => ({
+      "@type": "ListItem",
+      name,
+      item,
+      position: i + 1,
+    })),
+  },
+  ...(d
+    ? [
+        {
+          "@type": "Article",
+          headline: title,
+          image: photo,
+          datePublished: d.date,
+          dateModified: d.updated || d.date,
+          author: { "@type": "Person", name: d.author },
+        },
+      ]
+    : []),
+];
+const body = clean(await marked.parse(post?.body || ""), {
+  allowedTags: [...clean.defaults.allowedTags.filter((t) => t !== "h1"), "img"],
+  allowedSchemes: ["https", "http", "mailto"],
+  transformTags: {
+    img: (_, a) => ({
+      tagName: "img",
+      attribs: {
+        ...a,
+        src: a.src?.startsWith("/uploads/") ? url(a.src) : a.src,
+        loading: "lazy",
+      },
+    }),
+  },
+});
+const tracks = [
+  ["مکانیک", "مبانی مکانیک", "چرخ‌دنده و انتقال حرکت", Cog],
+  ["طراحی سه‌بعدی", "طراحی سه‌بعدی", "مدل‌سازی با سالیدورکس", Box],
+  ["هوش مصنوعی", "هوش مصنوعی", "ابزارهای مطالعه و پژوهش", BrainCircuit],
+] as const;
+const reels = socials.find((l) => l.url.includes("instagram.com/"));
+---
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{d?.seo||title} | {s.name}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url(s.logo)} />
+    <link rel="alternate" type="application/rss+xml" href={url("rss.xml")} />
+    {["search", "404"].includes(group) && (
+      <meta name="robots" content="noindex" />
+    )}
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content={post ? "article" : "website"} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={photo} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": schema,
+      }).replaceAll("<", "\\u003c")}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      رفتن به محتوا
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href={url()}>
+          <img src={url(s.logo)} width="52" height="52" alt="" />
+          <span>
+            {s.name}
+            <b>{s.latin}</b>
+          </span>
+        </a>
+        <nav id="menu">
+          {nav.map((n) => (
+            <a
+              aria-current={group === n ? "page" : undefined}
+              href={url(n ? n + "/" : "")}
+            >
+              {labels[n] || "خانه"}
+            </a>
+          ))}
+        </nav>
+        <div class="actions">
+          <a aria-label="جست‌وجو" class="icon" href={url("search/")}>
+            <Search size={21} />
+          </a>
+          <a class="btn outline" href={url("contact/")}>
+            ارتباط با من <ArrowUpLeft size={18} />
+          </a>
+          <button
+            class="icon"
+            aria-expanded="false"
+            aria-label="منو"
+            aria-controls="menu"
+          >
+            <Menu />
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap" data-pagefind-body={post ? "" : undefined}>
+      {home ? (
+        <>
+          <section class="hero">
+            <div class="pitch">
+              <div class="eyebrow">
+                <i></i> آموزش پروژه‌محور با رضا عباس‌زاده
+              </div>
+              <h1>
+                {s.headline}
+                <br />
+                <em>{s.accent}</em>
+              </h1>
+              <p>{s.intro}</p>
+              <div class="buttons">
+                <a class="btn" href={url("learn/")}>
+                  <BookOpen size={20} />
+                  شروع یادگیری
+                </a>
+                <a class="btn secondary" href={url("portfolio/")}>
+                  دیدن پروژه‌ها <ArrowLeft size={19} />
+                </a>
+              </div>
+            </div>
+            <figure>
+              <img
+                alt="نمای انفجاری مجموعه چرخ‌دنده‌های سیاره‌ای"
+                src={url(s.hero)}
+                srcset={
+                  s.hero === "/uploads/gear.webp"
+                    ? url("uploads/gear-sm.webp") +
+                      " 740w, " +
+                      url(s.hero) +
+                      " 1500w"
+                    : undefined
+                }
+                sizes="(max-width:850px) 100vw, 55vw"
+                width="1500"
+                height="1000"
+                fetchpriority="high"
+              />
+              <figcaption dir="ltr">
+                <i></i> FIG. 01 &nbsp; / &nbsp; PLANETARY GEARSET
+              </figcaption>
+            </figure>
+          </section>
+          <section class="block">
+            <div class="row">
+              <h2>مسیرهای یادگیری</h2>
+              <a href={url("learn/")}>
+                همه آموزش‌ها <ArrowLeft size={18} />
+              </a>
+            </div>
+            <div class="tracks">
+              {tracks
+                .filter(([c]) => cats.includes(c))
+                .map(([c, t, sub, Icon]) => (
+                  <a href={url(cat(c) + "/")}>
+                    <Icon size={34} stroke-width={1.5} />
+                    <div>
+                      <h3>{t}</h3>
+                      <span>{sub}</span>
+                    </div>
+                    <ArrowUpLeft size={22} />
+                  </a>
+                ))}
+            </div>
+          </section>
+          {[
+            ["learn", "آموزش‌های منتخب"],
+            ["portfolio", "دفتر پروژه‌ها"],
+            ["blog", "تازه‌ترین مقاله‌ها"],
+          ].map(([k, t]) => (
+            <section class="block">
+              <div class="row">
+                <h2>{t}</h2>
+                <a href={url(k + "/")}>
+                  همه {labels[k]} <ArrowLeft size={18} />
+                </a>
+              </div>
+              <List
+                home
+                items={all
+                  .filter((p) => kind(p) === k)
+                  .sort(
+                    (a, b) => Number(b.data.featured) - Number(a.data.featured),
+                  )
+                  .slice(0, 3)}
+              />
+            </section>
+          ))}
+          <section class="about block">
+            <img
+              src={url(s.portrait)}
+              width="230"
+              height="260"
+              loading="lazy"
+              alt="رضا عباس‌زاده"
+            />
+            <div>
+              <h2>پشت {s.name}</h2>
+              <p>{s.about}</p>
+              <a class="btn" href={url("services/")}>
+                خدمات طراحی <Layers size={18} />
+              </a>
+            </div>
+          </section>
+        </>
+      ) : (
+        <section class="inner">
+          <div class="crumb">
+            <a href={url()}>خانه</a> /{" "}
+            {post || category ? (
+              <a href={url(group + "/")}>{labels[group]}</a>
+            ) : (
+              s.name
+            )}
+          </div>
+          <h1 data-pagefind-meta="title">{title}</h1>
+          {post && d ? (
+            <article>
+              <div class="meta">
+                <a href={url(cat(d.category) + "/")}>{d.category}</a> ·{" "}
+                {d.author} · {d.date.toLocaleDateString("fa-IR")}{" "}
+                {d.tags?.map((t) => (
+                  <span> #{t} </span>
+                ))}
+              </div>
+              <p class="lead">{d.description}</p>
+              {d.cover && (
+                <img class="cover" src={url(d.cover)} alt={d.alt || ""} />
+              )}
+              <div set:html={body} />
+              {d.video && (
+                <a href={d.video} class="btn">
+                  تماشای ویدئو <ArrowUpLeft />
+                </a>
+              )}
+              {path === "learn/gears" && <Calc />}
+              <a
+                class="btn secondary"
+                href={url(group === "services" ? "contact/" : group + "/")}
+              >
+                {group === "services"
+                  ? "درخواست همکاری"
+                  : "بازگشت به " + labels[group]}{" "}
+                <ArrowLeft size={18} />
+              </a>
+            </article>
+          ) : (
+            <>
+              {["learn", "blog", "category"].includes(path) && (
+                <div class="buttons">
+                  {cats
+                    .filter(
+                      (c) =>
+                        path === "category" ||
+                        filtered.some((p) => p.data.category === c),
+                    )
+                    .map((c) => (
+                      <a class="btn secondary" href={url(cat(c) + "/")}>
+                        {c}
+                      </a>
+                    ))}
+                </div>
+              )}
+              {path === "videos" && reels && (
+                <>
+                  <p>
+                    ویدئوهای بلبرینگ، چرخ‌دنده و تمرکز تنش را در بخش ریلز صفحه
+                    رضا ببین.
+                  </p>
+                  <a
+                    class="btn"
+                    href={reels.url.replace(/\/$/, "") + "/reels/"}
+                  >
+                    ویدئوهای اینستاگرام <ArrowUpLeft />
+                  </a>
+                </>
+              )}
+              {path === "about" && (
+                <div class="about">
+                  <img
+                    src={url(s.portrait)}
+                    width="260"
+                    height="310"
+                    alt="رضا عباس‌زاده"
+                  />
+                  <div>
+                    <h2>رضا عباس‌زاده</h2>
+                    <p>{s.about}</p>
+                    <a class="btn" href={url("portfolio/")}>
+                      پروژه‌ها
+                    </a>
+                  </div>
+                </div>
+              )}
+              {path === "contact" && (
+                <>
+                  <p>{s.contact}</p>
+                  <div class="buttons">
+                    {socials.map((l) => (
+                      <a class="btn secondary" href={l.url}>
+                        {l.label} <ArrowUpLeft size={18} />
+                      </a>
+                    ))}
+                  </div>
+                </>
+              )}
+              {path === "privacy" && (
+                <p>
+                  این سایت فرم ثبت‌نام و ابزار تحلیل بازدید اختصاصی ندارد.
+                  جست‌وجو در مرورگر انجام می‌شود. میزبان سایت ممکن است اطلاعات
+                  فنی درخواست را ثبت کند. با باز کردن لینک شبکه‌های اجتماعی،
+                  سیاست حریم خصوصی سرویس مقصد اعمال می‌شود.
+                </p>
+              )}
+              {path === "search" && <Finder />}
+              {path === "404" && (
+                <a class="btn" href={url()}>
+                  بازگشت به خانه
+                </a>
+              )}
+              <List items={filtered} />
+            </>
+          )}
+        </section>
+      )}
+      {(home || path === "faq") && (
+        <section class="block">
+          {home && <h2>پرسش‌های متداول</h2>}
+          {s.faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </section>
+      )}
+    </main>
+    <footer>
+      <div class="wrap row">
+        <strong>{s.name} / رضا عباس‌زاده</strong>
+        <div class="buttons">
+          {["category", "faq", "contact", "privacy"].map((k) => (
+            <a href={url(k + "/")}>{labels[k]}</a>
+          ))}
+          <a href={url("rss.xml")}>RSS</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector("nav")!,
+        toggle = document.querySelector("button")!;
+      function show(open: boolean) {
+        menu.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+      }
+      toggle.onclick = () => show(!menu.classList.contains("open"));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && menu.classList.contains("open")) {
+          show(false);
+          toggle.focus();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!(e.target as Element).closest("header")) show(false);
+      });
+    </script>
+  </body>
+</html>

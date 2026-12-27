@@ -1,0 +1,34 @@
+<section class="calc">
+  <h2>ماشین‌حساب چرخ‌دنده</h2>
+  {["دندانه‌های محرک", "دندانه‌های متحرک", "دور ورودی در دقیقه"].map((l, i) => (
+    <label>
+      {l}
+      <input
+        type="number"
+        step="1"
+        min="1"
+        required
+        max="100000"
+        value={[20, 40, 600][i]}
+      />
+    </label>
+  ))}
+  <output aria-live="polite">۳۰۰ دور بر دقیقه</output>
+</section>
+<script>
+  const fields = Array.from(
+    document.querySelectorAll<HTMLInputElement>(".calc input"),
+  );
+  function calculate() {
+    const [a, b, n] = fields.map((x) => x.valueAsNumber);
+    document.querySelector("output")!.textContent = fields.every(
+      (x) => x.validity.valid,
+    )
+      ? "سرعت خروجی " +
+        ((a * n) / b).toLocaleString("fa-IR", { maximumFractionDigits: 4 }) +
+        " دور بر دقیقه"
+      : "عدد صحیح بین ۱ و ۱۰۰٬۰۰۰ وارد کن.";
+  }
+  fields.forEach((x) => (x.oninput = calculate));
+  calculate();
+</script>

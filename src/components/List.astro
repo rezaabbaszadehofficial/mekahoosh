@@ -1,0 +1,43 @@
+---
+import { url, route, type Post } from "../lib";
+import { Cog, Box, BrainCircuit, PenTool, ArrowUpLeft } from "@lucide/astro";
+interface Props {
+  items: Post[];
+  home?: boolean;
+}
+const { items, home } = Astro.props;
+const Heading = home ? "h3" : "h2";
+---
+
+<div class="list">
+  {items.map((p) => {
+    const Icon =
+      { مکانیک: Cog, "طراحی سه‌بعدی": Box, "هوش مصنوعی": BrainCircuit }[
+        p.data.category
+      ] || PenTool;
+    return (
+      <a class="item" href={url(route(p) + "/")}>
+        {p.data.cover ? (
+          <img
+            loading="lazy"
+            src={url(p.data.cover)}
+            alt={p.data.alt || ""}
+            width="100"
+            height="76"
+          />
+        ) : (
+          <Icon size={34} stroke-width={1.5} />
+        )}
+        <div>
+          <small>
+            {p.data.category}{" "}
+            {p.data.tags?.length ? " / " + p.data.tags.join("، ") : ""}
+          </small>
+          <Heading>{p.data.title}</Heading>
+          <p>{p.data.description}</p>
+        </div>
+        <ArrowUpLeft aria-hidden="true" />
+      </a>
+    );
+  })}
+</div>

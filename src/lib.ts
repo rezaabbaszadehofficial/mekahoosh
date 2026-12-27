@@ -1,0 +1,38 @@
+import { getCollection, type CollectionEntry } from "astro:content";
+import site from "./site.json";
+export const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+export const url = (s = "") => base + "/" + s.replace(/^\/+/, "");
+export const labels: Record<string, string> = {
+  learn: "آموزش‌ها",
+  portfolio: "پروژه‌ها",
+  blog: "مقالات",
+  services: "خدمات طراحی",
+  about: "درباره من",
+  contact: "تماس با من",
+  videos: "ویدئوها",
+  faq: "پرسش‌های متداول",
+  privacy: "حریم خصوصی",
+  search: "جست‌وجو",
+  category: "موضوعات",
+  "404": "صفحه پیدا نشد",
+};
+export const paths: Record<string, string> = {
+  مکانیک: "mechanics",
+  "طراحی سه‌بعدی": "cad",
+  "هوش مصنوعی": "ai",
+  "ارتباط تصویری": "design",
+};
+export const cat = (c: string) =>
+  "category/" + (paths[c] || c.trim().replace(/[^\p{L}\p{N}]+/gu, "-"));
+export type Post = CollectionEntry<"posts">;
+export const kind = (p: Post) => p.filePath!.split("/").at(-2)!;
+export const route = (p: Post) => kind(p) + "/" + p.data.slug;
+export async function published() {
+  const list = (await getCollection("posts"))
+    .filter((p) => !p.data.draft)
+    .sort((a, b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id));
+  if (new Set(list.map(route)).size !== list.length) throw Error("نامک تکراری");
+  return list;
+}
+export const valid = (u: string) => /^https:\/\//.test(u);
+export const socials = site.links.filter((l) => valid(l.url));
