@@ -7,7 +7,17 @@ import { socials, url } from "../lib";
     const host = new URL(href).hostname.replace(/^www\./, "");
     return (
       <a href={href}>
-        {host === "linkedin.com" ? (
+        {host === "x.com" ? (
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M18.5 2h3.2l-7.3 8.4L23 22h-6.7l-5.2-6.9L5 22H1.8l7.8-8.8L1 2h6.9l4.7 6.3zm-1.1 18h1.9L6.9 3.9H5z" />
+          </svg>
+        ) : host === "linkedin.com" ? (
           <b class="in" dir="ltr">
             in
           </b>
@@ -39,6 +49,9 @@ import { socials, url } from "../lib";
           />
         ) : null}
         {label}
+        {host === "x.com" && (
+          <bdi dir="ltr">@{new URL(href).pathname.slice(1)}</bdi>
+        )}
       </a>
     );
   })}

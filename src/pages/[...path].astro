@@ -20,6 +20,10 @@ import {
   Layers,
 } from "@lucide/astro";
 import Experiment from "../components/Experiment.astro";
+import Offline from "../components/Offline.astro";
+import Journey from "../components/Journey.astro";
+import Brief from "../components/Brief.astro";
+import Model from "../components/Model.astro";
 import Social from "../components/Social.astro";
 import List from "../components/List.astro";
 import Finder from "../components/Search.astro";
@@ -62,7 +66,13 @@ const canonical = abs(path === "404" ? "404.html" : path ? path + "/" : "");
 const photo = abs(d?.og || d?.cover || s.hero);
 const nav = ["", "schools", "learn", "labs", "portfolio", "blog", "about"];
 const schema = [
-  { "@type": "Person", name: "رضا عباس‌زاده", url: abs("about/") },
+  {
+    "@type": "Person",
+    name: "رضا عباس‌زاده",
+    url: abs("about/"),
+    sameAs: socials.map((l) => l.url),
+    image: abs(s.portrait),
+  },
   {
     "@type": "BreadcrumbList",
     itemListElement: [
@@ -119,14 +129,11 @@ const lessons = all
 const idx = lessons.findIndex((p) => route(p) === path);
 const next = idx >= 0 ? lessons[idx + 1] : undefined;
 const tracks = [
-  [
-    "هوش مصنوعی",
-    "از پایتون تا یادگیری ماشین",
-    [mlKey, "هوش مصنوعی", "کوانتوم"],
-  ],
+  ["هوش مصنوعی", "از پایتون تا یادگیری ماشین", [mlKey, "هوش مصنوعی"]],
   ["مهندسی مکانیک", "طراحی و تحلیل قطعات", ["مکانیک", "طراحی سه‌بعدی"]],
   ["رباتیک", "حرکت و کنترل بازو", ["رباتیک"]],
   ["اتوماسیون n8n", "ساخت گردش‌کار هوشمند", ["اتوماسیون"]],
+  ["رایانش کوانتومی", "از داده تا کیوبیت", ["کوانتوم"]],
 ] as const;
 const labs = [
   [
@@ -165,6 +172,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
     <meta property="og:site_name" content={s.name} />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="manifest" href={url("manifest.webmanifest")} />
     <title>{d?.seo||title} | {s.name}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
@@ -274,7 +282,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 fetchpriority="high"
               />
               <button class="guide" aria-haspopup="dialog">
-                <Bot size={21} /> راهنمای مسیر
+                <Bot size={21} /> راهنمای مکا
               </button>
             </figure>
           </section>
@@ -283,16 +291,54 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <button class="btn secondary">بستن</button>
             </form>
             <h2 id="guide-title">چه چیزی را می‌خواهی امتحان کنی؟</h2>
-            {labs.map(([r, t, , id]) => (
-              <a class="item" href={url(r + "/#" + id)}>
+            <label for="intent">هدف یا موضوعت را بنویس</label>
+            <input
+              id="intent"
+              type="search"
+              placeholder="مثلاً اتوماسیون، ربات یا خرابی موتور"
+              maxlength="120"
+            />
+            <p id="advice" role="status">
+              بر اساس واژه‌های تو از میان تمرین‌های مکاهوش پیشنهاد می‌دهم.
+            </p>
+            {labs.map(([r, t, h, id]) => (
+              <a
+                class="item"
+                data-topic={t + " " + h + " " + r}
+                href={url(r + "/#" + id)}
+              >
                 {t}
                 <ArrowLeft />
               </a>
             ))}
+            <a
+              class="item"
+              data-topic="پروژه هوش مصنوعی پایتون گزارش اتوماسیون خودکار n8n داده موتور"
+              href={url("journey/")}
+            >
+              مسیر پروژه موتور تا n8n <ArrowLeft />
+            </a>
+            <a
+              class="item"
+              data-topic="طراحی سفارش خدمات گرافیک موشن همکاری"
+              href={url("contact/#brief")}
+            >
+              درخواست همکاری <ArrowLeft />
+            </a>
             <a class="item" href={url("schools/")}>
               همه مسیرها <ArrowLeft />
             </a>
           </dialog>
+          <div class="entry">
+            <a href={url("journey/")}>
+              <span>مسیر پروژه‌محور</span> از داده موتور تا گزارش خودکار{" "}
+              <ArrowLeft size={18} />
+            </a>
+            <a href={url("services/")}>
+              <span>همکاری با رضا</span> خدمات طراحی و موشن{" "}
+              <ArrowLeft size={18} />
+            </a>
+          </div>
           <section class="block schools">
             <div class="row">
               <h2>مدارس تخصصی</h2>
@@ -306,7 +352,9 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   <img
                     width="112"
                     height="112"
-                    src={url("icons/school-" + i + ".webp")}
+                    src={url(
+                      "icons/school-" + i + (i === 4 ? ".svg" : ".webp"),
+                    )}
                     alt=""
                   />
                   <div>
@@ -387,6 +435,17 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             )}
           </div>
           <h1 data-pagefind-meta="title">{title}</h1>
+          {path === "journey" && (
+            <>
+              <Journey all={all} current={path} />
+              <Offline />
+            </>
+          )}
+          {path === "services" && (
+            <a href={url("contact/#brief")} class="btn">
+              آماده‌سازی درخواست پروژه ←
+            </a>
+          )}
           {post && d ? (
             <article>
               <div class="meta">
@@ -420,6 +479,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   دانلود گردش‌کار n8n
                 </a>
               )}
+              {path === "learn/arm" && <Model />}
               {path === "learn/gears" && <Calc />}
               {idx >= 0 && (
                 <div class="buttons">
@@ -455,11 +515,15 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   : "بازگشت به " + labels[group]}{" "}
                 <ArrowLeft size={18} />
               </a>
+              <Journey all={all} current={path} />
             </article>
           ) : (
             <>
               {path === "schools" && (
                 <>
+                  <a class="btn" href={url("journey/")}>
+                    مسیر عملی پایش موتور ←
+                  </a>
                   <p>
                     از یک مدرسه شروع کن. درس‌ها را به ترتیب بخوان و نتیجه را با
                     تمرین‌های آزمایشگاه مقایسه کن.
@@ -477,7 +541,9 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                         width="88"
                         height="88"
                         alt=""
-                        src={url("icons/school-" + i + ".webp")}
+                        src={url(
+                          "icons/school-" + i + (i === 4 ? ".svg" : ".webp"),
+                        )}
                       />
                       <h2>{t}</h2>
                       <p>{sub}</p>
@@ -490,6 +556,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                               "استاتیک، دینامیک، مقاومت مصالح، طراحی اجزا، مدل‌سازی با SolidWorks و CATIA و تحلیل با ANSYS و MATLAB",
                               "الکترونیک، Arduino و ESP32، حسگرها، موتور، کنترل صنعتی، ROS و اتصال بینایی ماشین به ربات",
                               "کار با API و Webhook، طراحی عامل هوشمند، ربات تلگرام، پیش‌نویس محتوا و گزارش صنعتی با بازبینی انسانی",
+                              "بردار حالت، گیت‌های کوانتومی، اندازه‌گیری، مدارهای Qiskit و یادگیری ماشین کوانتومی",
                             ][i]
                           }
                         </p>
@@ -565,6 +632,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   <div>
                     <h2>رضا عباس‌زاده</h2>
                     <p>{s.about}</p>
+                    <Social />
                     <a class="btn" href={url("portfolio/")}>
                       پروژه‌ها
                     </a>
@@ -574,15 +642,20 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               {path === "contact" && (
                 <>
                   <p>{s.contact}</p>
+                  <Brief />
                   <Social />
                 </>
               )}
               {path === "privacy" && (
                 <p>
-                  این سایت فرم ثبت‌نام و ابزار تحلیل بازدید اختصاصی ندارد.
-                  جست‌وجو در مرورگر انجام می‌شود. میزبان سایت ممکن است اطلاعات
-                  فنی درخواست را ثبت کند. با باز کردن لینک شبکه‌های اجتماعی،
-                  سیاست حریم خصوصی سرویس مقصد اعمال می‌شود.
+                  با انتخاب ذخیره آفلاین، یک نسخه از مسیر موتور در مرورگر ذخیره
+                  می‌شود. از تنظیمات داده سایت در مرورگر می‌توانی آن را پاک کنی.
+                  علامت‌های پیشرفت درس در همین مرورگر ذخیره می‌شوند. برای پاک
+                  کردن آن‌ها تیک مراحل را بردار. متن درخواست همکاری به سرور
+                  ارسال نمی‌شود. این سایت فرم ثبت‌نام و ابزار تحلیل بازدید
+                  اختصاصی ندارد. جست‌وجو در مرورگر انجام می‌شود. میزبان سایت
+                  ممکن است اطلاعات فنی درخواست را ثبت کند. با باز کردن لینک
+                  شبکه‌های اجتماعی، سیاست حریم خصوصی سرویس مقصد اعمال می‌شود.
                 </p>
               )}
               {path === "search" && <Finder />}
@@ -636,17 +709,27 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
       <div class="wrap row">
         <strong>{s.name} / رضا عباس‌زاده</strong>
         <div class="buttons">
-          {["services", "videos", "category", "faq", "contact", "privacy"].map(
-            (k) => (
-              <a href={url(k + "/")}>{labels[k]}</a>
-            ),
-          )}
+          {[
+            "journey",
+            "services",
+            "videos",
+            "category",
+            "faq",
+            "contact",
+            "privacy",
+          ].map((k) => (
+            <a href={url(k + "/")}>
+              {k === "journey" ? "مسیر پروژه" : labels[k]}
+            </a>
+          ))}
           <a href={url("rss.xml")}>RSS</a>
         </div>
       </div>
-      <div class="wrap">
-        <Social />
-      </div>
+      {!["about", "contact"].includes(path) && (
+        <div class="wrap">
+          <Social />
+        </div>
+      )}
     </footer>
     <script>
       const menu = document.querySelector("nav")!,
@@ -656,6 +739,51 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
         ?.addEventListener("click", () =>
           document.querySelector("dialog")?.showModal(),
         );
+      const intent = document.querySelector<HTMLInputElement>("#intent");
+      if (intent) {
+        const options = Array.from(
+          document.querySelectorAll<HTMLElement>("dialog [data-topic]"),
+        );
+        intent.oninput = () => {
+          const terms = intent.value
+            .toLowerCase()
+            .replaceAll("ي", "ی")
+            .replaceAll("ك", "ک")
+            .replace("کوانتوم", "کیوبیت")
+            .replace("ماشین لرنینگ", "knn")
+            .replace("یادگیری ماشین", "knn")
+            .replace("python", "پایتون")
+            .split(/[^a-z0-9آ-ی]+/)
+            .filter(
+              (t) =>
+                t.length >= 3 &&
+                ![
+                  "روی",
+                  "برای",
+                  "چطور",
+                  "شروع",
+                  "کنم",
+                  "میخوام",
+                  "آموزش",
+                  "یک",
+                ].includes(t),
+            );
+          const scores = options.map(
+            (a) =>
+              terms.filter((t) => a.dataset.topic!.toLowerCase().includes(t))
+                .length,
+          );
+          const best = Math.max(...scores);
+          options.forEach(
+            (a, i) => (a.hidden = best > 0 && scores[i] !== best),
+          );
+          document.querySelector("#advice")!.textContent = best
+            ? "پیشنهاد من برای شروع"
+            : intent.value
+              ? "تطبیق دقیقی پیدا نکردم. از فهرست زیر انتخاب کن."
+              : "موضوعت را با تمرین‌های موجود تطبیق می‌دهم.";
+        };
+      }
       function show(open: boolean) {
         menu.classList.toggle("open", open);
         toggle.setAttribute("aria-expanded", String(open));

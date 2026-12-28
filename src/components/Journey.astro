@@ -1,0 +1,180 @@
+---
+import { url, route, type Post } from "../lib";
+interface Props {
+  all: Post[];
+  current: string;
+}
+const { all, current } = Astro.props;
+const milestones = [
+  ["learn/ml-01-data", "داده حسگر", "دما و لرزش را از فایل CSV بخوان."],
+  ["learn/ml-02-knn", "آموزش مدل", "رأی پنج همسایه را با پایتون حساب کن."],
+  ["learn/ml-03-alerts", "آزمایش هشدار", "اثر تغییر آستانه را روی خطاها ببین."],
+  [
+    "blog/motor-validation",
+    "ارزیابی مدل",
+    "آزمون روی یک موتور تازه را طراحی کن.",
+  ],
+  ["learn/n8n", "گزارش خودکار", "در n8n از رأی مدل گزارش بساز."],
+].filter(([r]) => all.some((p) => route(p) === r));
+const i = milestones.findIndex(([r]) => r === current);
+const full = current === "journey";
+---
+
+{(full || i >= 0) && (
+  <section class="progress-panel" data-pagefind-ignore>
+    {full ? (
+      <p>
+        یک موتور را از روی داده‌های شبیه‌سازی‌شده بررسی کن. برای مطالعه و آزمایش
+        مدل به نصب نرم‌افزار نیاز نداری. اجرای کد درس دوم به پایتون و اجرای
+        گردش‌کار آخر به n8n نیاز دارد.
+      </p>
+    ) : (
+      <a href={url("journey/")}>مسیر پایش موتور ←</a>
+    )}
+    <div class="row">
+      <strong id="done-count" role="status"></strong>
+      <small>پیشرفت در این مرورگر</small>
+    </div>
+    <progress
+      aria-label="پیشرفت مسیر"
+      max={milestones.length || 1}
+      value="0"
+    ></progress>
+    {milestones.map(([r, title, task], index) => (
+      <div class="milestone" hidden={!full && index !== i}>
+        <label>
+          <input
+            type="checkbox"
+            data-lesson={r}
+            aria-label={"انجام شد، " + title}
+          />
+          {(index + 1).toLocaleString("fa")}
+        </label>
+        {full ? (
+          <a href={url(r + "/")}>
+            <strong>{title} ←</strong>
+            <span>{task}</span>
+          </a>
+        ) : (
+          <span>این مرحله را انجام دادم</span>
+        )}
+      </div>
+    ))}
+    <a class="btn" id="resume" href={url("journey/")}>
+      ادامه مسیر
+    </a>
+    <p id="local-note"></p>
+  </section>
+)}
+<script>
+  const panel = document.querySelector<HTMLElement>(".progress-panel");
+  if (panel) {
+    const boxes = Array.from(panel.querySelectorAll<HTMLInputElement>("input"));
+    const resume = panel.querySelector<HTMLAnchorElement>("#resume")!;
+    const key = "mekahoosh:motor:v1";
+    function update() {
+      const count = boxes.filter((b) => b.checked).length;
+      panel!.querySelector("progress")!.value = count;
+      panel!.querySelector("#done-count")!.textContent =
+        count.toLocaleString("fa") +
+        " از " +
+        boxes.length.toLocaleString("fa") +
+        " مرحله";
+      const next = boxes
+        .find((b) => !b.checked)
+        ?.closest(".milestone")
+        ?.querySelector("a");
+      if (next) {
+        resume.href = next.href;
+        resume.textContent =
+          (count ? "ادامه از مرحله «" : "شروع از مرحله «") +
+          next.querySelector("strong")!.textContent!.replace(" ←", "") +
+          "»";
+      } else if (panel!.querySelector(".milestone a")) {
+        resume.hidden = true;
+        return;
+      }
+      resume.hidden = false;
+    }
+    function notice() {
+      panel!.querySelector("#local-note")!.textContent =
+        "ذخیره در این مرورگر در دسترس نیست.";
+    }
+    function read() {
+      try {
+        const done = JSON.parse(localStorage.getItem(key) || "[]");
+        boxes.forEach((b) => (b.checked = done.includes(b.dataset.lesson)));
+      } catch {
+        notice();
+      }
+      update();
+    }
+    panel.onchange = () => {
+      try {
+        localStorage.setItem(
+          key,
+          JSON.stringify(
+            boxes.filter((b) => b.checked).map((b) => b.dataset.lesson),
+          ),
+        );
+      } catch {
+        notice();
+      }
+      update();
+    };
+    window.addEventListener("pageshow", read);
+    window.addEventListener("storage", read);
+    read();
+  }
+</script>
+<style>
+  .progress-panel {
+    margin: 32px 0;
+    padding: clamp(16px, 4vw, 36px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .progress-panel .row {
+    margin-top: 20px;
+  }
+  progress {
+    width: 100%;
+    height: 13px;
+    accent-color: var(--fire);
+  }
+  .milestone:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .milestone label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--fire);
+    cursor: pointer;
+  }
+  .milestone input {
+    width: 23px;
+    height: 23px;
+    cursor: pointer;
+    accent-color: #58d4bd;
+  }
+  .milestone span {
+    display: block;
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .milestone:has(:checked) strong {
+    color: #58d4bd;
+  }
+  #resume {
+    margin-top: 22px;
+  }
+  #resume[hidden] {
+    display: none;
+  }
+</style>

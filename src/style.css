@@ -1099,3 +1099,100 @@ figure img {
   aspect-ratio: 16/9;
   object-fit: contain;
 }
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0 30px;
+}
+.entry a {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 17px 20px;
+  font-weight: 700;
+  background: var(--panel);
+}
+.entry span {
+  font-size: 13px;
+  color: var(--fire);
+  white-space: nowrap;
+}
+.entry svg {
+  margin-inline-start: auto;
+}
+.entry a:hover {
+  border-color: var(--fire);
+}
+.tracks a:nth-child(5) {
+  --tint: #ff83ac;
+}
+.networks bdi {
+  font:
+    14px Arial,
+    sans-serif;
+}
+.about .networks {
+  margin-bottom: 20px;
+}
+dialog .item {
+  padding: 14px 0;
+}
+dialog [hidden] {
+  display: none;
+}
+dialog {
+  max-height: 85dvh;
+}
+dialog #advice {
+  font-size: 14px;
+  color: #7ce6da;
+}
+@media (min-width: 1101px) {
+  .tracks {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .tracks a {
+    padding: 17px;
+    min-height: 180px;
+  }
+  .tracks img {
+    width: 93px;
+    height: 93px;
+  }
+}
+@media (max-width: 1100px) {
+  .tracks a:last-child {
+    grid-column: 1/-1;
+    min-height: 130px;
+  }
+}
+@media (max-width: 940px) {
+  .entry {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .entry a {
+    font-size: 14px;
+    gap: 8px;
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .entry span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 475px) {
+  .entry span {
+    width: 100%;
+  }
+  .entry a {
+    gap: 2px;
+  }
+  .networks a {
+    font-size: 14px;
+    gap: 8px;
+  }
+}

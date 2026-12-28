@@ -1,0 +1,52 @@
+<div id="arm-view">
+  <button class="btn secondary" id="load-arm">
+    نمای سه‌بعدی بازو
+  </button>
+  <p role="status" id="arm-note"></p>
+  <div hidden id="stage">
+    <canvas aria-label="مدل سه‌بعدی بازوی دو مفصلی"></canvas>
+    <button class="btn secondary" id="reset-view">
+      نمای اولیه
+    </button>
+  </div>
+</div>
+<script>
+  const launch = document.querySelector<HTMLButtonElement>("#load-arm");
+  if (launch)
+    launch.onclick = async () => {
+      const note = document.querySelector("#arm-note")!,
+        stage = document.querySelector<HTMLElement>("#stage")!;
+      launch.disabled = true;
+      note.textContent = "در حال بارگذاری مدل…";
+      try {
+        const canvas = stage.querySelector("canvas")!;
+        if (!canvas.getContext("webgl2", { antialias: true })) throw Error();
+        const { mount } = await import("../arm");
+        stage.hidden = false;
+        mount(canvas);
+        launch.hidden = true;
+        note.textContent =
+          "زاویه‌ها را بالا تغییر بده. برای چرخاندن دوربین روی مدل بکش و برای بزرگ‌نمایی از دو انگشت یا چرخ ماوس استفاده کن. روی مدل با کلیدهای جهت و مثبت و منفی هم می‌توانی نما را تغییر بدهی.";
+      } catch {
+        stage.hidden = true;
+        launch.disabled = false;
+        note.textContent =
+          "مدل سه‌بعدی بارگذاری نشد. اتصال و پشتیبانی WebGL 2 را بررسی کن. نمای دوبعدی همچنان فعال است.";
+      }
+    };
+</script>
+<style>
+  #arm-view {
+    margin: 18px 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: clamp(280px, 65vw, 480px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  #arm-view [hidden] {
+    display: none;
+  }
+</style>

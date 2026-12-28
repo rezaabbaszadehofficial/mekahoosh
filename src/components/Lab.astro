@@ -81,12 +81,29 @@ import { url } from "../lib";
     نیستند.
   </p>
   <div class="buttons">
+    <button id="snapshot" class="btn secondary">
+      ثبت برای مقایسه
+    </button>
     <button id="resetlab" class="btn secondary">
       بازنشانی
     </button>
     <a download="motors.csv" class="btn secondary" href={url("motors.csv")}>
       دریافت داده‌ها (CSV)
     </a>
+  </div>
+  <div id="comparison" hidden>
+    <h3>مقایسه دو تنظیم</h3>
+    <p class="note">
+      بعد از ثبت، تعداد همسایه‌ها یا آستانه را تغییر بده. در این مثال هر هشدار
+      اشتباه یک واحد و هر مشکل پنهان پنج واحد هزینه دارد.
+    </p>
+    <div class="metrics" aria-live="polite">
+      <div id="before"></div>
+      <div id="after"></div>
+    </div>
+    <button class="btn secondary" id="export-run">
+      دریافت مقایسه (CSV)
+    </button>
   </div>
 </section>
 <script>
@@ -105,6 +122,53 @@ import { url } from "../lib";
   const fa = (n: number) => n.toLocaleString("fa-IR");
   const k = el("k") as HTMLInputElement,
     t = el("threshold") as HTMLInputElement;
+  type Snapshot = {
+    neighbors: number;
+    threshold: number;
+    hits: number;
+    falseAlarms: number;
+    misses: number;
+    correctNormal: number;
+    cost: number;
+  };
+  let previous: Snapshot | undefined, current: Snapshot;
+  function report(label: string, x: Snapshot) {
+    return (
+      label +
+      " · " +
+      fa(x.neighbors) +
+      " همسایه، آستانه " +
+      fa(x.threshold) +
+      "٪ — " +
+      fa(x.falseAlarms) +
+      " هشدار اشتباه، " +
+      fa(x.misses) +
+      " مشکل پنهان، هزینه " +
+      fa(x.cost)
+    );
+  }
+  el("snapshot").onclick = () => {
+    previous = current;
+    el("comparison").hidden = false;
+    draw();
+  };
+  el("export-run").onclick = () => {
+    if (!previous) return;
+    const csv = [
+      Object.keys(current),
+      Object.values(previous),
+      Object.values(current),
+    ]
+      .map((row) => row.join(","))
+      .join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([csv], { type: "text/csv;charset=utf-8" }),
+    );
+    a.download = "mekahoosh-knn.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
   function draw() {
     const n = k.valueAsNumber,
       threshold = t.valueAsNumber;
@@ -148,6 +212,19 @@ import { url } from "../lib";
       .join("");
     counts.forEach((v, i) => (el("m" + i).textContent = fa(v)));
     const [tp, fp, fn] = counts;
+    current = {
+      neighbors: n,
+      threshold,
+      hits: tp,
+      falseAlarms: fp,
+      misses: fn,
+      correctNormal: counts[3],
+      cost: fp + 5 * fn,
+    };
+    if (previous) {
+      el("before").textContent = report("ثبت‌شده", previous);
+      el("after").textContent = report("فعلی", current);
+    }
     el("feedback").textContent =
       "از " +
       fa(tp + fn) +

@@ -1,0 +1,71 @@
+---
+import { url } from "../lib";
+---
+
+<div class="promo" id="offline" hidden>
+  <div>
+    <h2>مطالعه بدون اینترنت</h2>
+    <p>
+      صفحه‌های مسیر موتور و فایل‌های تمرین را در این مرورگر نگه دار. لینک‌های
+      بیرونی به اینترنت نیاز دارند.
+    </p>
+    <span id="offline-state" role="status"></span>
+  </div>
+  <button class="btn secondary" data-worker={url("offline.js")}>
+    ذخیره مسیر آفلاین
+  </button>
+</div>
+<script>
+  const region = document.querySelector<HTMLElement>("#offline");
+  if (region && "serviceWorker" in navigator) {
+    const button = region.querySelector("button")!;
+    const state = region.querySelector<HTMLElement>("#offline-state")!;
+    const worker = new URL(button.dataset.worker!, location.href);
+    const scope = new URL("./", worker).href;
+    const saved = () => {
+      state.textContent = "نسخه آفلاین آماده است.";
+      button.textContent = "به‌روزرسانی نسخه آفلاین";
+    };
+    region.hidden = false;
+    navigator.serviceWorker
+      .getRegistration(scope)
+      .then((reg) => {
+        if (reg?.active?.scriptURL === worker.href) saved();
+      })
+      .catch(() => {});
+    button.onclick = async () => {
+      button.disabled = true;
+      state.textContent = "در حال دریافت فایل‌ها…";
+      try {
+        const reg = await navigator.serviceWorker.register(worker, { scope });
+        await reg.update();
+        const current = reg.installing || reg.waiting || reg.active;
+        if (!current) throw Error();
+        if (current.state !== "activated")
+          await new Promise<void>((ok, fail) => {
+            const timer = setTimeout(() => fail(), 60000);
+            current.addEventListener("statechange", () => {
+              if (current.state === "activated") {
+                clearTimeout(timer);
+                ok();
+              }
+              if (current.state === "redundant") {
+                clearTimeout(timer);
+                fail();
+              }
+            });
+          });
+        saved();
+      } catch {
+        state.textContent =
+          "ذخیره کامل نشد. اتصال را بررسی کن و دوباره امتحان کن.";
+      }
+      button.disabled = false;
+    };
+  }
+</script>
+<style>
+  #offline[hidden] {
+    display: none;
+  }
+</style>
