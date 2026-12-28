@@ -35,6 +35,8 @@ import Finder from "../components/Search.astro";
 import Lab from "../components/Lab.astro";
 import Versions from "../components/Versions.astro";
 import Calc from "../components/Calc.astro";
+import Assistant from "../components/Assistant.astro";
+import assistantConfig from "../assistant.json";
 import { marked } from "marked";
 import clean from "sanitize-html";
 import "@fontsource-variable/vazirmatn";
@@ -818,6 +820,9 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
         </div>
       )}
     </footer>
+    {assistantConfig.enabled && assistantConfig.webhookUrl && (
+      <Assistant webhookUrl={assistantConfig.webhookUrl} />
+    )}
     <script>
       const menu = document.querySelector("nav")!,
         toggle = document.querySelector<HTMLButtonElement>("header button")!;
