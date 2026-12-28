@@ -1196,3 +1196,43 @@ dialog #advice {
     gap: 8px;
   }
 }
+
+/* A narrow reflection follows the transparent outline of the CMS logo. */
+.brand-mark {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      -webkit-mask: var(--mark-image) center / contain no-repeat;
+      mask: var(--mark-image) center / contain no-repeat;
+      background: linear-gradient(
+          116deg,
+          transparent 40%,
+          #ffca6340 45%,
+          #fff4cacc 49%,
+          #fffdf5eb 50%,
+          #ffd57777 54%,
+          transparent 60%
+        )
+        100% 50% / 320% 100% no-repeat;
+      animation: mark-glint 3s ease-in-out infinite;
+    }
+  }
+  @keyframes mark-glint {
+    0%,
+    8% {
+      background-position: 100% 50%;
+    }
+    55%,
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+}

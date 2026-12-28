@@ -203,7 +203,15 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
     <header>
       <div class="wrap bar">
         <a class="brand" href={url()}>
-          <img src={url(s.logo)} width="52" height="52" alt="" />
+          <span
+            class="brand-mark"
+            style={{
+              "--mark-image":
+                "url(" + JSON.stringify(encodeURI(url(s.logo))) + ")",
+            }}
+          >
+            <img src={url(s.logo)} width="52" height="52" alt="" />
+          </span>
           <span>
             {s.name}
             <b>{s.latin}</b>
