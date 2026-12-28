@@ -27,6 +27,7 @@ import Model from "../components/Model.astro";
 import Signature from "../components/Signature.astro";
 import Academy from "../components/Academy.astro";
 import Network from "../components/Network.astro";
+import Paths from "../components/Paths.astro";
 import Quiz from "../components/Quiz.astro";
 import Social from "../components/Social.astro";
 import List from "../components/List.astro";
@@ -69,11 +70,13 @@ const title = home ? s.seo : d?.title || category || labels[group];
 const desc =
   d?.meta ||
   d?.description ||
-  (path === "academy"
-    ? "دوره رایگان فارسی هوش مصنوعی با تمرین و خودآزمایی از دیتاست، یادگیری ماشین و LLM تا آموزش ChatGPT و اتصال به n8n."
-    : home
-      ? s.intro
-      : title + " | " + s.intro);
+  (path === "paths"
+    ? "انتخاب زبان برنامه‌نویسی برای هوش مصنوعی، دستیار فارسی، رباتیک، مکانیک و موشن با تمرین و برنامه تیمی قابل دانلود."
+    : path === "academy"
+      ? "دوره رایگان فارسی هوش مصنوعی با تمرین و خودآزمایی از دیتاست، یادگیری ماشین و LLM تا آموزش ChatGPT و اتصال به n8n."
+      : home
+        ? s.intro
+        : title + " | " + s.intro);
 const abs = (p: string) => new URL(url(p), Astro.site).href;
 const canonical = abs(path === "404" ? "404.html" : path ? path + "/" : "");
 const photo = abs(d?.og || d?.cover || s.hero);
@@ -289,7 +292,11 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
         </div>
       </div>
     </header>
-    <main id="main" class="wrap" data-pagefind-body={post ? "" : undefined}>
+    <main
+      id="main"
+      class="wrap"
+      data-pagefind-body={post || path === "paths" ? "" : undefined}
+    >
       {home ? (
         <>
           <section class="hero">
@@ -380,8 +387,8 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
           </dialog>
           <Network all={all} logo={s.logo} />
           <div class="entry">
-            <a href={url("journey/")}>
-              <span>مسیر پروژه‌محور</span> از داده موتور تا گزارش خودکار{" "}
+            <a href={url("paths/")}>
+              <span>از کجا شروع کنم؟</span> انتخاب زبان و پروژه هوش مصنوعی{" "}
               <ArrowLeft size={18} />
             </a>
             <a href={url("services/")}>
@@ -486,6 +493,12 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             )}
           </div>
           <h1 data-pagefind-meta="title">{title}</h1>
+          {path === "paths" && <Paths all={all} />}
+          {["academy", "learn"].includes(path) && (
+            <a class="btn secondary" href={url("paths/")}>
+              انتخاب زبان و پروژه اول ←
+            </a>
+          )}
           {path === "academy" && <Academy course={course} home={false} />}
           {path === "journey" && (
             <>
@@ -779,6 +792,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
         <strong>{s.name} / رضا عباس‌زاده</strong>
         <div class="buttons">
           {[
+            "paths",
             "journey",
             "services",
             "videos",
@@ -788,7 +802,11 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             "privacy",
           ].map((k) => (
             <a href={url(k + "/")}>
-              {k === "journey" ? "مسیر پروژه" : labels[k]}
+              {k === "paths"
+                ? "انتخاب زبان"
+                : k === "journey"
+                  ? "مسیر پروژه"
+                  : labels[k]}
             </a>
           ))}
           <a href={url("rss.xml")}>RSS</a>

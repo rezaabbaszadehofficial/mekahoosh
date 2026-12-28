@@ -1,0 +1,312 @@
+---
+import { url, route, type Post } from "../lib";
+import { ArrowLeft, Download } from "@lucide/astro";
+interface Props {
+  all: Post[];
+}
+const { all } = Astro.props;
+const plans = [
+  {
+    id: "data",
+    name: "یادگیری ماشین",
+    stack: "Python + SQL",
+    art: "unsupervised",
+    title: "کدام موتور از دید مدل پنهان ماند؟",
+    why: "با پایتون یک قانون ساده بساز. با SQL مطمئن شو هیچ برچسبی گم نشده و بعد خطاهای قانون را با مدل KNN مقایسه کن.",
+    steps: ["python-data", "sql-data", "ml-02-knn"],
+    test: "یک جدول با دو ردیف بساز. برای قانون لرزش و مدل پنج همسایه، تعداد هشدارهای اشتباه و موارد پنهان را در همان ده نمونه بنویس.",
+    roles:
+      "تحلیلگر داده برچسب‌ها را بررسی کند، برنامه‌نویس دو روش را اجرا کند و نفر سوم اختلاف تصمیم‌ها را برای نمونه ۴ توضیح بدهد.",
+  },
+  {
+    id: "agent",
+    name: "دستیار فارسی",
+    stack: "Python / JavaScript + n8n",
+    art: "gpt-n8n",
+    title: "گزارشی بنویس که عدد نسازد",
+    why: "کار را با نوشتن درخواست فارسی شروع کن. n8n ابزار گردش کار است. بعداً برای بررسی ورودی‌ها در کد از JavaScript یا در برنامه جداگانه از Python استفاده کن.",
+    steps: ["ai-llm", "ai-chatgpt", "ai-n8n", "ai-agents"],
+    test: "دو گزارش کوتاه بساز. در بار دوم مقدار لرزش را حذف کن. اگر دستیار عددی جای آن نوشت، خروجی را رد کن. برای تمرین دستی به اتصال API نیازی نداری. اجرای آنلاین گردش کار ممکن است هزینه داشته باشد.",
+    roles:
+      "نویسنده قالب گزارش را تعیین کند، توسعه‌دهنده داده را به مدل بدهد و بازبین تمام اعداد را با ورودی تطبیق دهد.",
+  },
+  {
+    id: "web",
+    name: "وب هوشمند",
+    stack: "JavaScript → TypeScript",
+    art: "neural",
+    title: "رأی مدل را در مرورگر نشان بده",
+    why: "ابتدا با JavaScript واکنش صفحه به تغییر آستانه را بساز. وقتی ورودی‌ها بیشتر شدند، با TypeScript نوع دما، لرزش و رأی را مشخص کن. مدل این تمرین همان KNN است.",
+    steps: ["ai-supervised", "ml-03-alerts"],
+    test: "در منظومه مکا نمونه ۴ را انتخاب کن. دو رأی از پنج رأی می‌شود ۴۰٪. نمایشگر باید در آستانه ۵۰٪ سکوت کند و در ۴۰٪ هشدار بدهد.",
+    roles:
+      "نفر اول رأی مدل را حساب کند، نفر دوم کنترل آستانه را بسازد و نفر سوم با صفحه‌کلید هر دو حالت را آزمایش کند.",
+  },
+  {
+    id: "robot",
+    name: "رباتیک",
+    stack: "Python → C++",
+    art: "rl",
+    title: "یک ربات مجازی را به مقصد برسان",
+    why: "با Python در محیط مجازی رفتار عامل را آزمایش کن. وقتی منطق روشن شد، تابع انتخاب حرکت را به C++ منتقل کن. برای این تمرین به سخت‌افزار نیاز نداری.",
+    steps: ["ai-rl", "arm"],
+    test: "برای سه حالت شروع، حرکت‌های مجاز و امتیاز هر حرکت را روی کاغذ مشخص کن. در امتیاز مساوی، اولین حرکت مجاز را انتخاب کن. خروجی دو پیاده‌سازی را مقایسه کن.",
+    roles:
+      "طراح محیط حالت‌ها را تعریف کند، برنامه‌نویس سیاست انتخاب حرکت را بنویسد و آزمایشگر یک مسیر بن‌بست بسازد.",
+  },
+  {
+    id: "mechanics",
+    name: "مکانیک",
+    stack: "Python / MATLAB",
+    art: "gear",
+    title: "خطای پیش‌بینی دور خروجی را اندازه بگیر",
+    why: "در Python یا MATLAB ابتدا پاسخ دقیق را با نسبت دندانه‌ها حساب کن. بعد ببین پیش‌بینی ساده‌ای که فقط نزدیک‌ترین نمونه را می‌بیند، کجا خطا می‌کند.",
+    steps: ["gears", "ml-02-knn"],
+    test: "دور ورودی را ۱۲۰۰ و دندانه محرک را ۲۰ بگیر. برای چرخ‌های ۳۰ و ۶۰ دندانه، سرعت‌ها ۸۰۰ و ۴۰۰ هستند. برای ۴۰ دندانه، نزدیک‌ترین نمونه ۳۰ است. پیش‌بینی ۸۰۰ را با جواب دقیق ۶۰۰ مقایسه کن. اینجا خطای مطلق ۲۰۰ دور در دقیقه است.",
+    roles:
+      "مهندس مکانیک محاسبه را بررسی کند، تحلیلگر پیش‌بینی را بسازد و طراح تفاوت دو سرعت را نمایش دهد.",
+  },
+  {
+    id: "motion",
+    name: "موشن گرافیک",
+    stack: "Python + Blender / JavaScript",
+    art: "orbit-1080",
+    title: "یک تصمیم مدل را در ۱۵ ثانیه روایت کن",
+    why: "برای خروجی ویدئویی می‌توانی با Python در Blender حرکت را از داده بسازی. برای نسخه تعاملی وب، JavaScript و SVG کافی‌اند. قبل از انتخاب ابزار، روایت را آزمایش کن.",
+    steps: ["ai-dataset", "ml-03-alerts"],
+    test: "ثانیه ۰ تا ۵ پنج نقطه نشان بده. تا ثانیه ۱۰ دو نقطه روشن شوند. در پایان خط آستانه را از ۵۰ به ۴۰ درصد برسان. از یک بیننده بپرس چه چیزی تغییر کرد. پاسخ درست آستانه است، نه رأی مدل.",
+    roles:
+      "تحلیلگر اعداد را تأیید کند، نویسنده سه نمای فارسی را بنویسد و طراح موشن پیام را با رنگ و متن منتقل کند.",
+  },
+];
+---
+
+<section class="planner">
+  <p>
+    اگر اولین تجربه‌ات با کدنویسی است، از پایتون شروع کن. اگر پروژه‌ای در ذهن
+    داری، موضوعش را انتخاب کن تا زبان مناسب و اولین تمرین را ببینی.
+  </p>
+  <div class="choices" role="group" aria-label="انتخاب هدف">
+    {plans.map((p) => (
+      <a href={"#" + p.id} data-plan={p.id}>
+        {p.name}
+      </a>
+    ))}
+  </div>
+  {plans.map((p) => (
+    <section class="plan" id={p.id} aria-labelledby={p.id + "-title"}>
+      <div class="banner">
+        <div>
+          <bdi dir="ltr">{p.stack}</bdi>
+          <h2 id={p.id + "-title"}>{p.title}</h2>
+          <p>{p.why}</p>
+        </div>
+        <img
+          src={url("uploads/" + p.art + ".webp")}
+          alt=""
+          width="420"
+          height="240"
+          loading="lazy"
+        />
+      </div>
+      <div class="parts">
+        <div>
+          <h3>ترتیب پیشنهادی مطالعه</h3>
+          {p.steps
+            .map((s) => all.find((a) => route(a) === "learn/" + s))
+            .filter(Boolean)
+            .map((a, i) => (
+              <a class="step" href={url(route(a!) + "/")}>
+                <small>{(i + 1).toLocaleString("fa")}</small>
+                {a!.data.title.replace(/^[۰-۹]+\. /, "")}
+                <ArrowLeft size={17} />
+              </a>
+            ))}
+          <a class="step" href={url("#agents")}>
+            آزمایش در منظومه مکا <ArrowLeft size={17} />
+          </a>
+        </div>
+        <div>
+          <h3>اولین خروجی قابل بررسی</h3>
+          <p>{p.test}</p>
+          <details open>
+            <summary>تقسیم کار پیشنهادی تیم</summary>
+            <p>{p.roles}</p>
+          </details>
+        </div>
+      </div>
+      <a
+        class="btn secondary brief"
+        download={"Meka-" + p.id + ".txt"}
+        href={
+          "data:text/plain;charset=utf-8," +
+          encodeURIComponent(
+            "\uFEFF" +
+              [
+                "مکاهوش",
+                p.title,
+                p.stack,
+                p.why,
+                p.test,
+                p.roles,
+                ...p.steps
+                  .map((s) => all.find((a) => route(a) === "learn/" + s))
+                  .filter(Boolean)
+                  .map(
+                    (a) =>
+                      a!.data.title +
+                      "\n" +
+                      new URL(url(route(a!) + "/"), Astro.site).href,
+                  ),
+                new URL(url("paths/#" + p.id), Astro.site).href,
+              ].join("\n\n"),
+          )
+        }
+      >
+        <Download size={18} />
+        دانلود برنامه پروژه
+      </a>
+    </section>
+  ))}
+  <a class="journey" href={url("journey/")}>
+    یک پروژه کامل می‌خواهی؟ از داده موتور تا گزارش خودکار ←
+  </a>
+</section>
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-plan]");
+  function updatePaths() {
+    const id =
+      Array.from(links).find((a) => a.hash === location.hash)?.dataset.plan ||
+      "data";
+    links.forEach((a) => {
+      if (a.dataset.plan === id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    document
+      .querySelectorAll<HTMLElement>(".planner .plan")
+      .forEach((el) => (el.hidden = el.id !== id));
+  }
+  links.forEach(
+    (a) =>
+      (a.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        e.preventDefault();
+        if (a.hash !== location.hash) history.pushState(null, "", a.hash);
+        updatePaths();
+      }),
+  );
+  window.addEventListener("hashchange", updatePaths);
+  updatePaths();
+</script>
+<style>
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 16px;
+  }
+  .choices a {
+    padding: 9px 16px;
+    border: 1px solid #425267;
+    border-radius: 28px;
+    font-size: 15px;
+  }
+  .choices a[aria-current] {
+    background: var(--fire);
+    color: #110b07;
+    border-color: var(--fire);
+    font-weight: bold;
+  }
+  .plan {
+    border: 1px solid #324153;
+    border-radius: 22px;
+    background: var(--panel);
+    margin-bottom: 22px;
+    scroll-margin-top: 220px;
+  }
+  .banner {
+    display: grid;
+    grid-template-columns: 58% 42%;
+    border-radius: 21px 21px 0 0;
+    overflow: hidden;
+    background: #050910;
+    align-items: center;
+  }
+  .banner div {
+    padding: 28px;
+  }
+  .banner bdi {
+    color: #65dfce;
+    font: 600 16px/1.7 monospace;
+  }
+  .banner h2 {
+    font-size: clamp(22px, 3vw, 30px);
+    margin: 10px 0;
+  }
+  .banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    min-height: 0;
+  }
+  .parts {
+    display: grid;
+    grid-template-columns: 43% 1fr;
+    gap: 36px;
+    padding: 26px;
+  }
+  .parts h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #344255;
+  }
+  .step svg {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+  details {
+    margin-top: 16px;
+    border: 0;
+    padding: 0;
+  }
+  summary,
+  .journey {
+    color: #ffac72;
+  }
+  .brief {
+    margin: 0 26px 26px;
+  }
+  @media (max-width: 720px) {
+    .banner,
+    .parts {
+      grid-template-columns: 100%;
+    }
+    .banner img {
+      grid-row: 1;
+      height: 152px;
+    }
+    .banner div,
+    .parts {
+      padding: 18px;
+    }
+    .choices a {
+      font-size: 14px;
+      padding: 9px 12px;
+    }
+    .parts {
+      gap: 20px;
+    }
+    .brief {
+      margin: 0 16px 18px;
+    }
+    .plan {
+      scroll-margin-top: 290px;
+    }
+  }
+</style>
