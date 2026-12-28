@@ -309,7 +309,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 </a>
                 <a class="btn secondary" href="#agents">
                   <Bot size={19} />
-                  شبکه ایجنت‌ها
+                  پخش زنده مکا
                 </a>
               </div>
             </div>
@@ -318,8 +318,8 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 alt={s.heroAlt}
                 src={url(s.hero)}
                 srcset={
-                  s.hero === "/uploads/robot-1080.webp"
-                    ? url("uploads/robot-600.webp") +
+                  s.hero === "/uploads/orbit-1080.webp"
+                    ? url("uploads/orbit-600.webp") +
                       " 600w, " +
                       url(s.hero) +
                       " 1080w"
@@ -378,6 +378,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               همه مسیرها <ArrowLeft />
             </a>
           </dialog>
+          <Network all={all} logo={s.logo} />
           <div class="entry">
             <a href={url("journey/")}>
               <span>مسیر پروژه‌محور</span> از داده موتور تا گزارش خودکار{" "}
@@ -388,7 +389,6 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <ArrowLeft size={18} />
             </a>
           </div>
-          <Network all={all} logo={s.logo} />
           <Academy course={course} home />
           <section class="block schools">
             <div class="row">
@@ -647,7 +647,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               )}
               {path === "labs" && (
                 <a class="btn" href={url("#agents")}>
-                  شبکه ایجنت‌های مکاهوش ←
+                  منظومه ایجنت‌های مکاهوش ←
                 </a>
               )}
               {path === "labs" &&

@@ -37,7 +37,12 @@ const { course, home } = Astro.props;
   <div class="posters">
     {course
       .filter((p) => p.data.cover)
-      .slice(0, 2)
+      .sort(
+        (a, b) =>
+          Number(["ai-chatgpt", "ai-n8n"].includes(b.data.slug)) -
+          Number(["ai-chatgpt", "ai-n8n"].includes(a.data.slug)),
+      )
+      .slice(0, home ? 2 : 5)
       .map((p) => (
         <a href={url(route(p) + "/")}>
           <img
@@ -138,6 +143,17 @@ const { course, home } = Astro.props;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
     margin: 26px 0;
+  }
+  @media (min-width: 851px) {
+    .posters {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .posters a {
+      grid-column: span 3;
+    }
+    .posters a:nth-child(n + 3) {
+      grid-column: span 2;
+    }
   }
   .posters a {
     background: var(--panel);

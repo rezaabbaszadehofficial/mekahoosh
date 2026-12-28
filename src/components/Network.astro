@@ -8,6 +8,7 @@ import {
   Scale,
   ArrowLeft,
 } from "@lucide/astro";
+import { check, votesFor } from "../motor";
 import { route, url, kind, type Post } from "../lib";
 interface Props {
   all: Post[];
@@ -34,14 +35,14 @@ const tools = [
 
 <section id="agents" class="block">
   <div class="row">
-    <h2>شبکه ایجنت‌های مکاهوش</h2>
-    <a href={url("academy/")}>
-      آموزش هوش مصنوعی <ArrowLeft size={17} />
+    <h2>منظومه ایجنت‌های مکاهوش</h2>
+    <a href={url("category/machine-learning/#lab")}>
+      آزمایشگاه یادگیری ماشین <ArrowLeft size={17} />
     </a>
   </div>
   <p>
-    یک نمونه موتور را بررسی کن یا درباره یک درس بپرس. مکا ابزار مناسب را در همین
-    مرورگر اجرا می‌کند.
+    روی هر سیاره بزن تا ابزارش اجرا شود. در پخش زنده، مکا ده نمونه تمرینی موتور
+    را به‌ترتیب تحلیل می‌کند.
   </p>
   <div
     class="machine"
@@ -50,31 +51,46 @@ const tools = [
   >
     <div class="topline">
       <b dir="ltr">
-        MEKA <span>/</span> LAB
+        MEKA <span>/</span> ORBIT
       </b>
-      <span id="connection">اجرای محلی · داده تمرینی</span>
+      <span class="mode">
+        <i></i>
+        <span id="run-mode">شبیه‌سازی</span> · داده تمرینی
+      </span>
     </div>
     <div class="desk">
-      <div class="map" dir="ltr">
-        <svg
-          class="links"
-          viewBox="0 0 480 360"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <path
-              d={
-                [
-                  "M240 180Q215 76 120 54",
-                  "M240 180Q265 76 360 54",
-                  "M240 180Q160 198 65 180",
-                  "M240 180Q320 162 415 180",
-                  "M240 180Q215 284 120 306",
-                  "M240 180Q265 284 360 306",
-                ][i]
-              }
+      <div class="map" dir="ltr" role="group" aria-label="شش ابزار مداری">
+        <svg class="links" viewBox="0 0 100 100" aria-hidden="true">
+          {Array.from({ length: 104 }, (_, i) => (
+            <circle
+              cx={(i * 73.26 + 7) % 100}
+              cy={(i * i * 3.13 + 41) % 100}
+              r={i % 9 === 0 ? 0.19 : 0.09}
+              fill="#b3d3ee"
+              opacity={0.2 + (i % 6) / 10}
             />
+          ))}
+          <g fill="none" stroke="#6984a2" stroke-width=".15">
+            <circle
+              cx="50"
+              cy="50"
+              r="46"
+              stroke-dasharray=".22 1.7"
+              opacity=".7"
+            />
+            <circle cx="50" cy="50" r="39" opacity=".75" />
+            <circle cx="50" cy="50" r="25" opacity=".85" />
+            <circle
+              cx="50"
+              cy="50"
+              r="16"
+              stroke="#ff9d59"
+              stroke-dasharray="4 2"
+              opacity=".6"
+            />
+          </g>
+          {tools.map(() => (
+            <path />
           ))}
         </svg>
         <div class="core">
@@ -87,18 +103,106 @@ const tools = [
             data-ask={q}
             style={
               "left:" +
-              [25, 75, 14, 86, 25, 75][i] +
+              [50, 71.65, 83.775, 50, 16.225, 28.35][i] +
               "%;top:" +
-              [15, 15, 50, 50, 85, 85][i] +
-              "%"
+              [11, 37.5, 69.5, 75, 69.5, 37.5][i] +
+              "%;--planet:" +
+              [
+                "#3fd6ff",
+                "#ab86ff",
+                "#ff9c40",
+                "#32dfb1",
+                "#fa648c",
+                "#75a2ff",
+              ][i]
             }
           >
-            <Icon size={20} />
-            <span dir="rtl">{label}</span>
+            <span class="sphere">
+              <Icon size={21} stroke-width={2.2} />
+            </span>
+            <span class="caption" dir="rtl">
+              {label}
+            </span>
           </button>
         ))}
       </div>
       <div class="terminal">
+        <div class="row">
+          <strong id="current-row"></strong>
+          <small id="decision"></small>
+        </div>
+        <div class="telemetry">
+          <div>
+            <span>
+              دما <bdi dir="ltr">°C</bdi>
+            </span>
+            <b id="degrees-live"></b>
+          </div>
+          <div>
+            <span>
+              لرزش <bdi dir="ltr">mm/s</bdi>
+            </span>
+            <b id="vib-live"></b>
+          </div>
+          <div>
+            <span>رأی هشدار</span>
+            <b id="vote-live"></b>
+          </div>
+        </div>
+        <div
+          class="timeline"
+          dir="ltr"
+          role="group"
+          aria-label="انتخاب نمونه از روی سهم رأی مثبت مدل"
+        >
+          {check.map((p, i) => (
+            <button
+              type="button"
+              class="measure"
+              style={"--value:" + votesFor(p, 5) * 20 + "%"}
+              aria-label={
+                "نمونه " +
+                (i + 1).toLocaleString("fa") +
+                "، رأی هشدار " +
+                (votesFor(p, 5) * 20).toLocaleString("fa") +
+                " درصد"
+              }
+            >
+              <span></span>
+            </button>
+          ))}
+        </div>
+        <div class="row">
+          <span id="truth"></span>
+          <span>صورتی · خطای مدل</span>
+        </div>
+        <label for="alert-limit">
+          آستانه هشدار <b id="limit-value"></b>
+        </label>
+        <input
+          type="range"
+          min="10"
+          max="100"
+          step="10"
+          value="50"
+          id="alert-limit"
+          dir="ltr"
+        />
+        <div class="transport">
+          <button id="play-stream" class="btn">
+            پخش
+          </button>
+          <button id="step-next" class="btn secondary">
+            نمونه بعدی
+          </button>
+          <select id="orbit-speed" aria-label="سرعت پخش">
+            <option value=".5">۰٫۵×</option>
+            <option value="1" selected>
+              ۱×
+            </option>
+            <option value="2">۲×</option>
+          </select>
+        </div>
         <div class="samples">
           {["دمای ۶۲ و لرزش ۲٫۶", "توکن چیست؟", "گزارش بساز"].map((q) => (
             <button type="button" data-ask={q}>
@@ -107,7 +211,10 @@ const tools = [
           ))}
         </div>
         <div class="readout" role="status" aria-live="polite">
-          <small id="trace">مکا آماده است</small>
+          <div class="row">
+            <small id="trace">مکا آماده است</small>
+            <small id="connection">اجرای محلی</small>
+          </div>
           <p id="reply">
             یکی از ابزارها را انتخاب کن. برای محاسبه، دما را بر حسب درجه سلسیوس
             و لرزش را بر حسب میلی‌متر بر ثانیه وارد کن.
@@ -133,13 +240,14 @@ const tools = [
       </div>
     </div>
   </div>
-  <div class="base"></div>
+
   <p class="notice">
     این نمونه آموزشی با قواعد مشخص، جست‌وجوی درس و مدل KNN کار می‌کند. به مدل
     زبانی ابری وصل نیست و برای تشخیص صنعتی طراحی نشده است.
   </p>
 </section>
 <script>
+  import { startOrbit } from "../orbit";
   import { check, train, votesFor } from "../motor";
   const area = document.querySelector<HTMLElement>(".machine");
   if (area) {
@@ -173,6 +281,19 @@ const tools = [
     let last = "";
     let requestId = 0;
     const indicator = area.querySelector<HTMLElement>("#connection")!;
+    const pauseStream = startOrbit(area, () => {
+      indicator.textContent = "اجرای محلی";
+      ++requestId;
+      last = "";
+      save.hidden = true;
+      link.hidden = true;
+      trace.textContent = "مکا آماده است";
+      output.textContent =
+        "برای تحلیل همین نمونه روی سیاره مدل KNN بزن. خط‌چین، آستانه هشدار را نشان می‌دهد.";
+      area
+        .querySelectorAll(".running")
+        .forEach((n) => n.classList.remove("running"));
+    });
     let knowledge: Record<string, string[]> | undefined;
     async function excerpt(id: number, href: string, terms: string[]) {
       try {
@@ -204,6 +325,9 @@ const tools = [
       }
     }
     function run(raw: string) {
+      pauseStream();
+      const limit =
+        area!.querySelector<HTMLInputElement>("#alert-limit")!.valueAsNumber;
       const q = normal(raw.trim());
       const id = ++requestId;
       indicator.textContent = "اجرای محلی · داده تمرینی";
@@ -217,12 +341,14 @@ const tools = [
       if (/گزارش بساز|خروجی بگیر|گزارش بده/.test(q)) {
         active = [5];
         if (!last) {
-          const r = score(50);
+          const r = score(limit);
           active = [0, 1, 4, 5];
           last =
             "گزارش پیش‌فرض · ارزیابی " +
             fa(check.length) +
-            " نمونه، آستانه ۵۰٪، پنج همسایه، " +
+            " نمونه، آستانه " +
+            fa(limit) +
+            "٪، پنج همسایه، " +
             fa(r.hit) +
             " هشدار درست، " +
             fa(r.extra) +
@@ -239,7 +365,7 @@ const tools = [
           ? nums.slice(0, 2)
           : compare
             ? [40, 50]
-            : [50];
+            : [limit];
         if (
           thresholds.some((n) => n < 0 || n > 100) ||
           (compare && thresholds.length !== 2)
@@ -288,8 +414,10 @@ const tools = [
             fa(votes) +
             " رأی از ۵ همسایه به نفع هشدار (" +
             fa(votes * 20) +
-            "٪). در آستانه ۵۰٪، " +
-            (votes >= 3
+            "٪). در آستانه " +
+            fa(limit) +
+            "٪، " +
+            (votes * 20 >= limit
               ? "نمونه برای بازبینی علامت می‌خورد."
               : "هشدار صادر نمی‌شود.") +
             " سهم رأی، احتمال قطعی خرابی نیست.";
@@ -383,6 +511,16 @@ const tools = [
         (b.onclick = () => {
           input.value = b.dataset.ask!;
           run(input.value);
+          if (
+            b.classList.contains("node") &&
+            matchMedia("(max-width:850px)").matches
+          )
+            output.scrollIntoView({
+              block: "center",
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            });
         }),
     );
     area.querySelector("form")!.onsubmit = (e) => {
@@ -404,211 +542,437 @@ const tools = [
 </script>
 <style>
   .machine {
-    background: #090f16;
-    border: 1px solid #46515c;
-    border-radius: 26px 26px 8px 8px;
-    box-shadow:
-      inset 0 0 0 7px #171e26,
-      0 22px 65px #0006;
-    max-width: 1070px;
-    margin: 32px auto 0;
-    padding: 24px 32px 32px;
+    background:
+      radial-gradient(ellipse at 75% 45%, #102136 0%, transparent 53%), #080e17;
+    border: 1px solid #304158;
+    border-radius: 26px;
+    margin-top: 27px;
+    padding: 22px clamp(16px, 3vw, 40px) 25px;
+    box-shadow: inset 0 1px #ffffff10;
   }
   .topline {
-    direction: ltr;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    font-size: 13px;
-    border-bottom: 1px solid #283646;
-    padding-bottom: 14px;
-    color: #76e3d5;
+    align-items: center;
+    border-bottom: 1px solid #263648;
+    padding-bottom: 15px;
+    direction: ltr;
   }
   .topline b {
     font: 700 14px monospace;
     letter-spacing: 3px;
-    color: white;
+    color: #dfeafa;
   }
   .topline b span {
     color: var(--fire);
   }
+  .mode {
+    direction: rtl;
+    color: #84efd9;
+    font-size: 14px;
+  }
+  .mode i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5fffe3;
+    box-shadow: 0 0 10px #41fcdc;
+    margin-left: 6px;
+  }
+  .paused .mode i {
+    background: #ff994b;
+    box-shadow: none;
+  }
   .desk {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 52% 44%;
+    justify-content: space-between;
     align-items: center;
-    gap: 4%;
   }
   .map {
     position: relative;
-    aspect-ratio: 4/3;
+    aspect-ratio: 1;
+    isolation: isolate;
+    width: 100%;
+    margin: auto;
     background:
-      radial-gradient(ellipse, #ff761719, transparent 58%),
-      radial-gradient(#253445 1px, transparent 1px) center/18px 18px;
-  }
-  .links,
-  .node,
-  .core {
-    position: absolute;
+      radial-gradient(circle, #ff782535, transparent 26%),
+      radial-gradient(ellipse, #26588a22, transparent 71%);
   }
   .links {
+    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .links path {
     fill: none;
-    stroke: #506479;
-    stroke-width: 1.6;
+    stroke: #506988;
+    stroke-width: 0.2;
+    stroke-dasharray: 0.6 1.1;
   }
-  .links .running {
-    stroke: #70f2dd;
-    stroke-dasharray: 6 5;
+  .links path.running,
+  .links path.pulse {
+    stroke: #5ffbe2;
+    stroke-width: 0.42;
   }
-  .node,
-  .core {
+  .core,
+  .node {
+    position: absolute;
     translate: -50% -50%;
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 3px;
-    border: 1px solid #405369;
-    border-radius: 14px;
-    background: #111b27;
-    color: #dfeafa;
-    font-size: 13px;
-    width: 24%;
-    height: 22%;
-    line-height: 1.5;
-  }
-  .node:hover,
-  .node.running {
-    border-color: #57d3be;
-    color: #72f3dc;
-    box-shadow: 0 0 18px #42ebcf26;
+    left: 50%;
+    top: 50%;
   }
   .core {
-    top: 50%;
-    left: 50%;
-    width: 21%;
-    height: auto;
+    width: 20%;
     aspect-ratio: 1;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
-    border: 1px solid #f88d49;
-    background: #241912;
+    border: 1px solid #ffbd77;
+    background: radial-gradient(
+      circle at 44% 34%,
+      #593220,
+      #29160c 61%,
+      #e67825
+    );
     box-shadow:
-      0 0 42px #ff852749,
-      inset 0 0 20px #ff85271a;
+      0 0 20px #ff69248c,
+      0 0 62px #ff812445,
+      inset 0 0 14px #ff9135;
   }
   .core img {
-    width: 63%;
+    width: 62%;
     height: auto;
   }
+  .node {
+    display: grid;
+    justify-items: center;
+    place-content: center;
+    background: none;
+    border: 0;
+    color: #e5f1ff;
+    transition: none;
+    padding: 0;
+    width: 19%;
+    height: 19%;
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+  }
+  .sphere {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(38px, 4.4vw, 62px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: #0a1322;
+    background: radial-gradient(
+      circle at 32% 22%,
+      white -13%,
+      var(--planet) 45%,
+      #091424 90%
+    );
+    border: 1px solid var(--planet);
+    box-shadow:
+      inset -3px -4px 7px #050d1b55,
+      0 0 21px color-mix(in srgb, var(--planet) 31%, transparent);
+  }
+  .node.running .sphere,
+  .node.pulse .sphere,
+  .node:hover .sphere,
+  .node:focus-visible .sphere {
+    outline: 1px solid var(--planet);
+    outline-offset: 4px;
+    box-shadow: 0 0 25px var(--planet);
+  }
+  .caption {
+    position: absolute;
+    white-space: nowrap;
+    top: 82%;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.55;
+    background: #07101bd9;
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+  .node.pulse .caption,
+  .node.running .caption {
+    color: var(--planet);
+  }
   .terminal {
-    padding-top: 18px;
+    padding: 18px 0;
+    min-width: 0;
+  }
+  .terminal .row {
+    font-size: 13px;
+    color: var(--soft);
+    gap: 4px;
+  }
+  #current-row {
+    font-size: 16px;
+    color: white;
+  }
+  #decision {
+    color: #67efcf;
+    font-size: 15px;
+  }
+  #decision.wrong {
+    color: #ff95ad;
+  }
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 14px 0 10px;
+    text-align: center;
+    border-block: 1px solid #27374c;
+    padding: 12px 0;
+    color: #c3d4e5;
+    font-size: 13px;
+  }
+  .telemetry b {
+    display: block;
+    font-size: 23px;
+    color: #fff;
+    line-height: 1.5;
+  }
+  .telemetry > div + div {
+    border-inline-start: 1px solid #27374c;
+  }
+  .timeline {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    height: 54px;
+    margin-bottom: 6px;
+  }
+  .timeline:after {
+    content: "";
+    position: absolute;
+    bottom: var(--threshold);
+    left: 0;
+    right: 0;
+    border-top: 1px dashed #ffd3a3;
+    pointer-events: none;
+  }
+  .measure {
+    position: relative;
+    width: 10%;
+    background: #182535;
+    border: none;
+    border-radius: 4px;
+    padding: 0;
+  }
+  .measure span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: max(3px, var(--value));
+    background: #49bdaa;
+    border-radius: 4px;
+    opacity: 0.7;
+  }
+  .measure.miss span {
+    background: #f77a9f;
+  }
+  .measure[aria-pressed="true"] {
+    outline: 2px solid white;
+    outline-offset: 1px;
+  }
+  .measure[aria-pressed="true"] span {
+    opacity: 1;
+  }
+  .measure:focus-visible {
+    outline: 3px solid var(--fire);
+    outline-offset: 2px;
+  }
+  .terminal label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  #limit-value {
+    color: #ffaf74;
+  }
+  #alert-limit {
+    height: 25px;
+    padding: 0;
+    accent-color: var(--fire);
+    cursor: pointer;
+  }
+  .transport,
+  .samples,
+  #request {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .transport {
+    margin-bottom: 20px;
+  }
+  .transport .btn,
+  .samples button,
+  #save-result,
+  select {
+    font-size: 14px;
+    padding: 9px 14px;
+  }
+  .transport button {
+    flex: 1;
+    justify-content: center;
+  }
+  select,
+  .samples button,
+  #save-result {
+    background: #142135;
+    border: 1px solid #3b5068;
+    color: #e1eeff;
+    border-radius: 9px;
+    font-family: inherit;
   }
   .samples {
-    display: flex;
-    gap: 7px;
     flex-wrap: wrap;
+    border-top: 1px solid #27374c;
+    padding-top: 15px;
   }
   .samples button,
   #save-result {
-    background: #172333;
-    border: 1px solid #36475c;
-    color: #e8eef5;
     font-size: 13px;
-    border-radius: 10px;
-    padding: 7px 10px;
+    padding: 5px 10px;
   }
   .samples button:hover,
   #save-result:hover {
     border-color: var(--fire);
   }
   .readout {
-    padding: 18px 0;
-    min-height: 148px;
+    padding: 10px 0;
   }
   .readout p {
     white-space: pre-line;
-    font-size: 15px;
-    margin-bottom: 8px;
-    color: #dae4ee;
+    font-size: 14px;
+    color: #d4dfeb;
+  }
+  .readout small {
+    color: #ffac6e;
   }
   #reference {
-    color: #74e9d8;
+    color: #83ead7;
     text-decoration: underline;
   }
-  #request {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
   #request input {
-    margin: 0;
     min-width: 0;
     font-size: 15px;
+    margin: 0;
   }
   #request button {
     padding: 14px;
   }
-  .base {
-    height: 13px;
-    border-radius: 0 0 40px 40px;
-    max-width: 1130px;
-    margin: auto;
-    background: linear-gradient(#697684, #333d48);
-  }
   .notice {
     text-align: center;
     font-size: 13px;
-    margin: 18px auto 0;
-    max-width: 760px;
+    margin: 14px auto 0;
+    max-width: 780px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .links .running {
-      animation: flow 1.5s linear 3;
+  @media (min-width: 851px) and (max-width: 1050px) {
+    .desk {
+      grid-template-columns: 49% 49%;
     }
-    @keyframes flow {
-      to {
-        stroke-dashoffset: -44;
-      }
+    .transport .btn {
+      padding-inline: 7px;
     }
   }
   @media (max-width: 850px) {
     .machine {
-      padding: 18px;
-      max-width: 530px;
+      max-width: 580px;
+      margin: 20px auto 0;
+      padding: 16px;
     }
     .desk {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-    .base {
-      max-width: 550px;
-    }
-    .readout {
-      min-height: 0;
+      grid-template-columns: 100%;
     }
     .map {
       margin-top: 8px;
+      max-width: 470px;
     }
-    .node {
-      font-size: 12px;
-    }
-    .topline {
-      font-size: 11px;
+    .terminal {
+      padding: 8px 0 0;
     }
     .topline b {
-      letter-spacing: 1px;
       font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .mode {
+      font-size: 12px;
+    }
+    .caption {
+      font-size: 12px;
+      top: 86%;
     }
     .node svg {
       width: 17px;
       height: 17px;
     }
-    .samples button {
+    .telemetry {
       font-size: 12px;
     }
+    .transport .btn,
+    select {
+      padding: 9px 6px;
+      font-size: 13px;
+    }
+    .samples {
+      gap: 5px;
+    }
+    .samples button {
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+    .terminal .row {
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 420px) {
+    .core {
+      width: 16%;
+    }
+    .caption {
+      font-size: 11px;
+      top: 87%;
+      padding: 0 3px;
+    }
+    .sphere {
+      width: 33px;
+    }
+    .mode {
+      font-size: 11px;
+    }
+    .map {
+      margin-bottom: 12px;
+    }
     .node {
-      min-height: 44px;
+      width: 18%;
+    }
+    .transport {
+      gap: 5px;
+    }
+    .transport .btn {
+      padding: 10px 3px;
+      font-size: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .links path.pulse {
+      animation: move 1.2s linear infinite;
+    }
+    @keyframes move {
+      to {
+        stroke-dashoffset: -10.2;
+      }
     }
   }
 </style>

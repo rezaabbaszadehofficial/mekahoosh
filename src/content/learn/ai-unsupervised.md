@@ -8,6 +8,8 @@ author: "مکاهوش"
 date: "2026-12-28"
 draft: false
 featured: false
+cover: "/uploads/unsupervised.webp"
+alt: "موتور و دو خوشه داده از اندازه‌گیری‌های آن"
 chapter: 4
 quiz: {"question": "یک خوشه با لرزش بالا چه چیزی را اثبات می‌کند؟", "answer": "فقط وجود الگوی مشابه در این داده", "alternative": "خرابی قطعی همه موتورهای آن گروه", "why": "نام‌گذاری خوشه نیاز به بررسی مستقل دارد."}
 ---
