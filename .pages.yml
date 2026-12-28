@@ -70,6 +70,25 @@ content:
   - name: og
     label: تصویر اشتراک‌گذاری
     type: image
+  - name: chapter
+    label: شماره درس در دوره جامع هوش مصنوعی
+    type: number
+  - name: quiz
+    label: خودآزمایی
+    type: object
+    fields:
+    - name: question
+      label: سؤال
+      type: string
+    - name: answer
+      label: پاسخ صحیح
+      type: string
+    - name: alternative
+      label: گزینه نادرست
+      type: string
+    - name: why
+      label: توضیح پاسخ
+      type: text
   - name: body
     label: متن
     type: rich-text

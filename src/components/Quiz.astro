@@ -1,0 +1,80 @@
+---
+import { url, route, type Post } from "../lib";
+interface Props {
+  course: Post[];
+  post: Post;
+}
+const { course, post } = Astro.props;
+const n = course.findIndex((p) => route(p) === route(post));
+const next = course[n + 1];
+const quiz = post.data.quiz;
+const options = quiz ? [quiz.answer, quiz.alternative] : [];
+if ([1, 2, 5, 7, 10].includes(n)) options.reverse();
+---
+
+<section class="lab" data-pagefind-ignore>
+  <small>
+    درس {(n + 1).toLocaleString("fa")} از {course.length.toLocaleString("fa")}
+  </small>
+  {quiz && (
+    <div id="quiz" data-id={post.data.slug} data-why={quiz.why}>
+      <h2>خودآزمایی</h2>
+      <p>{quiz.question}</p>
+      {options.map((a) => (
+        <button
+          type="button"
+          class="btn secondary"
+          data-right={a === quiz.answer ? "yes" : "no"}
+        >
+          {a}
+        </button>
+      ))}
+      <p role="status"></p>
+    </div>
+  )}
+  {next && (
+    <a class="btn" href={url(route(next) + "/")}>
+      درس بعدی · {next.data.title} ←
+    </a>
+  )}
+  <a class="btn secondary" href={url("academy/")}>
+    تمام درس‌ها
+  </a>
+</section>
+<script>
+  const quiz = document.getElementById("quiz");
+  if (quiz) {
+    const choices = quiz.querySelectorAll("button");
+    choices.forEach(
+      (b) =>
+        (b.onclick = () => {
+          const yes = b.dataset.right === "yes";
+          if (yes) {
+            try {
+              localStorage.setItem("meka:quiz:" + quiz.dataset.id, "done");
+            } catch {}
+          }
+          choices.forEach((option) =>
+            option.setAttribute("aria-pressed", String(option === b)),
+          );
+          quiz.querySelector("[role=status]")!.textContent =
+            (yes ? "درست است. " : "این گزینه درست نیست. ") + quiz.dataset.why;
+        }),
+    );
+  }
+</script>
+<style>
+  #quiz button {
+    margin: 6px 0 6px 8px;
+    text-align: right;
+  }
+  #quiz button[aria-pressed="true"] {
+    border-color: #ff923b;
+  }
+  #quiz button[data-right="yes"][aria-pressed="true"] {
+    border-color: #68decd;
+  }
+  #quiz [role="status"] {
+    color: white;
+  }
+</style>

@@ -1,0 +1,614 @@
+---
+import {
+  Database,
+  BrainCircuit,
+  BookOpen,
+  ScanLine,
+  FileDown,
+  Scale,
+  ArrowLeft,
+} from "@lucide/astro";
+import { route, url, kind, type Post } from "../lib";
+interface Props {
+  all: Post[];
+  logo: string;
+}
+const { all, logo } = Astro.props;
+const catalog = all
+  .filter((p) => kind(p) === "learn")
+  .map((p) => [
+    p.data.title,
+    p.data.description,
+    p.data.tags?.join(" ") || "",
+    url(route(p) + "/"),
+  ]);
+const tools = [
+  [Database, "داده", "دیتاست موتور را بررسی کن"],
+  [BrainCircuit, "مدل KNN", "دمای ۶۲ و لرزش ۲٫۶"],
+  [Scale, "مقایسه", "آستانه ۴۰ و ۵۰ را مقایسه کن"],
+  [BookOpen, "مدرس", "یادگیری تقویتی چیست؟"],
+  [ScanLine, "ارزیابی", "عملکرد مدل را ارزیابی کن"],
+  [FileDown, "گزارش", "گزارش بساز"],
+] as const;
+---
+
+<section id="agents" class="block">
+  <div class="row">
+    <h2>شبکه ایجنت‌های مکاهوش</h2>
+    <a href={url("academy/")}>
+      آموزش هوش مصنوعی <ArrowLeft size={17} />
+    </a>
+  </div>
+  <p>
+    یک نمونه موتور را بررسی کن یا درباره یک درس بپرس. مکا ابزار مناسب را در همین
+    مرورگر اجرا می‌کند.
+  </p>
+  <div
+    class="machine"
+    data-source={url("knowledge.json")}
+    data-catalog={JSON.stringify(catalog)}
+  >
+    <div class="topline">
+      <b dir="ltr">
+        MEKA <span>/</span> LAB
+      </b>
+      <span id="connection">اجرای محلی · داده تمرینی</span>
+    </div>
+    <div class="desk">
+      <div class="map" dir="ltr">
+        <svg
+          class="links"
+          viewBox="0 0 480 360"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <path
+              d={
+                [
+                  "M240 180Q215 76 120 54",
+                  "M240 180Q265 76 360 54",
+                  "M240 180Q160 198 65 180",
+                  "M240 180Q320 162 415 180",
+                  "M240 180Q215 284 120 306",
+                  "M240 180Q265 284 360 306",
+                ][i]
+              }
+            />
+          ))}
+        </svg>
+        <div class="core">
+          <img src={url(logo)} width="52" height="52" alt="مکا" />
+        </div>
+        {tools.map(([Icon, label, q], i) => (
+          <button
+            type="button"
+            class="node"
+            data-ask={q}
+            style={
+              "left:" +
+              [25, 75, 14, 86, 25, 75][i] +
+              "%;top:" +
+              [15, 15, 50, 50, 85, 85][i] +
+              "%"
+            }
+          >
+            <Icon size={20} />
+            <span dir="rtl">{label}</span>
+          </button>
+        ))}
+      </div>
+      <div class="terminal">
+        <div class="samples">
+          {["دمای ۶۲ و لرزش ۲٫۶", "توکن چیست؟", "گزارش بساز"].map((q) => (
+            <button type="button" data-ask={q}>
+              {q}
+            </button>
+          ))}
+        </div>
+        <div class="readout" role="status" aria-live="polite">
+          <small id="trace">مکا آماده است</small>
+          <p id="reply">
+            یکی از ابزارها را انتخاب کن. برای محاسبه، دما را بر حسب درجه سلسیوس
+            و لرزش را بر حسب میلی‌متر بر ثانیه وارد کن.
+          </p>
+          <a id="reference" hidden></a>
+          <button id="save-result" hidden>
+            دانلود گزارش متنی
+          </button>
+        </div>
+        <form id="request">
+          <input
+            id="ask"
+            aria-label="پرسش یا مشخصات موتور"
+            required
+            maxlength="160"
+            placeholder="مثلاً اتصال ChatGPT به n8n"
+            autocomplete="off"
+          />
+          <button class="btn" aria-label="اجرا">
+            <ArrowLeft size={20} />
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="base"></div>
+  <p class="notice">
+    این نمونه آموزشی با قواعد مشخص، جست‌وجوی درس و مدل KNN کار می‌کند. به مدل
+    زبانی ابری وصل نیست و برای تشخیص صنعتی طراحی نشده است.
+  </p>
+</section>
+<script>
+  import { check, train, votesFor } from "../motor";
+  const area = document.querySelector<HTMLElement>(".machine");
+  if (area) {
+    const catalog: string[][] = JSON.parse(area.dataset.catalog!);
+    const input = area.querySelector<HTMLInputElement>("#ask")!;
+    const output = area.querySelector<HTMLElement>("#reply")!;
+    const trace = area.querySelector<HTMLElement>("#trace")!;
+    const link = area.querySelector<HTMLAnchorElement>("#reference")!;
+    const save = area.querySelector<HTMLButtonElement>("#save-result")!;
+    const fa = (n: number) => n.toLocaleString("fa-IR");
+    const normal = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16))
+        .replaceAll("٫", ".")
+        .replaceAll("ي", "ی")
+        .replaceAll("ك", "ک")
+        .replaceAll("‌", " ");
+    const score = (percent: number) => {
+      let miss = 0,
+        extra = 0,
+        hit = 0;
+      for (const p of check) {
+        const yes = votesFor(p, 5) * 100 >= percent * 5;
+        if (yes && p.y) hit++;
+        else if (yes) extra++;
+        else if (p.y) miss++;
+      }
+      return { miss, extra, hit, cost: miss * 5 + extra };
+    };
+    let last = "";
+    let requestId = 0;
+    const indicator = area.querySelector<HTMLElement>("#connection")!;
+    let knowledge: Record<string, string[]> | undefined;
+    async function excerpt(id: number, href: string, terms: string[]) {
+      try {
+        if (!knowledge) {
+          const res = await fetch(area!.dataset.source!, {
+            cache: "no-cache",
+            signal: AbortSignal.timeout(7000),
+          });
+          if (!res.ok) throw Error();
+          knowledge = (await res.json()) as Record<string, string[]>;
+        }
+        if (id !== requestId) return;
+        const options = knowledge[href] || [];
+        const ranked = options
+          .map((t) => ({
+            t,
+            score: terms.filter((term) => normal(t).includes(term)).length,
+          }))
+          .sort((a, b) => b.score - a.score);
+        if (ranked.length) {
+          output.textContent = ranked[0].t;
+          trace.textContent = "مدرس · از متن درس";
+          indicator.textContent =
+            "منبع متصل · " + fa(Object.keys(knowledge).length) + " درس";
+        }
+      } catch {
+        if (id === requestId)
+          indicator.textContent = "نسخه محلی · خلاصه درس‌ها";
+      }
+    }
+    function run(raw: string) {
+      const q = normal(raw.trim());
+      const id = ++requestId;
+      indicator.textContent = "اجرای محلی · داده تمرینی";
+      let active: number[] = [],
+        message = "",
+        ref: string[] | undefined;
+      save.hidden = true;
+      link.hidden = true;
+      if (!/گزارش بساز|خروجی بگیر|گزارش بده/.test(q)) last = "";
+      const nums = q.match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+      if (/گزارش بساز|خروجی بگیر|گزارش بده/.test(q)) {
+        active = [5];
+        if (!last) {
+          const r = score(50);
+          active = [0, 1, 4, 5];
+          last =
+            "گزارش پیش‌فرض · ارزیابی " +
+            fa(check.length) +
+            " نمونه، آستانه ۵۰٪، پنج همسایه، " +
+            fa(r.hit) +
+            " هشدار درست، " +
+            fa(r.extra) +
+            " هشدار اشتباه و " +
+            fa(r.miss) +
+            " مشکل پنهان.";
+        }
+        message = last;
+        save.hidden = false;
+      } else if (/مقایسه|ارزیابی|عملکرد/.test(q)) {
+        const compare = q.includes("مقایسه");
+        active = compare ? [0, 1, 2] : [0, 1, 4];
+        const thresholds = nums.length
+          ? nums.slice(0, 2)
+          : compare
+            ? [40, 50]
+            : [50];
+        if (
+          thresholds.some((n) => n < 0 || n > 100) ||
+          (compare && thresholds.length !== 2)
+        )
+          message = "برای مقایسه دو آستانه بین صفر و صد بنویس.";
+        else {
+          message =
+            thresholds
+              .map((n) => {
+                const r = score(n);
+                return (
+                  "آستانه " +
+                  fa(n) +
+                  "٪ — " +
+                  fa(r.hit) +
+                  " هشدار درست، " +
+                  fa(r.extra) +
+                  " اشتباه، " +
+                  fa(r.miss) +
+                  " پنهان. هزینه " +
+                  fa(r.cost) +
+                  " واحد."
+                );
+              })
+              .join("\n") + "\nهزینه هشدار اشتباه ۱ و مشکل پنهان ۵ واحد است.";
+          last = message;
+        }
+      } else if (/دما|لرزش|ارتعاش/.test(q) && nums.length) {
+        active = [0];
+        const t = Number(q.match(/دما[ی]?\s*[:=]?\s*(-?\d+(?:\.\d+)?)/)?.[1]);
+        const v = Number(
+          q.match(/(?:ارتعاش|لرزش)\s*[:=]?\s*(-?\d+(?:\.\d+)?)/)?.[1],
+        );
+        if (!(t >= 40 && t <= 90 && v >= 0 && v <= 5))
+          message =
+            "هر دو مقدار را با نام وارد کن. دما بین ۴۰ و ۹۰ و لرزش بین صفر و ۵ باشد. نمونه «دمای ۶۲ و لرزش ۲٫۶»";
+        else {
+          active = [0, 1, 4];
+          const votes = votesFor({ t, v }, 5);
+          last = message =
+            "دما " +
+            fa(t) +
+            " °C، لرزش " +
+            fa(v) +
+            " mm/s\n" +
+            fa(votes) +
+            " رأی از ۵ همسایه به نفع هشدار (" +
+            fa(votes * 20) +
+            "٪). در آستانه ۵۰٪، " +
+            (votes >= 3
+              ? "نمونه برای بازبینی علامت می‌خورد."
+              : "هشدار صادر نمی‌شود.") +
+            " سهم رأی، احتمال قطعی خرابی نیست.";
+        }
+      } else if (q.includes("دیتاست موتور")) {
+        active = [0];
+        last = message =
+          fa(train.length) +
+          " نمونه آموزش و " +
+          fa(check.length) +
+          " نمونه اعتبارسنجی داریم. از " +
+          fa(check.length) +
+          " نمونه اعتبارسنجی، " +
+          fa(check.filter((p) => p.y).length) +
+          " مورد برچسب مشکل دارند. ویژگی‌ها دما و لرزش هستند.";
+      } else {
+        active = [3];
+        const terms = normal(q)
+          .replace("چت جی پی تی", "chatgpt")
+          .replace("ان ایت ان", "n8n")
+          .split(/[^a-z0-9آ-ی]+/)
+          .filter(
+            (t) =>
+              t.length >= 2 &&
+              ![
+                "چیست",
+                "چی",
+                "چیه",
+                "از",
+                "را",
+                "به",
+                "برای",
+                "کن",
+                "چطور",
+                "آموزش",
+                "در",
+                "چه",
+                "است",
+                "یک",
+              ].includes(t),
+          );
+        const match = catalog
+          .map((row) => ({
+            row,
+            rank: terms.reduce(
+              (s, t) =>
+                s +
+                (normal(row[0]).includes(t)
+                  ? 5
+                  : normal(row[2]).includes(t)
+                    ? 3
+                    : normal(row[1]).includes(t)
+                      ? 1
+                      : 0),
+              0,
+            ),
+          }))
+          .sort((a, b) => b.rank - a.rank)[0];
+        if (match?.rank) {
+          ref = match.row;
+          message = ref[1];
+          queueMicrotask(() => void excerpt(id, match.row[3], terms));
+          if (q.includes("توکن"))
+            message =
+              "توکن واحد پردازش متن در مدل است. یک واژه ممکن است به چند توکن تقسیم شود. تعداد دقیق به رمزگذار مدل بستگی دارد.";
+          if (q.includes("تقویتی"))
+            message =
+              "در یادگیری تقویتی، عامل با انتخاب عمل و دریافت پاداش یاد می‌گیرد در طول زمان تصمیم‌های بهتری بگیرد.";
+        } else
+          message =
+            "درس مرتبطی پیدا نکردم. نام یک موضوع مثل «دیتاست» یا «شبکه عصبی» را بنویس یا یکی از ابزارها را بزن.";
+      }
+      area!
+        .querySelectorAll(".node")
+        .forEach((el, i) => el.classList.toggle("running", active.includes(i)));
+      area!
+        .querySelectorAll(".links path")
+        .forEach((el, i) => el.classList.toggle("running", active.includes(i)));
+      trace.textContent = active
+        .map((i) => area!.querySelectorAll(".node")[i].textContent!.trim())
+        .join(" ← ");
+      output.textContent = message;
+      if (ref) {
+        link.href = ref[3];
+        link.textContent = ref[0] + " ←";
+        link.hidden = false;
+      }
+    }
+    area.querySelectorAll<HTMLButtonElement>("[data-ask]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          input.value = b.dataset.ask!;
+          run(input.value);
+        }),
+    );
+    area.querySelector("form")!.onsubmit = (e) => {
+      e.preventDefault();
+      run(input.value);
+    };
+    save.onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["مکاهوش | گزارش آموزشی داده‌های شبیه‌سازی‌شده\n" + last], {
+          type: "text/plain;charset=utf-8",
+        }),
+      );
+      a.download = "meka-report.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+  }
+</script>
+<style>
+  .machine {
+    background: #090f16;
+    border: 1px solid #46515c;
+    border-radius: 26px 26px 8px 8px;
+    box-shadow:
+      inset 0 0 0 7px #171e26,
+      0 22px 65px #0006;
+    max-width: 1070px;
+    margin: 32px auto 0;
+    padding: 24px 32px 32px;
+  }
+  .topline {
+    direction: ltr;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    border-bottom: 1px solid #283646;
+    padding-bottom: 14px;
+    color: #76e3d5;
+  }
+  .topline b {
+    font: 700 14px monospace;
+    letter-spacing: 3px;
+    color: white;
+  }
+  .topline b span {
+    color: var(--fire);
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4%;
+  }
+  .map {
+    position: relative;
+    aspect-ratio: 4/3;
+    background:
+      radial-gradient(ellipse, #ff761719, transparent 58%),
+      radial-gradient(#253445 1px, transparent 1px) center/18px 18px;
+  }
+  .links,
+  .node,
+  .core {
+    position: absolute;
+  }
+  .links {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #506479;
+    stroke-width: 1.6;
+  }
+  .links .running {
+    stroke: #70f2dd;
+    stroke-dasharray: 6 5;
+  }
+  .node,
+  .core {
+    translate: -50% -50%;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    border: 1px solid #405369;
+    border-radius: 14px;
+    background: #111b27;
+    color: #dfeafa;
+    font-size: 13px;
+    width: 24%;
+    height: 22%;
+    line-height: 1.5;
+  }
+  .node:hover,
+  .node.running {
+    border-color: #57d3be;
+    color: #72f3dc;
+    box-shadow: 0 0 18px #42ebcf26;
+  }
+  .core {
+    top: 50%;
+    left: 50%;
+    width: 21%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #f88d49;
+    background: #241912;
+    box-shadow:
+      0 0 42px #ff852749,
+      inset 0 0 20px #ff85271a;
+  }
+  .core img {
+    width: 63%;
+    height: auto;
+  }
+  .terminal {
+    padding-top: 18px;
+  }
+  .samples {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .samples button,
+  #save-result {
+    background: #172333;
+    border: 1px solid #36475c;
+    color: #e8eef5;
+    font-size: 13px;
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+  .samples button:hover,
+  #save-result:hover {
+    border-color: var(--fire);
+  }
+  .readout {
+    padding: 18px 0;
+    min-height: 148px;
+  }
+  .readout p {
+    white-space: pre-line;
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: #dae4ee;
+  }
+  #reference {
+    color: #74e9d8;
+    text-decoration: underline;
+  }
+  #request {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  #request input {
+    margin: 0;
+    min-width: 0;
+    font-size: 15px;
+  }
+  #request button {
+    padding: 14px;
+  }
+  .base {
+    height: 13px;
+    border-radius: 0 0 40px 40px;
+    max-width: 1130px;
+    margin: auto;
+    background: linear-gradient(#697684, #333d48);
+  }
+  .notice {
+    text-align: center;
+    font-size: 13px;
+    margin: 18px auto 0;
+    max-width: 760px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .links .running {
+      animation: flow 1.5s linear 3;
+    }
+    @keyframes flow {
+      to {
+        stroke-dashoffset: -44;
+      }
+    }
+  }
+  @media (max-width: 850px) {
+    .machine {
+      padding: 18px;
+      max-width: 530px;
+    }
+    .desk {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .base {
+      max-width: 550px;
+    }
+    .readout {
+      min-height: 0;
+    }
+    .map {
+      margin-top: 8px;
+    }
+    .node {
+      font-size: 12px;
+    }
+    .topline {
+      font-size: 11px;
+    }
+    .topline b {
+      letter-spacing: 1px;
+      font-size: 12px;
+    }
+    .node svg {
+      width: 17px;
+      height: 17px;
+    }
+    .samples button {
+      font-size: 12px;
+    }
+    .node {
+      min-height: 44px;
+    }
+  }
+</style>

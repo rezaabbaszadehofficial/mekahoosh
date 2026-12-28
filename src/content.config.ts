@@ -7,6 +7,15 @@ const posts = defineCollection({
     generateId: ({ entry }) => entry,
   }),
   schema: z.object({
+    chapter: z.coerce.number().int().positive().nullish(),
+    quiz: z
+      .object({
+        question: z.string(),
+        answer: z.string(),
+        alternative: z.string(),
+        why: z.string(),
+      })
+      .nullish(),
     title: z.string(),
     slug: z.string().regex(/^[a-z0-9-]+$/),
     description: z.string(),

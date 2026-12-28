@@ -24,6 +24,10 @@ import Offline from "../components/Offline.astro";
 import Journey from "../components/Journey.astro";
 import Brief from "../components/Brief.astro";
 import Model from "../components/Model.astro";
+import Signature from "../components/Signature.astro";
+import Academy from "../components/Academy.astro";
+import Network from "../components/Network.astro";
+import Quiz from "../components/Quiz.astro";
 import Social from "../components/Social.astro";
 import List from "../components/List.astro";
 import Finder from "../components/Search.astro";
@@ -58,13 +62,31 @@ const post = all.find((p) => route(p) === path),
 const filtered = all.filter((p) =>
   category ? p.data.category === category : kind(p) === group,
 );
+const course = all
+  .filter((p) => kind(p) === "learn" && p.data.chapter)
+  .sort((a, b) => a.data.chapter! - b.data.chapter!);
 const title = home ? s.seo : d?.title || category || labels[group];
 const desc =
-  d?.meta || d?.description || (home ? s.intro : title + " | " + s.intro);
+  d?.meta ||
+  d?.description ||
+  (path === "academy"
+    ? "دوره رایگان فارسی هوش مصنوعی با تمرین و خودآزمایی از دیتاست، یادگیری ماشین و LLM تا آموزش ChatGPT و اتصال به n8n."
+    : home
+      ? s.intro
+      : title + " | " + s.intro);
 const abs = (p: string) => new URL(url(p), Astro.site).href;
 const canonical = abs(path === "404" ? "404.html" : path ? path + "/" : "");
 const photo = abs(d?.og || d?.cover || s.hero);
-const nav = ["", "schools", "learn", "labs", "portfolio", "blog", "about"];
+const nav = [
+  "",
+  "academy",
+  "schools",
+  "learn",
+  "labs",
+  "portfolio",
+  "blog",
+  "about",
+];
 const schema = [
   {
     "@type": "Person",
@@ -86,6 +108,24 @@ const schema = [
       position: i + 1,
     })),
   },
+  ...(path === "academy"
+    ? [
+        {
+          "@type": "Course",
+          name: title,
+          description: desc,
+          inLanguage: "fa",
+          isAccessibleForFree: true,
+          url: canonical,
+          provider: { "@type": "Organization", name: s.name, url: abs("") },
+          hasPart: course.map((p) => ({
+            "@type": "LearningResource",
+            name: p.data.title,
+            url: abs(route(p) + "/"),
+          })),
+        },
+      ]
+    : []),
   ...(d
     ? [
         {
@@ -197,6 +237,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
     />
   </head>
   <body>
+    {home && <Signature />}
     <a class="skip" href="#main">
       رفتن به محتوا
     </a>
@@ -223,7 +264,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               aria-current={group === n || path === n ? "page" : undefined}
               href={url(n ? n + "/" : "")}
             >
-              {n === mlPath ? mlKey : labels[n] || "خانه"}
+              {n === "academy" ? "دوره هوش مصنوعی" : labels[n] || "خانه"}
             </a>
           ))}
           <a class="mobile-contact" href={url("contact/")}>
@@ -263,12 +304,12 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </h1>
               <p>{s.intro}</p>
               <div class="buttons">
-                <a class="btn" href={url("schools/")}>
-                  شروع یادگیری <ArrowLeft size={19} />
+                <a class="btn" href={url("academy/")}>
+                  شروع دوره هوش مصنوعی <ArrowLeft size={19} />
                 </a>
-                <a class="btn secondary" href={url("labs/")}>
-                  <FlaskConical size={19} />
-                  آزمایشگاه آنلاین
+                <a class="btn secondary" href="#agents">
+                  <Bot size={19} />
+                  شبکه ایجنت‌ها
                 </a>
               </div>
             </div>
@@ -347,6 +388,8 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <ArrowLeft size={18} />
             </a>
           </div>
+          <Network all={all} logo={s.logo} />
+          <Academy course={course} home />
           <section class="block schools">
             <div class="row">
               <h2>مدارس تخصصی</h2>
@@ -443,6 +486,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             )}
           </div>
           <h1 data-pagefind-meta="title">{title}</h1>
+          {path === "academy" && <Academy course={course} home={false} />}
           {path === "journey" && (
             <>
               <Journey all={all} current={path} />
@@ -523,6 +567,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   : "بازگشت به " + labels[group]}{" "}
                 <ArrowLeft size={18} />
               </a>
+              {d.chapter && <Quiz course={course} post={post} />}
               <Journey all={all} current={path} />
             </article>
           ) : (
@@ -570,6 +615,11 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                         </p>
                         <small>درس‌های در دسترس را پایین همین بخش ببین.</small>
                       </details>
+                      {i === 0 && (
+                        <a class="btn" href={url("academy/")}>
+                          دوره جامع مبانی هوش مصنوعی
+                        </a>
+                      )}
                       {i === 0 && cats.includes(mlKey) && (
                         <a class="btn secondary" href={url(mlPath + "/")}>
                           دوره عملی یادگیری ماشین
@@ -583,14 +633,22 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                               (p) =>
                                 p.data.category === c && kind(p) === "learn",
                             )
-                            .sort((a, b) =>
-                              a.data.slug.localeCompare(b.data.slug),
+                            .sort(
+                              (a, b) =>
+                                (a.data.chapter || 999) -
+                                  (b.data.chapter || 999) ||
+                                a.data.slug.localeCompare(b.data.slug),
                             ),
                         )}
                       />
                     </section>
                   ))}
                 </>
+              )}
+              {path === "labs" && (
+                <a class="btn" href={url("#agents")}>
+                  شبکه ایجنت‌های مکاهوش ←
+                </a>
               )}
               {path === "labs" &&
                 labs.map(([r, t, h, id]) => (
@@ -658,12 +716,15 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 <p>
                   با انتخاب ذخیره آفلاین، یک نسخه از مسیر موتور در مرورگر ذخیره
                   می‌شود. از تنظیمات داده سایت در مرورگر می‌توانی آن را پاک کنی.
-                  علامت‌های پیشرفت درس در همین مرورگر ذخیره می‌شوند. برای پاک
-                  کردن آن‌ها تیک مراحل را بردار. متن درخواست همکاری به سرور
-                  ارسال نمی‌شود. این سایت فرم ثبت‌نام و ابزار تحلیل بازدید
-                  اختصاصی ندارد. جست‌وجو در مرورگر انجام می‌شود. میزبان سایت
-                  ممکن است اطلاعات فنی درخواست را ثبت کند. با باز کردن لینک
-                  شبکه‌های اجتماعی، سیاست حریم خصوصی سرویس مقصد اعمال می‌شود.
+                  پاسخ‌های درست دوره با شناسه درس در مرورگر ثبت می‌شوند. متن
+                  پرسش شبکه مکا در دستگاه پردازش می‌شود. برای دریافت درس‌ها،
+                  صفحه یک فایل عمومی از همین سایت می‌خواند. علامت‌های پیشرفت درس
+                  در همین مرورگر ذخیره می‌شوند. برای پاک کردن آن‌ها تیک مراحل را
+                  بردار. متن درخواست همکاری به سرور ارسال نمی‌شود. این سایت فرم
+                  ثبت‌نام و ابزار تحلیل بازدید اختصاصی ندارد. جست‌وجو در مرورگر
+                  انجام می‌شود. میزبان سایت ممکن است اطلاعات فنی درخواست را ثبت
+                  کند. با باز کردن لینک شبکه‌های اجتماعی، سیاست حریم خصوصی سرویس
+                  مقصد اعمال می‌شود.
                 </p>
               )}
               {path === "search" && <Finder />}

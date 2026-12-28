@@ -1,0 +1,201 @@
+---
+import { url, route, type Post } from "../lib";
+import { ArrowLeft, BookOpen } from "@lucide/astro";
+interface Props {
+  course: Post[];
+  home: boolean;
+}
+const { course, home } = Astro.props;
+---
+
+<section class:list={["course", { block: home }]}>
+  <div class="row">
+    <div>
+      <small>
+        {course.length.toLocaleString("fa")} درس رایگان · تمرین و خودآزمایی
+      </small>
+      <h2>
+        {home ? "دوره جامع مبانی هوش مصنوعی" : "از داده خام تا دستیار مهندسی"}
+      </h2>
+    </div>
+    {home ? (
+      <a href={url("academy/")}>
+        فهرست کامل دوره <ArrowLeft size={18} />
+      </a>
+    ) : (
+      course[0] && (
+        <a class="btn" href={url(route(course[0]) + "/")}>
+          شروع درس اول <BookOpen size={18} />
+        </a>
+      )
+    )}
+  </div>
+  <p>
+    از یک دیتاست کوچک شروع کن، سه روش یادگیری ماشین را تمرین کن و با مدل زبانی و
+    n8n گزارش موتور بساز.
+  </p>
+  <div class="posters">
+    {course
+      .filter((p) => p.data.cover)
+      .slice(0, 2)
+      .map((p) => (
+        <a href={url(route(p) + "/")}>
+          <img
+            src={url(p.data.cover!)}
+            alt={p.data.alt || ""}
+            width="1100"
+            height="548"
+            loading="lazy"
+          />
+          <div>
+            <small>درس {p.data.chapter!.toLocaleString("fa")}</small>
+            <h3>{p.data.title}</h3>
+            <span>{p.data.description}</span>
+          </div>
+        </a>
+      ))}
+  </div>
+  {!home && (
+    <>
+      <p>
+        پیش‌نیاز مطالعه دوره آشنایی با رایانه است. اجرای نمونه کدها به پایتون
+        نیاز دارد و تمرین اتصال به OpenAI ممکن است هزینه مصرف API داشته باشد.
+        برای هر درس یک پرسش همراه توضیح پاسخ آماده شده است.
+      </p>
+      <p role="status" id="quiz-count"></p>
+      <ol>
+        {course.map((p) => (
+          <li data-course-id={p.data.slug}>
+            <a href={url(route(p) + "/")}>
+              <b>{p.data.chapter!.toLocaleString("fa")}</b>
+              <div>
+                <h3>{p.data.title}</h3>
+                <span>{p.data.description}</span>
+              </div>
+              <ArrowLeft size={18} />
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a class="btn secondary" href={url("#agents")}>
+        اجرای پروژه در شبکه مکا <ArrowLeft size={18} />
+      </a>
+    </>
+  )}
+</section>
+<script>
+  const status = document.querySelector<HTMLElement>("#quiz-count");
+  if (status) {
+    const render = () => {
+      try {
+        const entries = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-course-id]"),
+        );
+        const done = entries.filter((item) => {
+          const complete =
+            localStorage.getItem("meka:quiz:" + item.dataset.courseId) ===
+            "done";
+          item.classList.toggle("completed", complete);
+          return complete;
+        });
+        status.textContent =
+          done.length.toLocaleString("fa") +
+          " از " +
+          entries.length.toLocaleString("fa") +
+          " خودآزمایی را در این مرورگر درست پاسخ داده‌ای.";
+        const first = entries.find(
+          (item) => !item.classList.contains("completed"),
+        );
+        const resume =
+          document.querySelector<HTMLAnchorElement>(".course .row .btn");
+        if (done.length && first && resume) {
+          resume.href = first.querySelector("a")!.href;
+          resume.textContent =
+            "ادامه از درس " + first.querySelector("b")!.textContent + " ←";
+        }
+      } catch {
+        status.textContent = "ذخیره پیشرفت در این مرورگر در دسترس نیست.";
+      }
+    };
+    render();
+    window.addEventListener("pageshow", render);
+    window.addEventListener("storage", render);
+  }
+</script>
+<style>
+  #quiz-count,
+  .completed b {
+    color: #74e9d8;
+  }
+  .completed b:after {
+    content: " ✓";
+  }
+  .course p {
+    margin: 12px 0;
+  }
+  .posters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin: 26px 0;
+  }
+  .posters a {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .posters a:hover {
+    border-color: var(--fire);
+  }
+  .posters img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .posters div {
+    padding: 18px 22px 24px;
+  }
+  .course span {
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .course h3 {
+    line-height: 1.6;
+    margin-block: 5px;
+  }
+  .course .row .btn {
+    color: var(--bg);
+  }
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  li b {
+    color: var(--fire);
+    min-width: 32px;
+    text-align: center;
+  }
+  li svg {
+    margin-inline-start: auto;
+  }
+  @media (max-width: 720px) {
+    .posters {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .course h3 {
+      font-size: 18px;
+    }
+    li a {
+      gap: 8px;
+    }
+  }
+</style>

@@ -1236,3 +1236,25 @@ dialog #advice {
     }
   }
 }
+@media (min-width: 1001px) and (max-width: 1180px) {
+  nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .bar {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .outline {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 400px) {
+  .pitch .buttons .btn {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 7px;
+  }
+}

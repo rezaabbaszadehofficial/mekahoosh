@@ -107,17 +107,7 @@ import { url } from "../lib";
   </div>
 </section>
 <script>
-  import csv from "../motors.csv?raw";
-  const rows = csv
-    .trim()
-    .split(/\r?\n/)
-    .slice(1)
-    .map((row) => {
-      const [part, t, v, y] = row.split(",");
-      return { part, t: +t, v: +v, y: +y };
-    });
-  const train = rows.filter((x) => x.part === "train");
-  const check = rows.filter((x) => x.part === "validation");
+  import { check, votesFor } from "../motor";
   const el = (s: string) => document.getElementById(s)!;
   const fa = (n: number) => n.toLocaleString("fa-IR");
   const k = el("k") as HTMLInputElement,
@@ -177,13 +167,7 @@ import { url } from "../lib";
     const counts = [0, 0, 0, 0];
     el("dots").innerHTML = check
       .map((p) => {
-        const distance = (a: typeof p) =>
-          Math.hypot((a.t - p.t) / 50, (a.v - p.v) / 5);
-        const votes = train
-          .slice()
-          .sort((a, b) => distance(a) - distance(b))
-          .slice(0, n)
-          .reduce((sum, x) => sum + x.y, 0);
+        const votes = votesFor(p, n);
         const alarm = votes * 100 >= threshold * n;
         counts[alarm ? (p.y ? 0 : 1) : p.y ? 2 : 3]++;
         return (
