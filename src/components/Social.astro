@@ -1,10 +1,17 @@
 ---
 import { socials, url } from "../lib";
+const { showHandles = false } = Astro.props;
 ---
 
-<div class="networks">
+<div class:list={["networks", { profiles: showHandles }]}>
   {socials.map(({ label, url: href }) => {
-    const host = new URL(href).hostname.replace(/^www\./, "");
+    const profile = new URL(href);
+    const host = profile.hostname.replace(/^www\./, "");
+    const handle = profile.pathname.match(/^\/([a-zA-Z0-9._]+)\/?$/)?.[1];
+    const visible =
+      host === "x.com" ||
+      (showHandles &&
+        ["t.me", "eitaa.com", "rubika.ir", "instagram.com"].includes(host));
     return (
       <a href={href}>
         {host === "x.com" ? (
@@ -49,10 +56,20 @@ import { socials, url } from "../lib";
           />
         ) : null}
         {label}
-        {host === "x.com" && (
-          <bdi dir="ltr">@{new URL(href).pathname.slice(1)}</bdi>
-        )}
+        {visible && handle && <bdi dir="ltr">@{handle}</bdi>}
       </a>
     );
   })}
 </div>
+<style>
+  .networks.profiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  }
+  .profiles bdi {
+    margin-inline-end: auto;
+  }
+  .networks.profiles a {
+    min-height: 52px;
+  }
+</style>

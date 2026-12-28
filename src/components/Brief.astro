@@ -1,13 +1,15 @@
 ---
 import { socials } from "../lib";
-const contact = socials.find((s) => new URL(s.url).hostname === "t.me");
+const contact = socials.find((s) =>
+  ["linkedin.com", "www.linkedin.com"].includes(new URL(s.url).hostname),
+);
 ---
 
 <section class="lab" id="brief">
   <small>همکاری با رضا عباس‌زاده</small>
   <h2>درخواست پروژه‌ات را آماده کن</h2>
   <p>
-    متن را اینجا بساز و خودت در پیام‌رسان بفرست. اطلاعات فرم ذخیره یا ارسال
+    متن را اینجا بساز و خودت در لینکدین بفرست. اطلاعات فرم ذخیره یا ارسال
     نمی‌شود.
   </p>
   <form id="builder">
@@ -40,7 +42,7 @@ const contact = socials.find((s) => new URL(s.url).hostname === "t.me");
       </button>
       {contact && (
         <a href={contact.url} class="btn">
-          گفت‌وگو در تلگرام
+          پروفایل لینکدین رضا
         </a>
       )}
     </div>
