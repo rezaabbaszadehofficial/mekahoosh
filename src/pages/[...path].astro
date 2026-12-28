@@ -15,12 +15,12 @@ import {
   ArrowUpLeft,
   Search,
   Menu,
-  Cog,
-  Box,
-  BrainCircuit,
-  BookOpen,
+  FlaskConical,
+  Bot,
   Layers,
 } from "@lucide/astro";
+import Experiment from "../components/Experiment.astro";
+import Social from "../components/Social.astro";
 import List from "../components/List.astro";
 import Finder from "../components/Search.astro";
 import Lab from "../components/Lab.astro";
@@ -60,16 +60,7 @@ const desc =
 const abs = (p: string) => new URL(url(p), Astro.site).href;
 const canonical = abs(path === "404" ? "404.html" : path ? path + "/" : "");
 const photo = abs(d?.og || d?.cover || s.hero);
-const nav = [
-  "",
-  "learn",
-  "category/machine-learning",
-  "portfolio",
-  "blog",
-  "videos",
-  "services",
-  "about",
-];
+const nav = ["", "schools", "learn", "labs", "portfolio", "blog", "about"];
 const schema = [
   { "@type": "Person", name: "رضا عباس‌زاده", url: abs("about/") },
   {
@@ -100,8 +91,16 @@ const schema = [
 ];
 const body = clean(await marked.parse(post?.body || ""), {
   allowedTags: [...clean.defaults.allowedTags.filter((t) => t !== "h1"), "img"],
+  allowProtocolRelative: false,
   allowedSchemes: ["https", "http", "mailto"],
   transformTags: {
+    a: (_, a) => ({
+      tagName: "a",
+      attribs: {
+        ...a,
+        href: /^\/(?!\/)/.test(a.href || "") ? url(a.href) : a.href,
+      },
+    }),
     img: (_, a) => ({
       tagName: "img",
       attribs: {
@@ -120,17 +119,50 @@ const lessons = all
 const idx = lessons.findIndex((p) => route(p) === path);
 const next = idx >= 0 ? lessons[idx + 1] : undefined;
 const tracks = [
-  [mlKey, mlKey, "از داده تا تشخیص خطای موتور", BrainCircuit],
-  ["مکانیک", "مبانی مکانیک", "چرخ‌دنده و انتقال حرکت", Cog],
-  ["طراحی سه‌بعدی", "طراحی سه‌بعدی", "مدل‌سازی با سالیدورکس", Box],
-  ["هوش مصنوعی", "هوش مصنوعی", "ابزارهای مطالعه و پژوهش", BrainCircuit],
+  [
+    "هوش مصنوعی",
+    "از پایتون تا یادگیری ماشین",
+    [mlKey, "هوش مصنوعی", "کوانتوم"],
+  ],
+  ["مهندسی مکانیک", "طراحی و تحلیل قطعات", ["مکانیک", "طراحی سه‌بعدی"]],
+  ["رباتیک", "حرکت و کنترل بازو", ["رباتیک"]],
+  ["اتوماسیون n8n", "ساخت گردش‌کار هوشمند", ["اتوماسیون"]],
 ] as const;
+const labs = [
+  [
+    "learn/ml-03-alerts",
+    "تشخیص خرابی موتور",
+    "آستانه هشدار مدل KNN را تغییر بده.",
+    "lab",
+  ],
+  [
+    "learn/arm",
+    "بازوی رباتیک",
+    "موقعیت نوک بازو را با دو مفصل کنترل کن.",
+    "experiment",
+  ],
+  [
+    "learn/qubit",
+    "شبیه‌ساز کیوبیت",
+    "زاویه دوران را به احتمال اندازه‌گیری تبدیل کن.",
+    "experiment",
+  ],
+  [
+    "learn/gears",
+    "ماشین‌حساب چرخ‌دنده",
+    "سرعت خروجی را از روی تعداد دندانه‌ها حساب کن.",
+    "calc",
+  ],
+].filter(([r]) => all.some((p) => route(p) === r));
 const reels = socials.find((l) => l.url.includes("instagram.com/"));
 ---
 
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
+    <meta name="theme-color" content="#090b0f" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:site_name" content={s.name} />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{d?.seo||title} | {s.name}</title>
@@ -178,7 +210,9 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               {n === mlPath ? mlKey : labels[n] || "خانه"}
             </a>
           ))}
-          <a class="mobile-contact" href={url("contact/")}>ارتباط با من</a>
+          <a class="mobile-contact" href={url("contact/")}>
+            ارتباط با من
+          </a>
         </nav>
         <div class="actions">
           <a aria-label="جست‌وجو" class="icon" href={url("search/")}>
@@ -213,74 +247,97 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </h1>
               <p>{s.intro}</p>
               <div class="buttons">
-                <a class="btn" href={url(mlPath + "/")}>
-                  <BookOpen size={20} />
-                  شروع یادگیری ماشین
+                <a class="btn" href={url("schools/")}>
+                  شروع یادگیری <ArrowLeft size={19} />
                 </a>
-                <a class="btn secondary" href={url("portfolio/")}>
-                  دیدن پروژه‌ها <ArrowLeft size={19} />
+                <a class="btn secondary" href={url("labs/")}>
+                  <FlaskConical size={19} />
+                  آزمایشگاه آنلاین
                 </a>
               </div>
             </div>
             <figure>
               <img
-                alt="نمای انفجاری مجموعه چرخ‌دنده‌های سیاره‌ای"
+                alt={s.heroAlt}
                 src={url(s.hero)}
                 srcset={
-                  s.hero === "/uploads/gear.webp"
-                    ? url("uploads/gear-sm.webp") +
-                      " 740w, " +
+                  s.hero === "/uploads/robot-1080.webp"
+                    ? url("uploads/robot-600.webp") +
+                      " 600w, " +
                       url(s.hero) +
-                      " 1500w"
+                      " 1080w"
                     : undefined
                 }
-                sizes="(max-width:850px) 100vw, 55vw"
-                width="1500"
-                height="1000"
+                sizes="(max-width:850px) 94vw, 540px"
+                width="1080"
+                height="1080"
                 fetchpriority="high"
               />
-              <figcaption dir="ltr">
-                <i></i> FIG. 01 &nbsp; / &nbsp; PLANETARY GEARSET
-              </figcaption>
+              <button class="guide" aria-haspopup="dialog">
+                <Bot size={21} /> راهنمای مسیر
+              </button>
             </figure>
           </section>
-          <section class="block">
+          <dialog aria-labelledby="guide-title">
+            <form method="dialog">
+              <button class="btn secondary">بستن</button>
+            </form>
+            <h2 id="guide-title">چه چیزی را می‌خواهی امتحان کنی؟</h2>
+            {labs.map(([r, t, , id]) => (
+              <a class="item" href={url(r + "/#" + id)}>
+                {t}
+                <ArrowLeft />
+              </a>
+            ))}
+            <a class="item" href={url("schools/")}>
+              همه مسیرها <ArrowLeft />
+            </a>
+          </dialog>
+          <section class="block schools">
             <div class="row">
-              <h2>مسیرهای یادگیری</h2>
-              <a href={url("learn/")}>
-                همه آموزش‌ها <ArrowLeft size={18} />
+              <h2>مدارس تخصصی</h2>
+              <a href={url("schools/")}>
+                نقشه راه یادگیری <ArrowLeft size={18} />
               </a>
             </div>
             <div class="tracks">
-              {tracks
-                .filter(([c]) => cats.includes(c))
-                .map(([c, t, sub, Icon]) => (
-                  <a href={url(cat(c) + "/")}>
-                    <Icon size={34} stroke-width={1.5} />
-                    <div>
-                      <h3>{t}</h3>
-                      <span>{sub}</span>
-                    </div>
-                    <ArrowUpLeft size={22} />
-                  </a>
-                ))}
+              {tracks.map(([t, sub], i) => (
+                <a href={url("schools/#school-" + i)}>
+                  <img
+                    width="112"
+                    height="112"
+                    src={url("icons/school-" + i + ".webp")}
+                    alt=""
+                  />
+                  <div>
+                    <h3>{t}</h3>
+                    <span>{sub}</span>
+                  </div>
+                  <ArrowUpLeft size={19} />
+                </a>
+              ))}
             </div>
           </section>
-          <section class="promo">
-            <div>
-              <small>تمرین تعاملی · بدون نصب نرم‌افزار</small>
-              <h2>همه هشدارهای موتور را باور کنیم؟</h2>
-              <p>
-                آستانه مدل را تغییر بده و ببین کدام مشکل‌ها از چشم مدل پنهان
-                می‌مانند.
-              </p>
-            </div>
-            <a class="btn" href={url(mlPath + "/#lab")}>
-              آزمایش مدل <ArrowLeft size={18} />
-            </a>
-          </section>
+          {cats.includes(mlKey) && (
+            <section class="promo">
+              <div>
+                <small>تمرین تعاملی · بدون نصب نرم‌افزار</small>
+                <h2>همه هشدارهای موتور را باور کنیم؟</h2>
+                <p>
+                  آستانه مدل را تغییر بده و ببین کدام مشکل‌ها از چشم مدل پنهان
+                  می‌مانند.
+                </p>
+              </div>
+              <a class="btn" href={url(mlPath + "/#lab")}>
+                آزمایش مدل <ArrowLeft size={18} />
+              </a>
+            </section>
+          )}
           {[
             ["learn", "آموزش‌های منتخب"],
+            ...(all.some((p) => kind(p) === "videos")
+              ? [["videos", "ویدئوهای تازه"]]
+              : []),
             ["portfolio", "دفتر پروژه‌ها"],
             ["blog", "تازه‌ترین مقاله‌ها"],
           ].map(([k, t]) => (
@@ -341,12 +398,26 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </div>
               <p class="lead">{d.description}</p>
               {d.cover && (
-                <img class="cover" src={url(d.cover)} alt={d.alt || ""} />
+                <img
+                  class="cover"
+                  src={url(d.cover)}
+                  alt={d.alt || ""}
+                  width="1200"
+                  height="675"
+                />
               )}
               <div set:html={body} />
               {d.video && (
                 <a href={d.video} class="btn">
                   تماشای ویدئو <ArrowUpLeft />
+                </a>
+              )}
+              {["learn/arm", "learn/qubit"].includes(path) && (
+                <Experiment quantum={path === "learn/qubit"} />
+              )}
+              {path === "learn/n8n" && (
+                <a class="btn" href={url("motor-report.json")} download>
+                  دانلود گردش‌کار n8n
                 </a>
               )}
               {path === "learn/gears" && <Calc />}
@@ -370,7 +441,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 </div>
               )}
               {path === "learn/ml-03-alerts" && <Lab />}
-              {path === "portfolio/monitor" && (
+              {path === "portfolio/monitor" && cats.includes(mlKey) && (
                 <a class="btn" href={url(mlPath + "/#lab")}>
                   آزمایش مدل با داده ساختگی
                 </a>
@@ -387,6 +458,76 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             </article>
           ) : (
             <>
+              {path === "schools" && (
+                <>
+                  <p>
+                    از یک مدرسه شروع کن. درس‌ها را به ترتیب بخوان و نتیجه را با
+                    تمرین‌های آزمایشگاه مقایسه کن.
+                  </p>
+                  <div class="buttons">
+                    {tracks.map(([t], i) => (
+                      <a class="btn secondary" href={"#school-" + i}>
+                        {t}
+                      </a>
+                    ))}
+                  </div>
+                  {tracks.map(([t, sub, subjects], i) => (
+                    <section class="block school" id={"school-" + i}>
+                      <img
+                        width="88"
+                        height="88"
+                        alt=""
+                        src={url("icons/school-" + i + ".webp")}
+                      />
+                      <h2>{t}</h2>
+                      <p>{sub}</p>
+                      <details>
+                        <summary>برنامه پیشنهادی برای ادامه مسیر</summary>
+                        <p>
+                          {
+                            [
+                              "مبانی هوش مصنوعی و پرامپت‌نویسی، پایتون، یادگیری ماشین، یادگیری عمیق، بینایی ماشین و کاربردهای صنعتی",
+                              "استاتیک، دینامیک، مقاومت مصالح، طراحی اجزا، مدل‌سازی با SolidWorks و CATIA و تحلیل با ANSYS و MATLAB",
+                              "الکترونیک، Arduino و ESP32، حسگرها، موتور، کنترل صنعتی، ROS و اتصال بینایی ماشین به ربات",
+                              "کار با API و Webhook، طراحی عامل هوشمند، ربات تلگرام، پیش‌نویس محتوا و گزارش صنعتی با بازبینی انسانی",
+                            ][i]
+                          }
+                        </p>
+                        <small>درس‌های در دسترس را پایین همین بخش ببین.</small>
+                      </details>
+                      {i === 0 && cats.includes(mlKey) && (
+                        <a class="btn secondary" href={url(mlPath + "/")}>
+                          دوره عملی یادگیری ماشین
+                        </a>
+                      )}
+                      <List
+                        home
+                        items={subjects.flatMap((c) =>
+                          all
+                            .filter(
+                              (p) =>
+                                p.data.category === c && kind(p) === "learn",
+                            )
+                            .sort((a, b) =>
+                              a.data.slug.localeCompare(b.data.slug),
+                            ),
+                        )}
+                      />
+                    </section>
+                  ))}
+                </>
+              )}
+              {path === "labs" &&
+                labs.map(([r, t, h, id]) => (
+                  <a class="item" href={url(r + "/#" + id)}>
+                    <FlaskConical />
+                    <div>
+                      <h2>{t}</h2>
+                      <p>{h}</p>
+                    </div>
+                    <ArrowUpLeft />
+                  </a>
+                ))}
               {["learn", "blog", "category"].includes(path) && (
                 <div class="buttons">
                   {cats
@@ -404,10 +545,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               )}
               {path === "videos" && reels && (
                 <>
-                  <p>
-                    ویدئوهای بلبرینگ، چرخ‌دنده و تمرکز تنش را در بخش ریلز صفحه
-                    رضا ببین.
-                  </p>
+                  <p>ویدئوهای آموزشی را در بخش ریلز صفحه رضا ببین.</p>
                   <a
                     class="btn"
                     href={reels.url.replace(/\/$/, "") + "/reels/"}
@@ -436,25 +574,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               {path === "contact" && (
                 <>
                   <p>{s.contact}</p>
-                  <div class="buttons">
-                    {socials.map((l) => (
-                      <a
-                        class={
-                          l.url.includes("linkedin.com/")
-                            ? "btn linkedin"
-                            : "btn secondary"
-                        }
-                        href={l.url}
-                      >
-                        {l.url.includes("linkedin.com/") && (
-                          <b lang="en" dir="ltr">
-                            in
-                          </b>
-                        )}
-                        {l.label} <ArrowUpLeft size={18} />
-                      </a>
-                    ))}
-                  </div>
+                  <Social />
                 </>
               )}
               {path === "privacy" && (
@@ -489,6 +609,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                     </a>
                   </div>
                   <List items={lessons} />
+                  <List items={filtered.filter((p) => kind(p) !== "learn")} />
                   <Lab />
                   <Versions />
                 </>
@@ -515,16 +636,26 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
       <div class="wrap row">
         <strong>{s.name} / رضا عباس‌زاده</strong>
         <div class="buttons">
-          {["category", "faq", "contact", "privacy"].map((k) => (
-            <a href={url(k + "/")}>{labels[k]}</a>
-          ))}
+          {["services", "videos", "category", "faq", "contact", "privacy"].map(
+            (k) => (
+              <a href={url(k + "/")}>{labels[k]}</a>
+            ),
+          )}
           <a href={url("rss.xml")}>RSS</a>
         </div>
+      </div>
+      <div class="wrap">
+        <Social />
       </div>
     </footer>
     <script>
       const menu = document.querySelector("nav")!,
-        toggle = document.querySelector("button")!;
+        toggle = document.querySelector<HTMLButtonElement>("header button")!;
+      document
+        .querySelector(".guide")
+        ?.addEventListener("click", () =>
+          document.querySelector("dialog")?.showModal(),
+        );
       function show(open: boolean) {
         menu.classList.toggle("open", open);
         toggle.setAttribute("aria-expanded", String(open));

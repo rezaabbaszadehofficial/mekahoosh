@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "build": "astro build && pagefind --site dist && node index.mjs",
-    "check": "astro check",
+    "check": "node validate.mjs && astro check",
     "dev": "astro dev",
     "preview": "astro preview"
   },

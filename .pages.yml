@@ -387,6 +387,10 @@ content:
     label: معرفی
     type: text
     required: true
+  - name: heroAlt
+    label: توضیح تصویر اصلی
+    type: string
+    required: true
   - name: hero
     label: تصویر اصلی
     type: image

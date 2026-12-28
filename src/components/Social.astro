@@ -1,0 +1,45 @@
+---
+import { socials, url } from "../lib";
+---
+
+<div class="networks">
+  {socials.map(({ label, url: href }) => {
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    return (
+      <a href={href}>
+        {host === "linkedin.com" ? (
+          <b class="in" dir="ltr">
+            in
+          </b>
+        ) : host === "instagram.com" ? (
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect x="2" y="2" width="20" height="20" rx="6" />
+            <circle cx="12" cy="12" r="5" />
+            <circle cx="18" cy="6" r=".5" />
+          </svg>
+        ) : host === "t.me" ? (
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" fill="#209ed8" />
+            <path fill="white" d="M4 11L20 5 17 19 10 14 16 8 8 13Z" />
+          </svg>
+        ) : ["rubika.ir", "eitaa.com"].includes(host) ? (
+          <img
+            width="23"
+            height="23"
+            alt=""
+            src={url("icons/" + host.split(".")[0] + ".png")}
+          />
+        ) : null}
+        {label}
+      </a>
+    );
+  })}
+</div>

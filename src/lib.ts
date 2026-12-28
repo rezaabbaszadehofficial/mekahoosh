@@ -3,6 +3,8 @@ import site from "./site.json";
 export const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const url = (s = "") => base + "/" + s.replace(/^\/+/, "");
 export const labels: Record<string, string> = {
+  schools: "مدارس تخصصی",
+  labs: "آزمایشگاه",
   learn: "آموزش‌ها",
   portfolio: "پروژه‌ها",
   blog: "مقالات",
@@ -17,6 +19,9 @@ export const labels: Record<string, string> = {
   "404": "صفحه پیدا نشد",
 };
 export const paths: Record<string, string> = {
+  رباتیک: "robotics",
+  اتوماسیون: "automation",
+  کوانتوم: "quantum",
   مکانیک: "mechanics",
   "یادگیری ماشین": "machine-learning",
   "طراحی سه‌بعدی": "cad",
@@ -35,5 +40,6 @@ export async function published() {
   if (new Set(list.map(route)).size !== list.length) throw Error("نامک تکراری");
   return list;
 }
-export const valid = (u: string) => /^https:\/\//.test(u);
+export const valid = (u: string) =>
+  URL.canParse(u) && new URL(u).protocol === "https:";
 export const socials = site.links.filter((l) => valid(l.url));

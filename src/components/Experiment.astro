@@ -1,0 +1,103 @@
+---
+const { quantum } = Astro.props;
+---
+
+<section class="lab" id="experiment" data-mode={quantum ? "qubit" : "arm"}>
+  <small>
+    {quantum ? "شبیه‌سازی ریاضی یک کیوبیت" : "سینماتیک مستقیم در صفحه"}
+  </small>
+  <h2>
+    {quantum ? "با چرخش، احتمال چه تغییری می‌کند؟" : "نوک بازو کجا می‌رسد؟"}
+  </h2>
+  <div class="split">
+    <svg viewBox="0 0 320 270" aria-hidden="true">
+      <g stroke="#435060" fill="none">
+        <path d="M10 135H310M160 10V260" stroke-dasharray="4 4" />
+        <circle cx="160" cy="135" r="120" />
+        {quantum && <ellipse cx="160" cy="135" rx="120" ry="26" />}
+      </g>
+      <path
+        id="vector"
+        fill="none"
+        stroke="#ff883a"
+        stroke-width="7"
+        stroke-linecap="round"
+      />
+      <circle cx="160" cy="135" r="7" fill="white" />
+      <circle id="tip" r="8" fill="#59dcd2" />
+    </svg>
+    <div>
+      <label for="angle">
+        {quantum ? "زاویه دوران حول محور Y" : "زاویه شانه"}
+        <b id="degrees"></b>
+      </label>
+      <input
+        id="angle"
+        type="range"
+        min="0"
+        max={quantum ? 360 : 180}
+        value={quantum ? 90 : 30}
+      />
+      {!quantum && (
+        <>
+          <label for="joint">
+            زاویه نسبی آرنج<b id="elbow"></b>
+          </label>
+          <input type="range" id="joint" min="-180" max="180" value="60" />
+        </>
+      )}
+      <output id="answer" dir="ltr" aria-live="polite"></output>
+      <p class="note">
+        {quantum
+          ? "احتمال مشاهده صفر و یک در پایه محاسباتی"
+          : "مختصات افقی و عمودی بر حسب سانتی‌متر"}
+      </p>
+      <button type="button" class="btn secondary">
+        بازنشانی
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  const panel = document.querySelector<HTMLElement>("#experiment");
+  if (panel) {
+    const a = panel.querySelector<HTMLInputElement>("#angle")!,
+      b = panel.querySelector<HTMLInputElement>("#joint");
+    const format = (x: number) => Number(x.toFixed(2)).toLocaleString("fa-IR");
+    function draw() {
+      const t = (a.valueAsNumber * Math.PI) / 180;
+      panel!.querySelector("#degrees")!.textContent =
+        format(a.valueAsNumber) + "°";
+      let x = 120 * Math.sin(t),
+        y = 120 * Math.cos(t),
+        path = "M160 135";
+      const p = 100 * Math.sin(t / 2) ** 2;
+      let result =
+        "P(0) = " + format(100 - p) + "%  ·  P(1) = " + format(p) + "%";
+      if (b) {
+        panel!.querySelector("#elbow")!.textContent =
+          format(b.valueAsNumber) + "°";
+        const u = t + (b.valueAsNumber * Math.PI) / 180;
+        x = 72 * Math.cos(t);
+        y = 72 * Math.sin(t);
+        path += " L" + (160 + x) + " " + (135 - y);
+        x += 48 * Math.cos(u);
+        y += 48 * Math.sin(u);
+        result = "X = " + format(x / 6) + "  ·  Y = " + format(y / 6);
+      }
+      panel!
+        .querySelector("#vector")!
+        .setAttribute("d", path + " L" + (160 + x) + " " + (135 - y));
+      panel!.querySelector("#tip")!.setAttribute("cx", String(160 + x));
+      panel!.querySelector("#tip")!.setAttribute("cy", String(135 - y));
+      panel!.querySelector("output")!.textContent = result;
+    }
+    panel.oninput = draw;
+    panel.querySelector("button")!.onclick = () => {
+      a.value = a.defaultValue;
+      if (b) b.value = b.defaultValue;
+      draw();
+    };
+    draw();
+  }
+</script>

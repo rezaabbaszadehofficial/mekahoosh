@@ -1,0 +1,70 @@
+{
+  "name": "Mekahoosh motor review",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "Samples",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [3, 2].map((votes,i) => ({json:{motor:i+1,votes,k:5}}));"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const threshold = 0.5;\nreturn $input.all().map(({json:m}) => ({json:{...m, fraction:m.votes/m.k, review:m.votes/m.k >= threshold}}));"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Samples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Samples": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
