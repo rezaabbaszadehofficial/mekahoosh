@@ -1,0 +1,303 @@
+---
+import { url, route, type Post } from "../lib";
+import {
+  Bookmark,
+  Download,
+  FolderOpen,
+  ArrowLeft,
+  Route,
+  BookOpenCheck,
+} from "@lucide/astro";
+import site from "../site.json";
+interface Props {
+  all: Post[];
+  course: Post[];
+}
+const { all, course } = Astro.props;
+const entries = [
+  ...all.map((p) => [route(p), p.data.title]),
+  ["workshop", "کارگاه پایتون و گزارش موتور"],
+  ["challenge", "چالش مکا"],
+];
+const tracks = [
+  {
+    id: "ai",
+    name: "دورهٔ هوش مصنوعی",
+    kind: "خودآزمایی درست",
+    lessons: course.map((p) => [p.data.slug, route(p), p.data.title]),
+  },
+  {
+    id: "motor",
+    name: "پروژهٔ پایش موتور",
+    kind: "مرحلهٔ انجام‌شده",
+    lessons: [
+      "learn/ml-01-data",
+      "learn/ml-02-knn",
+      "learn/ml-03-alerts",
+      "blog/motor-validation",
+      "learn/n8n",
+    ].flatMap((r) => entries.filter((e) => e[0] === r).map((e) => [r, ...e])),
+  },
+];
+---
+
+<div
+  id="desk"
+  data-tracks={JSON.stringify(tracks)}
+  data-entries={JSON.stringify(entries)}
+  data-base={url()}
+>
+  <p class="intro">
+    از جایی که ماندی ادامه بده. جواب‌های درست دوره، مراحل پروژه و نشانک‌ها در
+    همین مرورگر می‌مانند.
+  </p>
+  <div class="lanes">
+    {tracks.map(({ id, name, kind }) => (
+      <section class="track" data-lane={id}>
+        <div class="cap">
+          {id === "ai" ? <BookOpenCheck /> : <Route />}
+          <h2>{name}</h2>
+        </div>
+        <div class="meter">
+          <div class="dial">
+            <b dir="ltr"></b>
+          </div>
+          <div>
+            <span class="amount"></span>
+            <small>{kind}</small>
+          </div>
+        </div>
+        <div class="step">
+          <small></small>
+          <strong></strong>
+        </div>
+        <a class="btn">
+          <span>ادامه</span>
+          <ArrowLeft size={17} />
+        </a>
+      </section>
+    ))}
+  </div>
+  <section class="pins">
+    <h2>
+      <Bookmark size={21} /> نشانک‌های من
+    </h2>
+    <p id="no-pins">
+      در بالای یک درس، پروژه یا کارگاه روی «ذخیره در دفتر» بزن تا اینجا در دسترس
+      باشد.
+    </p>
+    <div id="pin-list"></div>
+  </section>
+  <section class="transfer">
+    <h2>انتقال پیشرفت به دستگاه دیگر</h2>
+    <p>
+      فایل پشتیبان فقط شناسه‌های درس‌ها، مراحل تکمیل‌شده و نشانک‌ها را دارد.
+      یادداشت‌ها و متن فرم‌ها داخل آن نیستند. هنگام وارد کردن، موارد تازه به
+      دفتر اضافه می‌شوند.
+    </p>
+    <div class="buttons">
+      <button id="backup" class="btn secondary">
+        <Download size={18} />
+        دریافت پشتیبان
+      </button>
+      <button id="select-state" class="btn secondary">
+        <FolderOpen size={18} />
+        انتخاب فایل پشتیبان
+      </button>
+    </div>
+    <input type="file" id="restore" accept="application/json,.json" hidden />
+    <p role="status" id="state-note"></p>
+    <div id="import-options" hidden>
+      <button class="btn" id="commit-import">
+        افزودن به دفتر
+      </button>{" "}
+      <button class="btn secondary" id="cancel-import">
+        انصراف
+      </button>
+    </div>
+  </section>
+  <section class="plan">
+    <h2>از مسئلهٔ مکانیکی تا گزارش مهندسی</h2>
+    <p>اگر اولین پروژه‌ات را می‌سازی، این چهار گام را دنبال کن.</p>
+    {site.roadmap.map((x) => (
+      <a href={url(x.href)}>
+        <b>{x.step}</b>
+        <div>
+          <h3>{x.title}</h3>
+          <span>{x.description}</span>
+          <small>{x.cta} ←</small>
+        </div>
+      </a>
+    ))}
+  </section>
+</div>
+<script>
+  import "../desk";
+</script>
+<style>
+  #desk {
+    --mint: #80e7d5;
+  }
+  .intro {
+    font-size: 17px;
+  }
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-block: 24px;
+  }
+  .track,
+  .pins,
+  .transfer {
+    border: 1px solid #35424c;
+    background: var(--panel);
+    border-radius: 20px;
+    padding: clamp(18px, 3vw, 30px);
+  }
+  .track {
+    --accent: var(--fire);
+    background:
+      radial-gradient(ellipse at 95% 0%, #302013, transparent 72%), #11161d;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .track + .track {
+    --accent: var(--mint);
+    background:
+      radial-gradient(ellipse at 95% 0%, #102d2c, transparent 72%), #11161d;
+  }
+  h2 {
+    font-size: clamp(19px, 2.4vw, 24px);
+    line-height: 1.55;
+  }
+  .cap,
+  h2,
+  .meter,
+  .plan a,
+  #pin-list :global(div) {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .cap svg,
+  .track small {
+    color: var(--accent);
+  }
+  .meter {
+    margin: 24px 0;
+    gap: 20px;
+  }
+  .dial {
+    --percent: 0%;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--percent), #30404c 0);
+    display: grid;
+    place-items: center;
+  }
+  .dial b {
+    background: #12171c;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+  }
+  .amount {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  small,
+  .step strong,
+  .plan span {
+    display: block;
+  }
+  small {
+    font-size: 14px;
+  }
+  .step {
+    margin-bottom: 20px;
+  }
+  .track .btn {
+    margin-top: auto;
+    background: var(--accent);
+    color: #14181a;
+  }
+  .pins,
+  .transfer,
+  .plan {
+    margin-top: 22px;
+  }
+  .pins p,
+  .transfer p,
+  .plan p {
+    margin-block: 12px;
+  }
+  #desk .buttons {
+    margin: 18px 0 0;
+  }
+  .pins svg,
+  .plan b,
+  .plan small,
+  #state-note {
+    color: var(--mint);
+  }
+  #pin-list :global(div),
+  .plan a {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+  }
+  #pin-list :global(button) {
+    background: none;
+    border: 1px solid #596575;
+    padding: 6px 12px;
+    color: #ffd2b4;
+    font: inherit;
+    border-radius: 10px;
+  }
+  .plan {
+    padding-top: 12px;
+  }
+  .plan a {
+    justify-content: flex-start;
+    gap: 20px;
+  }
+  .plan b {
+    font-size: 28px;
+  }
+  .plan span {
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .plan h3 {
+    margin: 0;
+  }
+  .plan small {
+    margin-top: 5px;
+  }
+  @media (max-width: 700px) {
+    .lanes {
+      grid-template-columns: 1fr;
+    }
+    .dial {
+      width: 80px;
+      height: 80px;
+    }
+    .dial b {
+      width: 68px;
+      height: 68px;
+      font-size: 20px;
+    }
+    .meter {
+      margin: 14px 0;
+    }
+    .plan a {
+      align-items: flex-start;
+    }
+  }
+</style>

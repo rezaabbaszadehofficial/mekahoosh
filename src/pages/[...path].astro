@@ -34,6 +34,17 @@ import List from "../components/List.astro";
 import Finder from "../components/Search.astro";
 import Lab from "../components/Lab.astro";
 import Versions from "../components/Versions.astro";
+import Workshop from "../components/Workshop.astro";
+import Challenge from "../components/Challenge.astro";
+import Episode from "../components/Episode.astro";
+import FruitLab from "../components/FruitLab.astro";
+import Launch from "../components/Launch.astro";
+import Assistant from "../components/Assistant.astro";
+import assistantConfig from "../assistant.json";
+import Dashboard from "../components/Dashboard.astro";
+import Pin from "../components/Pin.astro";
+import Drafts from "../components/Drafts.astro";
+import Torque from "../components/Torque.astro";
 import Calc from "../components/Calc.astro";
 import { marked } from "marked";
 import clean from "sanitize-html";
@@ -68,6 +79,18 @@ const course = all
   .sort((a, b) => a.data.chapter! - b.data.chapter!);
 const title = home ? s.seo : d?.title || category || labels[group];
 const desc =
+  (path === "dashboard" &&
+    "ادامهٔ یادگیری، نشانک‌ها و انتقال پیشرفت بین مرورگرها با فایل شخصی.") ||
+  (path === "services" &&
+    "پیشنهاد همکاری در مدل‌سازی SolidWorks، مهندسی معکوس، مستندسازی فنی، اتوماسیون و موشن صنعتی.") ||
+  (path === "portfolio" &&
+    "دفتر پروژه‌های دانشجویی مکاهوش از طراحی شفت و مهندسی معکوس تا پایش ارتعاش ماشین‌ها.") ||
+  (path === "workshop" &&
+    "کارگاه رایگان تحلیل دادهٔ موتور با پایتون و n8n. روش‌های هشدار را مقایسه کن و کد قابل اجرا، گردش‌کار و گزارش بگیر.") ||
+  (path === "challenge" &&
+    "در چالش سه‌مرحله‌ای مکا با داده‌های تمرینی موتور، خطای مدل KNN را پیدا کن، آستانه را تنظیم کن و گزارش و استوری بگیر.") ||
+  (path === "videos" &&
+    "ویدئوهای آموزشی رضا عباس‌زاده در مکاهوش همراه با تمرین‌های تعاملی هوش مصنوعی برای شروع از صفر.") ||
   d?.meta ||
   d?.description ||
   (path === "paths"
@@ -91,6 +114,14 @@ const nav = [
   "about",
 ];
 const schema = [
+  {
+    "@type": "WebSite",
+    name: s.name,
+    alternateName: s.latin,
+    url: abs(""),
+    inLanguage: "fa",
+    publisher: { "@type": "Organization", name: s.brand },
+  },
   {
     "@type": "Person",
     name: "رضا عباس‌زاده",
@@ -204,6 +235,29 @@ const labs = [
     "calc",
   ],
 ].filter(([r]) => all.some((p) => route(p) === r));
+const configuredChat =
+  assistantConfig.enabled && URL.canParse(assistantConfig.webhookUrl)
+    ? new URL(assistantConfig.webhookUrl)
+    : null;
+if (
+  assistantConfig.enabled &&
+  (!configuredChat ||
+    configuredChat.protocol !== "https:" ||
+    configuredChat.username ||
+    configuredChat.password ||
+    configuredChat.search ||
+    configuredChat.hash ||
+    configuredChat.pathname !== "/api/assistant")
+)
+  throw new Error(
+    "نشانی درگاه دستیار باید HTTPS و با مسیر /api/assistant باشد.",
+  );
+const latest = all.find(
+  (p) =>
+    kind(p) === "videos" &&
+    p.data.video &&
+    !["youtube-channel", "instagram-reels"].includes(p.data.slug),
+);
 const reels = socials.find((l) => l.url.includes("instagram.com/"));
 ---
 
@@ -221,7 +275,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url(s.logo)} />
     <link rel="alternate" type="application/rss+xml" href={url("rss.xml")} />
-    {["search", "404"].includes(group) && (
+    {["search", "404", "dashboard"].includes(group) && (
       <meta name="robots" content="noindex" />
     )}
     <meta property="og:title" content={title} />
@@ -295,14 +349,18 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
     <main
       id="main"
       class="wrap"
-      data-pagefind-body={post || path === "paths" ? "" : undefined}
+      data-pagefind-body={
+        post || ["paths", "challenge", "workshop"].includes(path)
+          ? ""
+          : undefined
+      }
     >
       {home ? (
         <>
           <section class="hero">
             <div class="pitch">
               <div class="eyebrow">
-                <i></i> آموزش پروژه‌محور با رضا عباس‌زاده
+                <i></i> آموزش با رضا عباس‌زاده · <bdi>{s.brand}</bdi>
               </div>
               <h1>
                 {s.headline}
@@ -311,14 +369,28 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </h1>
               <p>{s.intro}</p>
               <div class="buttons">
-                <a class="btn" href={url("academy/")}>
-                  شروع دوره هوش مصنوعی <ArrowLeft size={19} />
+                <a
+                  class="btn"
+                  href={url("academy/")}
+                  id="start-course"
+                  data-course={JSON.stringify(
+                    course.map((p) => [
+                      p.data.slug,
+                      url(route(p) + "/"),
+                      p.data.chapter,
+                    ]),
+                  )}
+                >
+                  <span>شروع دوره هوش مصنوعی</span> <ArrowLeft size={19} />
                 </a>
                 <a class="btn secondary" href="#agents">
                   <Bot size={19} />
-                  پخش زنده مکا
+                  شبیه‌سازی مکا
                 </a>
               </div>
+              <a class="desk-link" href={url("dashboard/")}>
+                دفتر یادگیری من · پیشرفت و نشانک‌ها <ArrowLeft size={17} />
+              </a>
             </div>
             <figure>
               <img
@@ -369,7 +441,48 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             ))}
             <a
               class="item"
-              data-topic="پروژه هوش مصنوعی پایتون گزارش اتوماسیون خودکار n8n داده موتور"
+              data-topic="پایتون برنامه نویسی موتور کد python کارگاه گزارش n8n"
+              href={url("workshop/")}
+            >
+              کارگاه پایتون و n8n <ArrowLeft />
+            </a>
+            {[
+              [
+                "learn/python-data",
+                "پایتون python برنامه نویسی داده",
+                "اولین برنامه پایتون",
+              ],
+              [
+                "learn/sql-data",
+                "sql sqlite اس کیو ال پایگاه داده",
+                "درس SQL با دادهٔ موتور",
+              ],
+              [
+                "learn/ai-n8n",
+                "n8n chatgpt openai api دستیار اتصال",
+                "اتصال مدل زبانی به n8n",
+              ],
+              [
+                "videos/ai-zero-01",
+                "سیب میوه ویدیو ویدئو اینستاگرام ریلز",
+                "هوش مصنوعی از صفر با مثال سیب",
+              ],
+              [
+                "learn/ai-llm",
+                "llm مدل زبانی پاسخ متن",
+                "مدل زبانی چطور پاسخ می‌دهد؟",
+              ],
+            ]
+              .filter(([r]) => all.some((p) => route(p) === r))
+              .map(([r, text, title]) => (
+                <a class="item" data-topic={text} href={url(r + "/")}>
+                  {title}
+                  <ArrowLeft />
+                </a>
+              ))}
+            <a
+              class="item"
+              data-topic="پروژه هوش مصنوعی گزارش اتوماسیون خودکار n8n داده موتور"
               href={url("journey/")}
             >
               مسیر پروژه موتور تا n8n <ArrowLeft />
@@ -381,10 +494,14 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             >
               درخواست همکاری <ArrowLeft />
             </a>
+            <a class="item" href={url("search/#reader")}>
+              پیدا کردن پاسخ در متن مکاهوش <ArrowLeft />
+            </a>
             <a class="item" href={url("schools/")}>
               همه مسیرها <ArrowLeft />
             </a>
           </dialog>
+          <Launch latest={latest} />
           <Network all={all} logo={s.logo} />
           <div class="entry">
             <a href={url("paths/")}>
@@ -392,7 +509,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <ArrowLeft size={18} />
             </a>
             <a href={url("services/")}>
-              <span>همکاری با رضا</span> خدمات طراحی و موشن{" "}
+              <span>همکاری با رضا</span> مهندسی، اتوماسیون و موشن{" "}
               <ArrowLeft size={18} />
             </a>
           </div>
@@ -428,14 +545,13 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             <section class="promo">
               <div>
                 <small>تمرین تعاملی · بدون نصب نرم‌افزار</small>
-                <h2>همه هشدارهای موتور را باور کنیم؟</h2>
+                <h2>هزینهٔ یک هشدار اشتباه چقدر است؟</h2>
                 <p>
-                  آستانه مدل را تغییر بده و ببین کدام مشکل‌ها از چشم مدل پنهان
-                  می‌مانند.
+                  سه روش را روی یک داده آزمایش کن و کد پایتون و گزارش n8n بگیر.
                 </p>
               </div>
-              <a class="btn" href={url(mlPath + "/#lab")}>
-                آزمایش مدل <ArrowLeft size={18} />
+              <a class="btn" href={url("workshop/")}>
+                کارگاه رایگان پایتون <ArrowLeft size={18} />
               </a>
             </section>
           )}
@@ -477,7 +593,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <h2>پشت {s.name}</h2>
               <p>{s.about}</p>
               <a class="btn" href={url("services/")}>
-                خدمات طراحی <Layers size={18} />
+                خدمات و همکاری <Layers size={18} />
               </a>
             </div>
           </section>
@@ -493,6 +609,27 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             )}
           </div>
           <h1 data-pagefind-meta="title">{title}</h1>
+          {path === "dashboard" && <Dashboard course={course} all={all} />}
+          {(post || path === "challenge" || path === "workshop") && (
+            <Pin path={path} />
+          )}
+          {path === "challenge" && <Challenge />}
+          {path === "workshop" && <Workshop />}
+          {["portfolio", "labs", "journey"].includes(path) && (
+            <section class="promo">
+              <div>
+                <small>پروژهٔ آموزشی قابل اجرا</small>
+                <h2>از دادهٔ موتور تا گزارش خودکار</h2>
+                <p>
+                  خطای سه روش را مقایسه کن و کد پایتون، گردش‌کار n8n و گزارش
+                  خودت را بگیر.
+                </p>
+              </div>
+              <a class="btn" href={url("workshop/")}>
+                ورود به کارگاه <ArrowLeft size={18} />
+              </a>
+            </section>
+          )}
           {path === "paths" && <Paths all={all} />}
           {["academy", "learn"].includes(path) && (
             <a class="btn secondary" href={url("paths/")}>
@@ -500,11 +637,25 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             </a>
           )}
           {path === "academy" && <Academy course={course} home={false} />}
+          {["academy", "labs", "journey"].includes(path) && (
+            <Launch latest={path === "academy" ? latest : undefined} />
+          )}
           {path === "journey" && (
             <>
               <Journey all={all} current={path} />
               <Offline />
             </>
+          )}
+          {["academy", "labs", "schools", "journey"].includes(path) && (
+            <a class="desk-link" href={url("dashboard/")}>
+              دفتر یادگیری من · پیشرفت و نشانک‌ها <ArrowLeft size={17} />
+            </a>
+          )}
+          {path === "services" && (
+            <p>
+              خدمت متناسب با پروژه‌ات را انتخاب کن. شرح کار، زمان و هزینه پیش از
+              شروع با هم بررسی می‌شوند. در این صفحه پرداختی انجام نمی‌شود.
+            </p>
           )}
           {path === "services" && (
             <a href={url("contact/#brief")} class="btn">
@@ -520,8 +671,13 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   <span> #{t} </span>
                 ))}
               </div>
-              <p class="lead">{d.description}</p>
-              {d.cover && (
+              {group === "videos" ? (
+                <Episode post={post} detail />
+              ) : (
+                <p class="lead">{d.description}</p>
+              )}
+              {path === "videos/ai-zero-01" && <FruitLab />}
+              {group !== "videos" && d.cover && (
                 <img
                   class="cover"
                   src={url(d.cover)}
@@ -530,8 +686,15 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   height="675"
                 />
               )}
-              <div set:html={body} />
-              {d.video && (
+              {path === "portfolio/shaft-bearing-prj-002" && <Torque />}
+              <div class="prose" set:html={body} />
+              {path === "learn/n8n-rss-telegram" && <Drafts all={all} />}
+              {path === "learn/n8n" && (
+                <a href={url("learn/n8n-rss-telegram/")} class="btn secondary">
+                  تمرین بعدی · از RSS تا متن پیشنهادی ←
+                </a>
+              )}
+              {group !== "videos" && d.video && (
                 <a href={d.video} class="btn">
                   تماشای ویدئو <ArrowUpLeft />
                 </a>
@@ -573,13 +736,28 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               )}
               <a
                 class="btn secondary"
-                href={url(group === "services" ? "contact/" : group + "/")}
+                href={url(
+                  group === "services"
+                    ? "contact/?work=" + d.slug + "#brief"
+                    : group + "/",
+                )}
               >
                 {group === "services"
                   ? "درخواست همکاری"
                   : "بازگشت به " + labels[group]}{" "}
                 <ArrowLeft size={18} />
               </a>
+              {[
+                "learn/ai-project",
+                "learn/n8n",
+                "learn/python-data",
+                "learn/ai-n8n",
+                "portfolio/monitor",
+              ].includes(path) && (
+                <a class="btn" href={url("workshop/")}>
+                  اجرای پروژه و دریافت کد <ArrowLeft size={18} />
+                </a>
+              )}
               {d.chapter && <Quiz course={course} post={post} />}
               <Journey all={all} current={path} />
             </article>
@@ -664,6 +842,35 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 </a>
               )}
               {path === "labs" &&
+                all.some(
+                  (p) => route(p) === "portfolio/shaft-bearing-prj-002",
+                ) && (
+                  <>
+                    <a
+                      class="item"
+                      href={url("portfolio/shaft-bearing-prj-002/#torque")}
+                    >
+                      <FlaskConical />
+                      <div>
+                        <h2>گشتاور محور انتقال قدرت</h2>
+                        <p>سرعت را عوض کن و اثر آن را روی گشتاور ببین.</p>
+                      </div>
+                      <ArrowUpLeft />
+                    </a>
+                    <a
+                      class="item"
+                      href={url("learn/n8n-rss-telegram/#drafts")}
+                    >
+                      <FlaskConical />
+                      <div>
+                        <h2>تولید متن از RSS</h2>
+                        <p>متن پیشنهادی بساز و گردش‌کار دستی بگیر.</p>
+                      </div>
+                      <ArrowUpLeft />
+                    </a>
+                  </>
+                )}
+              {path === "labs" &&
                 labs.map(([r, t, h, id]) => (
                   <a class="item" href={url(r + "/#" + id)}>
                     <FlaskConical />
@@ -689,9 +896,10 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                     ))}
                 </div>
               )}
+              {path === "videos" && latest && <Episode post={latest} />}
               {path === "videos" && reels && (
                 <>
-                  <p>ویدئوهای آموزشی را در بخش ریلز صفحه رضا ببین.</p>
+                  <p>برای دیدن بقیهٔ ریلزها به صفحهٔ رضا برو.</p>
                   <a
                     class="btn"
                     href={reels.url.replace(/\/$/, "") + "/reels/"}
@@ -725,19 +933,40 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   <Social />
                 </>
               )}
+              {path === "privacy" && configuredChat && (
+                <p>
+                  با ارسال پیام در دستیار آنلاین، سؤال و حداکثر هشت پیام قبلی
+                  همین صفحه از طریق درگاه سایت به n8n و OpenAI می‌رسند. از نوشتن
+                  اطلاعات محرمانه خودداری کن. با بستن پنجره، تاریخچه پاک
+                  نمی‌شود. برای حذف تاریخچهٔ محلی صفحه را تازه کن.
+                </p>
+              )}
               {path === "privacy" && (
                 <p>
-                  با انتخاب ذخیره آفلاین، یک نسخه از مسیر موتور در مرورگر ذخیره
-                  می‌شود. از تنظیمات داده سایت در مرورگر می‌توانی آن را پاک کنی.
-                  پاسخ‌های درست دوره با شناسه درس در مرورگر ثبت می‌شوند. متن
-                  پرسش شبکه مکا در دستگاه پردازش می‌شود. برای دریافت درس‌ها،
-                  صفحه یک فایل عمومی از همین سایت می‌خواند. علامت‌های پیشرفت درس
-                  در همین مرورگر ذخیره می‌شوند. برای پاک کردن آن‌ها تیک مراحل را
-                  بردار. متن درخواست همکاری به سرور ارسال نمی‌شود. این سایت فرم
-                  ثبت‌نام و ابزار تحلیل بازدید اختصاصی ندارد. جست‌وجو در مرورگر
-                  انجام می‌شود. میزبان سایت ممکن است اطلاعات فنی درخواست را ثبت
-                  کند. با باز کردن لینک شبکه‌های اجتماعی، سیاست حریم خصوصی سرویس
-                  مقصد اعمال می‌شود.
+                  دفتر یادگیری در مرورگر به جواب‌های درست، مراحل مسیر موتور و
+                  نشانک‌ها دسترسی دارد. با انتخاب دریافت پشتیبان، شناسهٔ این
+                  موارد روی دستگاه ذخیره می‌شود. بازیابی فایل و ساخت پیش‌نویس
+                  محتوا محلی است. برای پاک کردن اطلاعات دفتر از تنظیمات دادهٔ
+                  سایت در مرورگر استفاده کن.
+                </p>
+              )}
+              {path === "privacy" && (
+                <p>
+                  با انتخاب ذخیره آفلاین، یک نسخه از مسیر موتور و متن‌های راهنما
+                  در مرورگر ذخیره می‌شود. از تنظیمات داده سایت در مرورگر
+                  می‌توانی آن را پاک کنی. تمرین میوه و چالش مکا در دستگاه اجرا
+                  می‌شوند. فایل استوری و گزارش فقط با انتخاب خودت دانلود
+                  می‌شوند. برای تماشای ویدئو به سایت میزبان آن می‌روی. پاسخ‌های
+                  درست دوره با شناسه درس در مرورگر ثبت می‌شوند. متن پرسش ابزار
+                  منظومهٔ مکا در دستگاه پردازش می‌شود. برای دریافت درس‌ها، صفحه
+                  یک فایل عمومی از همین سایت می‌خواند. علامت‌های پیشرفت درس در
+                  همین مرورگر ذخیره می‌شوند. برای پاک کردن آن‌ها تیک مراحل را
+                  بردار. متن درخواست همکاری به سرور ارسال نمی‌شود. گزارش کارگاه
+                  پایتون در مرورگر ساخته می‌شود و یادداشت آن به سرور فرستاده
+                  نمی‌شود. این سایت فرم ثبت‌نام و ابزار تحلیل بازدید اختصاصی
+                  ندارد. جست‌وجو در مرورگر انجام می‌شود. میزبان سایت ممکن است
+                  اطلاعات فنی درخواست را ثبت کند. با باز کردن لینک شبکه‌های
+                  اجتماعی، سیاست حریم خصوصی سرویس مقصد اعمال می‌شود.
                 </p>
               )}
               {path === "search" && <Finder />}
@@ -769,7 +998,13 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   <Versions />
                 </>
               ) : (
-                <List items={filtered} />
+                <List
+                  items={
+                    path === "videos"
+                      ? filtered.filter((p) => p !== latest)
+                      : filtered
+                  }
+                />
               )}
             </>
           )}
@@ -789,11 +1024,15 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
     </main>
     <footer>
       <div class="wrap row">
-        <strong>{s.name} / رضا عباس‌زاده</strong>
+        <strong>
+          {s.name} / <bdi>{s.brand}</bdi> / رضا عباس‌زاده
+        </strong>
         <div class="buttons">
           {[
+            "dashboard",
             "paths",
             "journey",
+            "workshop",
             "services",
             "videos",
             "category",
@@ -802,11 +1041,13 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             "privacy",
           ].map((k) => (
             <a href={url(k + "/")}>
-              {k === "paths"
-                ? "انتخاب زبان"
-                : k === "journey"
-                  ? "مسیر پروژه"
-                  : labels[k]}
+              {k === "workshop"
+                ? "کارگاه پایتون"
+                : k === "paths"
+                  ? "انتخاب زبان"
+                  : k === "journey"
+                    ? "مسیر پروژه"
+                    : labels[k]}
             </a>
           ))}
           <a href={url("rss.xml")}>RSS</a>
@@ -818,7 +1059,32 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
         </div>
       )}
     </footer>
+    {configuredChat && <Assistant webhookUrl={configuredChat.href} />}
     <script>
+      const start = document.querySelector<HTMLAnchorElement>("#start-course");
+      if (start) {
+        const course: [string, string, number][] = JSON.parse(
+          start.dataset.course!,
+        );
+        const initial = start.href;
+        const resume = () => {
+          try {
+            const remaining = course.filter(
+              ([id]) => localStorage.getItem("meka:quiz:" + id) !== "done",
+            );
+            const next = remaining.length < course.length && remaining[0];
+            start.href = next ? next[1] : initial;
+            start.querySelector("span")!.textContent = next
+              ? "ادامه از درس " + next[2].toLocaleString("fa")
+              : remaining.length
+                ? "شروع دوره هوش مصنوعی"
+                : "مرور دوره هوش مصنوعی";
+          } catch {}
+        };
+        resume();
+        window.addEventListener("pageshow", resume);
+        window.addEventListener("storage", resume);
+      }
       const menu = document.querySelector("nav")!,
         toggle = document.querySelector<HTMLButtonElement>("header button")!;
       document

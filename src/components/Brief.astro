@@ -13,12 +13,17 @@ const contact = socials.find((s) =>
     نمی‌شود.
   </p>
   <form id="builder">
-    <label for="work">نوع پروژه</label>
+    <label for="work">موضوع درخواست</label>
     <select id="work">
-      <option>گرافیک و هویت بصری</option>
-      <option>موشن‌گرافیک و تیزر</option>
-      <option>اینفوگرافیک و محتوای آموزشی</option>
+      <option value="visual">گرافیک و هویت بصری</option>
+      <option value="motion">موشن‌گرافیک و تیزر</option>
+      <option value="info">اینفوگرافیک و محتوای آموزشی</option>
+      <option value="solidworks">مدل‌سازی و مهندسی معکوس SolidWorks</option>
+      <option value="technical-workflows">مستندسازی فنی و گردش‌کار n8n</option>
+      <option value="review">درخواست بازبینی پروژهٔ آموزشی</option>
+      <option value="team">پیشنهاد همکاری علمی یا تیمی</option>
     </select>
+    <p id="brief-help"></p>
     <label for="goal">موضوع، مخاطب و خروجی مورد انتظار</label>
     <textarea
       id="goal"
@@ -27,7 +32,7 @@ const contact = socials.find((s) =>
       rows="3"
       placeholder="مثلاً نمایش عملکرد گیربکس برای دانشجویان در یک ویدئوی ۳۰ ثانیه‌ای"
     ></textarea>
-    <label for="due">زمان تحویل پیشنهادی (اختیاری)</label>
+    <label for="due">زمان پیشنهادی (اختیاری)</label>
     <input id="due" maxlength="60" />
     <button class="btn" type="submit">
       ساخت متن درخواست
@@ -37,6 +42,9 @@ const contact = socials.find((s) =>
     <label for="proposal">متن آماده برای ویرایش</label>
     <textarea id="proposal" rows="6"></textarea>
     <div class="buttons">
+      <button type="button" class="btn secondary" id="save-brief">
+        دریافت فایل متنی
+      </button>
       <button class="btn secondary" id="copy-brief">
         کپی متن
       </button>
@@ -52,6 +60,31 @@ const contact = socials.find((s) =>
 <script>
   const builder = document.querySelector<HTMLFormElement>("#builder");
   if (builder) {
+    const type = builder.querySelector<HTMLSelectElement>("#work")!;
+    const intent = new URLSearchParams(location.search).get("work");
+    if (intent && Array.from(type.options).some((o) => o.value === intent))
+      type.value = intent;
+    const examples: Record<string, string> = {
+      solidworks:
+        "نوع قطعه، ابعاد و واحد، کاربرد و خروجی مورد نیاز را بنویس. فایل محرمانه نفرست.",
+      "technical-workflows":
+        "منبع داده، فرایند فعلی و شکل گزارش نهایی را مشخص کن. کلید یا دادهٔ خصوصی ننویس.",
+      motion: "موضوع ویدئو، زمان تقریبی و محل نمایش را بنویس.",
+      visual: "ابعاد طرح، کاربرد و متن اصلی را بنویس.",
+      info: "دادهٔ ورودی، واحدها و پیام اصلی را بنویس.",
+      review:
+        "موضوع تمرین، روش انتخابی و نقطهٔ ابهام را بنویس. امکان بازبینی با پاسخ رضا مشخص می‌شود.",
+      team: "مهارت، نقش پیشنهادی و هدف مشترک را بنویس. این فرم به معنی استخدام نیست.",
+    };
+    function hint() {
+      document.getElementById("brief-help")!.textContent = examples[type.value];
+      builder!.querySelector<HTMLTextAreaElement>("#goal")!.placeholder =
+        type.value === "motion"
+          ? "مثلاً معرفی عملکرد گیربکس برای دانشجویان در ۳۰ ثانیه"
+          : "شرح کوتاه درخواستت را بنویس";
+    }
+    type.onchange = hint;
+    hint();
     const value = (id: string) =>
       builder.querySelector<HTMLInputElement>(id)!.value.trim();
     const out = document.querySelector<HTMLTextAreaElement>("#proposal")!;
@@ -68,17 +101,32 @@ const contact = socials.find((s) =>
         return;
       }
       out.value = [
-        "سلام رضا، برای " + value("#work") + " درخواست همکاری دارم.",
+        "سلام رضا، موضوع درخواست من «" +
+          type.selectedOptions[0].textContent +
+          "» است.",
         value("#goal"),
-        value("#due")
-          ? "زمان پیشنهادی تحویل من " + value("#due") + " است."
-          : "",
-        "لطفاً امکان انجام پروژه، زمان و هزینه را اعلام کن.",
+        value("#due") ? "زمان پیشنهادی من " + value("#due") + " است." : "",
+        type.value === "team"
+          ? "اگر به همکاری علاقه داری، دربارهٔ اولین گام صحبت کنیم."
+          : "لطفاً امکان انجام کار، زمان و هزینه را اعلام کن.",
       ]
         .filter(Boolean)
         .join("\n");
       box.hidden = false;
       out.focus();
+    };
+    document.querySelector<HTMLButtonElement>("#save-brief")!.onclick = () => {
+      if (!out.value.trim()) {
+        status.textContent = "ابتدا متن درخواست را تکمیل کن.";
+        return;
+      }
+      const a = document.createElement("a");
+      a.download = "mekahoosh-request.txt";
+      a.href = URL.createObjectURL(
+        new Blob(["\uFEFF", out.value], { type: "text/plain;charset=utf-8" }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     };
     document.querySelector<HTMLButtonElement>("#copy-brief")!.onclick =
       async () => {

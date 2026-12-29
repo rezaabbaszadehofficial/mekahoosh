@@ -3,6 +3,9 @@ import site from "./site.json";
 export const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const url = (s = "") => base + "/" + s.replace(/^\/+/, "");
 export const labels: Record<string, string> = {
+  dashboard: "دفتر یادگیری من",
+  workshop: "پایتون برای مهندسان؛ از دادهٔ موتور تا گزارش n8n",
+  challenge: "خطای مدل را پیدا کن",
   paths: "برای پروژه هوش مصنوعی چه زبانی یاد بگیرم؟",
   academy: "دوره جامع مبانی هوش مصنوعی",
   journey: "از داده موتور تا گزارش خودکار",
@@ -11,7 +14,7 @@ export const labels: Record<string, string> = {
   learn: "آموزش‌ها",
   portfolio: "پروژه‌ها",
   blog: "مقالات",
-  services: "خدمات طراحی",
+  services: "خدمات مهندسی و طراحی",
   about: "درباره من",
   contact: "تماس با من",
   videos: "ویدئوها",

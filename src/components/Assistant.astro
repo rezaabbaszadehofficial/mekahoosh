@@ -1,0 +1,432 @@
+---
+import { url } from "../lib";
+interface Props {
+  webhookUrl: string;
+}
+const { webhookUrl } = Astro.props;
+---
+
+<div
+  class="mk-assistant"
+  data-mk-assistant
+  data-webhook={webhookUrl}
+  data-site-root={url()}
+>
+  <button
+    class="mk-launcher"
+    type="button"
+    aria-expanded="false"
+    aria-controls="mk-ai-panel"
+    aria-label="باز کردن دستیار مکاهوش"
+    data-open
+  >
+    ✦
+  </button>
+  <section
+    class="mk-panel"
+    id="mk-ai-panel"
+    aria-label="دستیار هوشمند مکاهوش"
+    hidden
+    data-panel
+  >
+    <header class="mk-head">
+      <span class="mk-mark">م</span>
+      <span class="mk-title">
+        <strong>دستیار هوشمند مکاهوش</strong>
+        <small>همراه یادگیری و فناوری</small>
+      </span>
+      <button class="mk-close" type="button" aria-label="بستن" data-close>
+        ×
+      </button>
+    </header>
+    <div class="mk-messages" role="log" aria-live="polite" data-messages>
+      <div class="mk-msg assistant">
+        <p>
+          سلام! 👋 درباره هوش مصنوعی، برنامه‌نویسی، مکانیک یا رباتیک سؤالت را
+          بپرس.
+        </p>
+      </div>
+    </div>
+    <p class="mk-status" role="status" aria-live="polite" data-status></p>
+    <form class="mk-form" data-form>
+      <label class="sr-only" for="mk-ai-input">
+        پیام شما
+      </label>
+      <textarea
+        id="mk-ai-input"
+        rows="1"
+        maxlength="1200"
+        placeholder="سؤالت را بنویس..."
+        required
+        data-input
+      ></textarea>
+      <button type="submit" aria-label="ارسال پیام" data-send>
+        ↑
+      </button>
+    </form>
+    <small class="mk-foot">
+      پیام و حداکثر ۸ پیام قبلی به n8n و OpenAI می‌رسند. اطلاعات محرمانه ننویس.
+      پاسخ را با منابع بسنج.
+    </small>
+  </section>
+</div>
+<script>
+  type ChatMessage = { role: "user" | "assistant"; content: string };
+  type Source = { url?: string; path?: string };
+  const root = document.querySelector<HTMLElement>("[data-mk-assistant]");
+  if (root) {
+    const prefix = root.dataset.siteRoot!;
+    const endpoint = root.dataset.webhook || "";
+    const openButton = root.querySelector<HTMLButtonElement>("[data-open]")!;
+    const closeButton = root.querySelector<HTMLButtonElement>("[data-close]")!;
+    const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+    const form = root.querySelector<HTMLFormElement>("[data-form]")!;
+    const input = root.querySelector<HTMLTextAreaElement>("[data-input]")!;
+    const send = root.querySelector<HTMLButtonElement>("[data-send]")!;
+    const messages = root.querySelector<HTMLElement>("[data-messages]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const history: ChatMessage[] = [];
+    let busy = false;
+
+    function setOpen(open: boolean) {
+      panel.hidden = !open;
+      openButton.setAttribute("aria-expanded", String(open));
+      if (open) input.focus();
+      else openButton.focus();
+    }
+
+    function addMessage(
+      role: "user" | "assistant",
+      content: string,
+      sources: Source[] = [],
+    ) {
+      const item = document.createElement("div");
+      item.className = "mk-msg " + role;
+      const paragraph = document.createElement("p");
+      paragraph.textContent = content;
+      item.append(paragraph);
+
+      if (role === "assistant" && sources.length) {
+        const list = document.createElement("div");
+        list.className = "mk-sources";
+        for (const source of sources.slice(0, 5)) {
+          if (typeof source?.url !== "string") continue;
+          try {
+            const target = new URL(source.url, window.location.origin);
+            if (
+              target.origin !== window.location.origin ||
+              !target.pathname.startsWith(prefix) ||
+              target.username ||
+              target.password ||
+              target.search ||
+              target.hash
+            )
+              continue;
+            const link = document.createElement("a");
+            link.href = target.href;
+            link.textContent =
+              "منبع " +
+              (list.childElementCount + 1).toLocaleString("fa") +
+              " · " +
+              (target.pathname.split("/").filter(Boolean).pop() || "مکاهوش");
+            list.append(link);
+          } catch {
+            // Ignore malformed source links.
+          }
+        }
+        if (list.childElementCount) item.append(list);
+      }
+      messages.append(item);
+      while (messages.childElementCount > 24)
+        messages.firstElementChild?.remove();
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    openButton.addEventListener("click", () => setOpen(panel.hidden));
+    closeButton.addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) setOpen(false);
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 100) + "px";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message || busy) return;
+      if (!endpoint.startsWith("https://")) {
+        status.textContent = "نشانی امن وبهوک تنظیم نشده است.";
+        return;
+      }
+
+      busy = true;
+      send.disabled = true;
+      input.disabled = true;
+      status.textContent = "در حال آماده‌سازی پاسخ...";
+      addMessage("user", message);
+      const previousHistory = history.slice(-8);
+
+      input.value = "";
+      input.style.height = "auto";
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ message, history: previousHistory }),
+          credentials: "omit",
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(75000),
+        });
+        if (response.status === 429)
+          throw new Error("سقف درخواست پر شده است. کمی بعد دوباره امتحان کن.");
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result?.ok || typeof result.answer !== "string") {
+          throw new Error(
+            "پاسخ‌گویی موقتاً در دسترس نیست. کمی بعد دوباره تلاش کن.",
+          );
+        }
+        addMessage(
+          "assistant",
+          result.answer,
+          Array.isArray(result.sources) ? result.sources : [],
+        );
+        history.push(
+          { role: "user", content: message },
+          { role: "assistant", content: result.answer.slice(0, 1200) },
+        );
+        if (history.length > 12) history.splice(0, history.length - 12);
+        status.textContent = "";
+      } catch (error) {
+        input.value = message;
+        const messageText =
+          error instanceof Error && error.message.startsWith("سقف")
+            ? error.message
+            : "پاسخ دریافت نشد. متن پرسش برای تلاش دوباره حفظ شد.";
+        addMessage("assistant", messageText);
+        status.textContent = "خطا در دریافت پاسخ";
+      } finally {
+        busy = false;
+        send.disabled = false;
+        input.disabled = false;
+        if (!panel.hidden) input.focus();
+      }
+    });
+  }
+</script>
+<style>
+  .mk-assistant {
+    direction: rtl;
+    font-family: "Vazirmatn Variable", Tahoma, sans-serif;
+  }
+  .mk-launcher {
+    position: fixed;
+    z-index: 1000;
+    right: 22px;
+    bottom: 22px;
+    width: 60px;
+    height: 60px;
+    border: 1px solid #ffae78;
+    border-radius: 50%;
+    background: #ff802f;
+    color: #14100c;
+    box-shadow: 0 10px 32px #0008;
+    font: 900 29px/1 sans-serif;
+    cursor: pointer;
+  }
+  .mk-panel {
+    position: fixed;
+    z-index: 1001;
+    right: 22px;
+    bottom: 96px;
+    width: min(410px, calc(100vw - 28px));
+    height: min(620px, calc(100dvh - 126px));
+    min-height: min(340px, calc(100dvh - 106px));
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    overflow: hidden;
+    border: 1px solid #303b48;
+    border-radius: 20px;
+    background: #090b0e;
+    color: #f6f8fc;
+    box-shadow: 0 20px 70px #000b;
+  }
+  .mk-panel[hidden] {
+    display: none !important;
+  }
+  .mk-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid #303b48;
+    background: #121820;
+  }
+  .mk-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #24364a;
+    color: #ff802f;
+    font-size: 24px;
+    font-weight: 900;
+  }
+  .mk-title {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .mk-title strong {
+    font-size: 15px;
+  }
+  .mk-title small,
+  .mk-foot {
+    color: #bac5d1;
+    font-size: 11px;
+  }
+  .mk-close {
+    margin-inline-start: auto;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #303b48;
+    border-radius: 50%;
+    background: transparent;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  .mk-messages {
+    overflow: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mk-msg {
+    max-width: 92%;
+    padding: 10px 13px;
+    border: 1px solid #303b48;
+    border-radius: 15px;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+  }
+  .mk-msg p {
+    margin: 0;
+    color: inherit;
+    white-space: pre-wrap;
+  }
+  .mk-msg.assistant {
+    align-self: flex-start;
+    background: #121820;
+    border-top-right-radius: 4px;
+  }
+  .mk-msg.user {
+    align-self: flex-end;
+    background: #35251d;
+    border-color: #76472e;
+    border-top-left-radius: 4px;
+  }
+  .mk-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #303b48;
+    font-size: 11px;
+  }
+  .mk-sources a {
+    padding: 3px 8px;
+    border: 1px solid #465565;
+    border-radius: 20px;
+    color: #ffc18b;
+  }
+  .mk-status {
+    min-height: 22px;
+    margin: 0;
+    padding: 0 14px;
+    color: #bac5d1;
+    font-size: 11px;
+  }
+  .mk-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid #303b48;
+  }
+  .mk-form textarea {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    max-height: 100px;
+    resize: none;
+    margin: 0;
+    padding: 9px 11px;
+    border: 1px solid #465565;
+    border-radius: 12px;
+    background: #121820;
+    color: white;
+    font:
+      13px/1.8 "Vazirmatn Variable",
+      Tahoma,
+      sans-serif;
+  }
+  .mk-form button {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 12px;
+    background: #ff802f;
+    color: #14100c;
+    font-size: 25px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .mk-form button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+  .mk-foot {
+    padding: 0 14px 10px;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (max-width: 540px) {
+    .mk-launcher {
+      right: 15px;
+      bottom: 15px;
+      width: 56px;
+      height: 56px;
+    }
+    .mk-panel {
+      right: 10px;
+      bottom: 82px;
+      width: calc(100vw - 20px);
+      height: min(630px, calc(100dvh - 100px));
+    }
+  }
+</style>

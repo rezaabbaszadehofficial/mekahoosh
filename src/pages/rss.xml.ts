@@ -5,7 +5,7 @@ const esc = (x: string) =>
   x.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 export const GET: APIRoute = async ({ site }) => {
   const posts = (await published()).filter((p) =>
-    ["blog", "learn"].includes(kind(p)),
+    ["blog", "learn", "videos"].includes(kind(p)),
   );
   return new Response(
     '<rss version="2.0"><channel><title>' +

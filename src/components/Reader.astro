@@ -1,0 +1,278 @@
+---
+import { url, labels } from "../lib";
+import { BookOpenText } from "@lucide/astro";
+---
+
+<section
+  id="reader"
+  data-source={url("knowledge.json")}
+  data-root={url()}
+  data-workshop={labels.workshop}
+>
+  <h2>
+    <BookOpenText size={23} /> از متن مکاهوش بپرس
+  </h2>
+  <p>
+    چند واژه از سؤالت را با متن درس‌ها، مقاله‌ها و پروژه‌ها تطبیق می‌دهم و همان
+    بخش را با منبع نشان می‌دهم. پرسش در مرورگر می‌ماند.
+  </p>
+  <form id="reader-form" autocomplete="off">
+    <label for="reader-input">دنبال چه توضیحی می‌گردی؟</label>
+    <div class="ask">
+      <input
+        id="reader-input"
+        type="search"
+        required
+        maxlength="200"
+        placeholder="مثلاً چرا گوشهٔ تیز باعث تمرکز تنش می‌شود؟"
+      />
+      <button class="btn" type="submit">
+        پیدا کن
+      </button>
+    </div>
+    <div class="suggest">
+      {[
+        "چرا تمرکز تنش رخ می‌دهد؟",
+        "هزینه هشدار اشتباه",
+        "آموزش‌ها رایگان‌اند؟",
+        "گزارش با n8n",
+      ].map((q) => (
+        <button type="button">{q}</button>
+      ))}
+    </div>
+  </form>
+  <p role="status" id="reader-status"></p>
+  <div id="extracts"></div>
+  <noscript>برای تطبیق واژه‌ها جاوااسکریپت مرورگر را فعال کن.</noscript>
+</section>
+<script is:inline type="module">
+  const reader = document.querySelector("#reader");
+  const form = reader.querySelector("form"),
+    input = reader.querySelector("input"),
+    note = reader.querySelector("#reader-status"),
+    list = reader.querySelector("#extracts");
+  const norm = (t) =>
+    t
+      .normalize("NFC")
+      .toLowerCase()
+      .replace(/ي|ى/g, "ی")
+      .replace(/ك/g, "ک")
+      .replace(/[\u064b-\u065f]/g, "")
+      .replace(/python/g, "پایتون")
+      .replace(/\bai\b/g, "هوش مصنوعی")
+      .replace(/ماشین لرنینگ/g, "یادگیری ماشین")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const ignored = new Set(
+    "است اند برای تو من شما اگر را از این آن یک به با در که تا چطور چگونه کدام چرا چه آیا میشود شود می هم کنم داریم چی چیه چیست هست رو تفاوت درباره ها های هایی باید دارد دارم رخ دهد کجا فقط بگو توضیح بده".split(
+      " ",
+    ),
+  );
+  const words = (t) => [
+    ...new Set(
+      norm(t)
+        .split(" ")
+        .filter((t) => t.length >= 2 && !ignored.has(t)),
+    ),
+  ];
+  const root = reader.dataset.root;
+  let cache,
+    seq = 0;
+  async function lookup() {
+    const n = ++seq,
+      q = input.value.trim(),
+      terms = words(q);
+    list.replaceChildren();
+    if (!terms.length) {
+      note.textContent = "یک موضوع مشخص مثل «خطای مدل» بنویس.";
+      return;
+    }
+    note.textContent = "در حال تطبیق واژه‌ها…";
+    try {
+      if (!cache) {
+        const embedded = document.getElementById("reader-data");
+        if (embedded) cache = JSON.parse(embedded.textContent);
+        else {
+          const res = await fetch(reader.dataset.source, {
+            credentials: "omit",
+            redirect: "error",
+          });
+          if (!res.ok) throw Error();
+          cache = await res.json();
+        }
+      }
+      if (n !== seq) return;
+      const results = [];
+      for (const [path, parts] of Object.entries(cache)) {
+        if (
+          !path.startsWith(root) ||
+          !/^(learn|blog|portfolio|services|videos|faq|workshop)\/([a-z0-9-]+\/)?$/.test(
+            path.slice(root.length),
+          ) ||
+          !Array.isArray(parts) ||
+          !parts.length
+        )
+          continue;
+        const title =
+          path === root + "faq/"
+            ? "پرسش‌های متداول"
+            : path === root + "workshop/"
+              ? reader.dataset.workshop
+              : parts[0].split(" — ")[0];
+        const category = {
+          portfolio: "پروژه",
+          services: "خدمات",
+          videos: "ویدئو",
+          blog: "مقاله",
+          learn: "درس",
+        }[path.slice(root.length).split("/")[0]];
+        const head = new Set(words(title));
+        let best;
+        for (const paragraph of parts) {
+          const bag = new Set(words(paragraph));
+          const hits = terms.filter(
+            (t) => bag.has(t) || (paragraph === parts[0] && t === category),
+          ).length;
+          if (hits < Math.max(1, Math.ceil(terms.length / 2))) continue;
+          const bonus = norm(paragraph).includes(terms.join(" ")) ? 1 : 0;
+          const score =
+            hits * 4 +
+            bonus +
+            Math.min(3, terms.filter((t) => head.has(t)).length) +
+            (paragraph !== parts[0] ? 0.5 : 0);
+          if (!best || best.score < score)
+            best = { title, paragraph, score, path, hits };
+        }
+        if (best) results.push(best);
+      }
+      results.sort((a, b) => b.score - a.score);
+      const top = results
+        .filter((item) => item.hits === results[0].hits)
+        .slice(0, 3);
+      note.textContent = top.length
+        ? "متن‌های مرتبط از " +
+          top.length.toLocaleString("fa") +
+          " صفحه · بر اساس واژه‌های مشترک"
+        : "متن مرتبطی پیدا نشد. یک عبارت کوتاه‌تر یا نام ابزار را بنویس.";
+      if (top.length && !navigator.onLine)
+        note.textContent += " · برای باز کردن بعضی منابع به اینترنت نیاز داری.";
+      for (const item of top) {
+        const box = document.createElement("article"),
+          link = document.createElement("a"),
+          quote = document.createElement("p");
+        link.textContent = item.title + " ←";
+        link.href = item.path;
+        quote.textContent = item.paragraph.replace(/\*\*|`/g, "");
+        box.append(link, quote);
+        list.append(box);
+      }
+    } catch {
+      if (n === seq)
+        note.textContent =
+          "متن‌ها در دسترس نیستند. اتصال را بررسی کن و دوباره تلاش کن.";
+    }
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    lookup();
+  };
+  input.oninput = () => {
+    seq++;
+    list.replaceChildren();
+    note.textContent = "";
+  };
+  reader.querySelectorAll(".suggest button").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        input.value = btn.textContent;
+        lookup();
+      }),
+  );
+</script>
+<style>
+  #reader {
+    scroll-margin: 90px;
+    max-width: 890px;
+    background: linear-gradient(130deg, #142c2b, #10151b 50%);
+    border: 1px solid #324548;
+    border-radius: 20px;
+    padding: clamp(16px, 3vw, 30px);
+    margin: 38px 0;
+  }
+  #reader h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(20px, 3vw, 27px);
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  #reader h2 svg,
+  #reader-status,
+  .suggest button,
+  #reader :global(article a) {
+    color: #86e6d6;
+  }
+  #reader p {
+    font-size: 15px;
+    line-height: 1.95;
+  }
+  #reader label {
+    display: block;
+    font-weight: 650;
+    font-size: 15px;
+    margin-top: 18px;
+  }
+  .ask,
+  .suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 9px 0 16px;
+  }
+  .ask input {
+    width: auto;
+    flex: 1 1 270px;
+    min-width: 0;
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid #6b8286;
+    border-radius: 10px;
+    background: #090e13;
+    color: white;
+    font: inherit;
+    font-size: 16px;
+  }
+  .ask button {
+    flex: 1 0 95px;
+  }
+  .suggest button {
+    background: #121d24;
+    padding: 7px 12px;
+    border: 1px solid #476165;
+    border-radius: 26px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .suggest button:hover {
+    border-color: #86e6d6;
+  }
+  #reader-status {
+    margin: 0;
+  }
+  #reader :global(article) {
+    background: #0b0f14;
+    border-inline-start: 3px solid #ff8537;
+    padding: 15px 19px;
+    margin: 12px 0 0;
+    border-radius: 8px;
+    line-height: 1.85;
+  }
+  #reader :global(article p) {
+    margin: 6px 0 0;
+    font-size: 15px;
+  }
+  #reader :global(article a) {
+    font-weight: 750;
+  }
+</style>

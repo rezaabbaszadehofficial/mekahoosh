@@ -26,7 +26,9 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
+    options:
+      values: [هوش مصنوعی, مکانیک, رباتیک, اتوماسیون, کوانتوم, یادگیری ماشین, طراحی سه‌بعدی, ارتباط تصویری]
     required: true
   - name: tags
     label: برچسب‌ها
@@ -116,7 +118,9 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
+    options:
+      values: [هوش مصنوعی, مکانیک, رباتیک, اتوماسیون, کوانتوم, یادگیری ماشین, طراحی سه‌بعدی, ارتباط تصویری]
     required: true
   - name: tags
     label: برچسب‌ها
@@ -187,7 +191,9 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
+    options:
+      values: [هوش مصنوعی, مکانیک, رباتیک, اتوماسیون, کوانتوم, یادگیری ماشین, طراحی سه‌بعدی, ارتباط تصویری]
     required: true
   - name: tags
     label: برچسب‌ها
@@ -258,7 +264,9 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
+    options:
+      values: [هوش مصنوعی, مکانیک, رباتیک, اتوماسیون, کوانتوم, یادگیری ماشین, طراحی سه‌بعدی, ارتباط تصویری]
     required: true
   - name: tags
     label: برچسب‌ها
@@ -330,7 +338,9 @@ content:
     required: true
   - name: category
     label: دسته‌بندی
-    type: string
+    type: select
+    options:
+      values: [هوش مصنوعی, مکانیک, رباتیک, اتوماسیون, کوانتوم, یادگیری ماشین, طراحی سه‌بعدی, ارتباط تصویری]
     required: true
   - name: tags
     label: برچسب‌ها
@@ -458,3 +468,18 @@ content:
       label: پاسخ
       type: text
       required: true
+  - name: brand
+    type: string
+    required: true
+    label: برند مادر
+  - name: roadmap
+    label: گام‌های مسیر مهندسی
+    type: object
+    list: true
+    required: true
+    fields:
+    - {name: step, type: string, label: شمارهٔ نمایشی, required: true}
+    - {name: title, type: string, label: عنوان, required: true}
+    - {name: description, type: text, label: تمرین, required: true}
+    - {name: href, type: string, label: مسیر داخلی با اسلش پایانی, required: true}
+    - {name: cta, type: string, label: متن پیوند, required: true}

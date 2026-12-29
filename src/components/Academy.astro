@@ -113,6 +113,10 @@ const { course, home } = Astro.props;
         );
         const resume =
           document.querySelector<HTMLAnchorElement>(".course .row .btn");
+        if (resume && entries.length) {
+          resume.href = (first || entries[0]).querySelector("a")!.href;
+          resume.textContent = first ? "شروع درس اول ←" : "مرور از درس اول ←";
+        }
         if (done.length && first && resume) {
           resume.href = first.querySelector("a")!.href;
           resume.textContent =

@@ -1,0 +1,91 @@
+{
+  "name": "مکاهوش | آماده‌سازی متن از RSS با بازبینی دستی",
+  "nodes": [
+    {
+      "id": "f91d750e-e901-4c72-83fc-b1b6ab79bf01",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "name": "آغاز دستی",
+      "position": [
+        150,
+        300
+      ]
+    },
+    {
+      "id": "f91d750e-e901-4c72-83fc-b1b6ab79bf02",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "parameters": {
+        "url": "https://rezaabbaszadehofficial.github.io/mekahoosh/rss.xml",
+        "options": {}
+      },
+      "name": "خواندن خوراک عمومی مکاهوش",
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "id": "f91d750e-e901-4c72-83fc-b1b6ab79bf03",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Local text templates only. n8n executes this node once per manual run.\nconst allowed = /^https:\\/\\/rezaabbaszadehofficial\\.github\\.io\\/mekahoosh\\/(learn|blog|videos)\\/[a-z0-9-]+\\/$/;\nconst clean = value => String(value ?? '')\n  .replace(/<[^>]*>/g, ' ')\n  .replace(/[\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]/g, ' ')\n  .replace(/\\s+/gu, ' ').trim();\nconst polish = (value, limit) => {\n  const text = clean(value);\n  return text.length > limit ? text.slice(0,limit-1).replace(/\\s+\\S*$/u,'') + '…' : text;\n};\nconst seen = new Set();\nconst drafts = [];\nconst category = {\n  videos: ['ویدئو و تمرین','بعد از تماشا، کدام بخش را دوست داری با هم تمرین کنیم؟'],\n  learn: ['درس مکاهوش','اگر بخواهی این درس را در یک پروژه به کار ببری، از کجا شروع می‌کنی؟'],\n  blog: ['یادداشت مهندسی','کدام فرض این تحلیل را باید با دادهٔ بیشتری بررسی کنیم؟']\n};\nfor (const [index, item] of $input.all().entries()) {\n  const row = item.json || {};\n  const link = String(row.link || '').trim();\n  const match = allowed.exec(link);\n  if (!match || seen.has(link)) continue;\n  const title = polish(row.title,120);\n  const description = polish(row.contentSnippet || row.description || row.content || row.summary,330);\n  if (!title || !description || /(?:https?:\\/\\/|www\\.|@[\\w_]+)/i.test(title+' '+description)) continue;\n  seen.add(link);\n  const [label, prompt] = category[match[1]];\n  const caption = [title,description,prompt,link,'#مکاهوش'].join('\\n\\n');\n  drafts.push({\n    json: {\n      reviewStatus: 'برای بازبینی دستی',\n      category:label, source:link, title,\n      caption,\n      shortText:title+'\\n'+link,\n      checklist:['صحت متن را با صفحهٔ اصلی بسنج.', 'لینک را امتحان کن.', 'سابقهٔ انتشار را بررسی کن.']\n    },\n    pairedItem: {item:index}\n  });\n  if (drafts.length === 3) break;\n}\nreturn drafts.length ? drafts : [{json:{reviewStatus:'مطالب مناسب در ورودی پیدا نشد. ساختار خوراک را بررسی کن.'}}];\n"
+      },
+      "name": "متن پیشنهادی برای بازبینی",
+      "position": [
+        770,
+        300
+      ]
+    },
+    {
+      "id": "f91d750e-e901-4c72-83fc-b1b6ab79bf04",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "width": 790,
+        "height": 210,
+        "content": "## مکاهوش | پیش‌نویس دستی بدون ارسال\nبرای دریافت آخرین مطالب منتشرشده، گردش‌کار را دستی اجرا کن. فقط خوراک عمومی مکاهوش خوانده می‌شود. در خروجی گره آخر، caption و shortText را برای هر مطلب ببین. \nهیچ پیام یا درخواستی به تلگرام و مدل زبانی ارسال نمی‌شود. به کلید نیاز نداری. این گردش‌کار فقط در همان اجرا لینک تکراری را حذف می‌کند. پیش از استفاده از متن، سابقهٔ انتشار و صحت مطلب را خودت بررسی کن."
+      },
+      "name": "راهنما",
+      "position": [
+        90,
+        -10
+      ]
+    }
+  ],
+  "connections": {
+    "آغاز دستی": {
+      "main": [
+        [
+          {
+            "node": "خواندن خوراک عمومی مکاهوش",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "خواندن خوراک عمومی مکاهوش": {
+      "main": [
+        [
+          {
+            "node": "متن پیشنهادی برای بازبینی",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "pinData": {},
+  "tags": []
+}

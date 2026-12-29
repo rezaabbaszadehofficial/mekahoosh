@@ -1258,3 +1258,14 @@ dialog #advice {
     padding-inline: 7px;
   }
 }
+
+/* Respect conditional controls, also when a button uses flex. */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+
+.desk-link{display:inline-flex;align-items:center;gap:8px;color:#8ce4d6;margin-block:14px;font-size:15px;line-height:1.7;border-bottom:1px solid #397f78}
+.desk-link:hover{color:white}
+.prose table{font-size:16px;line-height:1.8;width:100%;border-collapse:collapse;table-layout:fixed;margin:1.5em 0}
+.prose th,.prose td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:right}
+.prose th{background:var(--panel);color:#89e8da}
+.prose td:last-child{unicode-bidi:plaintext}
+@media(max-width:500px){.prose table{font-size:14px}.desk-link{font-size:14px}}

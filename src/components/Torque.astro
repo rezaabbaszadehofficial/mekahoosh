@@ -1,0 +1,256 @@
+<section id="torque" class="shaft">
+  <small>آزمایش تعاملی · توان مکانیکی ثابت</small>
+  <h2>اگر سرعت نصف شود، گشتاور چه می‌شود؟</h2>
+  <p>
+    توان روی همین محور را ۷٫۵ کیلووات فرض کن. دور محور را تغییر بده و نتیجه را
+    با حالت اولیهٔ پروژه مقایسه کن.
+  </p>
+  <svg
+    viewBox="0 0 640 188"
+    role="img"
+    aria-label="نمای شماتیک شفت با دو تکیه‌گاه و یک پولی، بدون مقیاس"
+    style="direction:ltr"
+  >
+    <defs>
+      <linearGradient id="shaft-steel" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="#487085" />
+        <stop offset=".25" stop-color="#e1f3fc" />
+        <stop offset=".58" stop-color="#6d8491" />
+        <stop offset="1" stop-color="#243845" />
+      </linearGradient>
+      <linearGradient id="shaft-fire" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="#fff1c7" />
+        <stop offset=".24" stop-color="#ff994e" />
+        <stop offset=".62" stop-color="#bb4c14" />
+        <stop offset="1" stop-color="#683015" />
+      </linearGradient>
+      <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+        <path d="M22 0H0V22" stroke="#1b3741" fill="none" />
+      </pattern>
+    </defs>
+    <rect width="640" height="188" fill="url(#grid)" rx="16" />
+    {[170, 470].map((x) => (
+      <g transform={"translate(" + x + ",0)"}>
+        <path d="M-23 88L-48 141H48L23 88Z" fill="#334853" stroke="#accbd6" />
+        <rect
+          x="-52"
+          y="139"
+          width="104"
+          height="11"
+          rx="3"
+          fill="url(#shaft-steel)"
+        />
+        <rect
+          x="-27"
+          y="51"
+          width="54"
+          height="73"
+          rx="7"
+          fill="#24434b"
+          stroke="#7ee8d7"
+          stroke-width="2"
+        />
+        <path stroke="#7ee8d7" stroke-width="2" d="M-14 52V124M14 52V124" />
+      </g>
+    ))}
+    <rect
+      x="50"
+      y="73"
+      width="540"
+      height="29"
+      rx="5"
+      fill="url(#shaft-steel)"
+    />
+    <g fill="url(#shaft-fire)" stroke="#ffb881">
+      <rect x="277" y="23" height="129" width="76" rx="7" />
+      <rect x="284" y="20" height="135" width="10" rx="2" />
+      <rect x="336" y="20" height="135" width="10" rx="2" />
+    </g>
+    <path d="M26 87.5H614" stroke="#ddeaf4" stroke-dasharray="14 5 2 5" />
+    <path
+      d="M98 54C115 44 131 111 99 119C84 122 82 110 81 105"
+      fill="none"
+      stroke="#7ee8d7"
+      stroke-width="4"
+    />
+    <path d="M70 111L81 97L94 111Z" fill="#7ee8d7" />
+    <path
+      d="M170 155V180M470 155V180M170 169H259M381 169H470"
+      stroke="#9ebac6"
+    />
+    <text x="320" y="178" text-anchor="middle" fill="#f3f8fc" font-size="24">
+      400 mm
+    </text>
+  </svg>
+  <div class="data">
+    <div>
+      <span>سرعت محور</span>
+      <strong id="speed-val"></strong>
+      <small>دور بر دقیقه</small>
+    </div>
+    <div>
+      <span>گشتاور</span>
+      <strong id="moment"></strong>
+      <small>نیوتن‌متر</small>
+    </div>
+    <div>
+      <span>نسبت به مبنا</span>
+      <strong id="ratio"></strong>
+      <small>برابر</small>
+    </div>
+  </div>
+  <label for="speed">سرعت دوران</label>
+  <input
+    id="speed"
+    type="range"
+    dir="ltr"
+    min="500"
+    max="3000"
+    step="25"
+    value="1450"
+  />
+  <div class="buttons">
+    <button class="btn secondary" id="half-speed">
+      نصف سرعت مبنا
+    </button>
+    <button class="btn secondary" id="base-speed">
+      حالت اولیه
+    </button>
+  </div>
+  <p role="status" id="insight"></p>
+  <details>
+    <summary>فرمول و فرض‌ها</summary>
+    <code dir="ltr">T = 7500 × 60 / (2π × n)</code>
+    <p>
+      در این رابطه n تعداد دور در دقیقه و T گشتاور بر حسب نیوتن‌متر است. توان،
+      توان مکانیکی روی محور در حالت پایدار است. این آزمون، تغییرات توان واقعی
+      موتور، تلفات، بار خمشی یا خستگی را محاسبه نمی‌کند. تصویر شماتیک است.
+    </p>
+    <a href="https://uw.physics.wisc.edu/~wsmith/p201/lec/p201lec10-19-04.pdf#page=4">
+      رابطهٔ توان و گشتاور در حرکت دورانی
+    </a>
+  </details>
+</section>
+<script>
+  const speed = document.querySelector<HTMLInputElement>("#speed");
+  if (speed) {
+    const fa = (n: number) =>
+      n.toLocaleString("fa", { maximumFractionDigits: 2 });
+    function show() {
+      const n = speed!.valueAsNumber,
+        t = (7500 * 60) / (2 * Math.PI * n),
+        ratio = 1450 / n;
+      document.getElementById("speed-val")!.textContent = fa(n);
+      document.getElementById("moment")!.textContent = fa(t);
+      document.getElementById("ratio")!.textContent = fa(ratio);
+      speed!.setAttribute("aria-valuetext", fa(n) + " دور بر دقیقه");
+      document.getElementById("insight")!.textContent =
+        "گشتاور " +
+        fa(t) +
+        " نیوتن‌متر است. " +
+        (n === 1450
+          ? "این مقدار با گشتاور اولیهٔ ثبت‌شده در پروژه هم‌خوان است."
+          : n === 725
+            ? "با نصف شدن دور و ثابت بودن توان، گشتاور دو برابر شد."
+            : "با توان ثابت، سرعت و گشتاور با هم نسبت عکس دارند.");
+    }
+    speed.oninput = show;
+    show();
+    document.getElementById("half-speed")!.onclick = () => {
+      speed.value = "725";
+      show();
+    };
+    document.getElementById("base-speed")!.onclick = () => {
+      speed.value = "1450";
+      show();
+    };
+  }
+</script>
+<style>
+  .shaft {
+    background: linear-gradient(130deg, #11272c, #10151a 60%);
+    border: 1px solid #314550;
+    padding: clamp(14px, 3vw, 26px);
+    border-radius: 20px;
+    margin-block: 30px;
+    font-size: 16px;
+  }
+  .shaft h2 {
+    margin-top: 5px;
+    font-size: clamp(21px, 3vw, 27px);
+    line-height: 1.55;
+  }
+  .shaft svg {
+    display: block;
+    width: 100%;
+    margin-block: 15px;
+    background: #0b141a;
+    border-radius: 12px;
+  }
+  .data {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .data div {
+    background: #0b1017;
+    border-radius: 12px;
+    padding: 13px 10px;
+    text-align: center;
+    border: 1px solid #293747;
+  }
+  .data strong {
+    display: block;
+    font-size: clamp(20px, 4vw, 31px);
+    color: var(--fire);
+    line-height: 1.55;
+  }
+  .data div:nth-child(2) strong,
+  #insight {
+    color: #7ee8d7;
+  }
+  .data small,
+  .data span {
+    color: #c6d5de;
+    font-size: 14px;
+  }
+  .shaft input {
+    width: 100%;
+    accent-color: var(--fire);
+    padding: 0;
+    height: 26px;
+    margin-block: 6px;
+    cursor: pointer;
+  }
+  .shaft .btn {
+    font-size: 15px;
+    margin: 0;
+    padding: 9px 14px;
+  }
+  .shaft code {
+    display: block;
+    margin: 12px auto;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  @media (max-width: 550px) {
+    .data {
+      gap: 4px;
+    }
+    .data div {
+      padding: 9px 1px;
+    }
+    .data small,
+    .data span {
+      font-size: 12px;
+    }
+    .shaft .buttons {
+      gap: 7px;
+    }
+    .shaft .btn {
+      font-size: 13px;
+      padding: 8px;
+    }
+  }
+</style>

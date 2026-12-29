@@ -30,10 +30,16 @@ self.addEventListener("fetch", (event) => {
         const cache = await caches.open(version);
         const saved = await cache.match(req, { ignoreSearch: true });
         if (saved) return saved;
-        if (req.mode === "navigate")
-          return Response.redirect(
-            new URL("journey/", self.registration.scope).href,
+        if (req.mode === "navigate") {
+          const missing = await cache.match(
+            new URL("404.html", self.registration.scope).href,
           );
+          if (missing)
+            return new Response(await missing.text(), {
+              status: 404,
+              headers: { "Content-Type": "text/html; charset=utf-8" },
+            });
+        }
         return Response.error();
       }
     })(),
