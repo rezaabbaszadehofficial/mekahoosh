@@ -1,0 +1,137 @@
+---
+import { url, route, type Post } from "../lib";
+import { CirclePlay, ArrowLeft } from "@lucide/astro";
+interface Props {
+  post: Post;
+  detail?: boolean;
+}
+const { post, detail } = Astro.props;
+const d = post.data;
+const collection = d.slug === "instagram-reels" || d.slug === "youtube-channel";
+const first = d.slug === "ai-zero-01";
+---
+
+<div class="episode">
+  {d.cover && (
+    <a
+      href={d.video || url(route(post) + "/")}
+      aria-label={"تماشای " + d.title}
+    >
+      <img src={url(d.cover)} alt={d.alt || ""} width="180" height="320" />
+    </a>
+  )}
+  <div>
+    <small>
+      {first
+        ? "هوش مصنوعی از صفر  /  قسمت ۱"
+        : collection
+          ? "مجموعهٔ ویدئوها"
+          : "ویدئوی آموزشی"}{" "}
+      · {d.author}
+    </small>
+    {!detail && (
+      <h2>
+        <a href={url(route(post) + "/")}>{d.title}</a>
+      </h2>
+    )}
+    <p>{d.description}</p>
+    <div class="episode-actions">
+      {d.video && (
+        <a class="btn" href={d.video}>
+          <CirclePlay size={20} />
+          {first
+            ? "تماشا در اینستاگرام"
+            : collection
+              ? "دیدن مجموعه"
+              : "تماشای ویدئو"}
+        </a>
+      )}
+      {(!detail || first) && (
+        <a
+          class="btn secondary"
+          href={
+            (detail ? "" : url(route(post) + "/")) + (first ? "#fruit" : "")
+          }
+        >
+          {first ? "تمرین تشخیص سیب" : "ادامهٔ مطلب"}
+          <ArrowLeft size={17} />
+        </a>
+      )}
+    </div>
+  </div>
+</div>
+<style>
+  .episode {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 4vw, 48px);
+    background:
+      radial-gradient(ellipse at 100% 65%, #102535, transparent 58%), #12151a;
+    padding: clamp(18px, 3vw, 30px);
+    margin-bottom: 28px;
+    border-radius: 20px;
+    border: 1px solid #293540;
+  }
+  .episode > a {
+    flex: none;
+  }
+  .episode img {
+    display: block;
+    width: 158px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 13px;
+    box-shadow: 0 10px 24px #0005;
+  }
+  .episode p {
+    font-size: 16px;
+    max-width: 540px;
+    margin: 12px 0 18px;
+  }
+  .episode small {
+    color: #77e9d8;
+  }
+  .episode-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .episode-actions .btn {
+    margin: 0;
+    font-size: 15px;
+    padding: 12px 15px;
+    gap: 8px;
+  }
+  @media (max-width: 680px) {
+    .episode {
+      display: block;
+    }
+    .episode:after {
+      content: "";
+      clear: both;
+      display: block;
+    }
+    .episode img {
+      width: 98px;
+      float: right;
+      margin: 0 0 12px 15px;
+    }
+    .episode small {
+      font-size: 12px;
+    }
+    .episode h2 {
+      font-size: 21px;
+      line-height: 1.55;
+    }
+    .episode p {
+      font-size: 14px;
+    }
+    .episode-actions {
+      clear: both;
+    }
+    .episode-actions .btn {
+      flex: auto;
+      justify-content: center;
+    }
+  }
+</style>

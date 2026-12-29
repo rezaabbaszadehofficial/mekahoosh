@@ -13,6 +13,10 @@ quiz: {"question": "کلید API را کجا نگه می‌داریم؟", "answe
 cover: "/uploads/gpt-n8n.webp"
 alt: "ربات مکاهوش در کنار گره‌های متصل ChatGPT و n8n"
 ---
+## دسترسی به سرویس
+
+پیش از استفاده، [مناطق پشتیبانی‌شدهٔ OpenAI](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories) را بررسی کن. برای تمرین بدون وابستگی به API از [ساخت پیش‌نویس با RSS](/learn/n8n-rss-telegram/) یا [کارگاه موتور](/workshop/) استفاده کن.
+
 ## پیش‌نیاز و هزینه
 
 اینجا از طریق API به مدل OpenAI وصل می‌شوی. تاریخچه گفت‌وگو و اشتراک شخصی ChatGPT به این جریان منتقل نمی‌شود. مصرف API می‌تواند هزینه جداگانه داشته باشد. پیش از اجرا دسترسی و بودجه حساب را بررسی کن.

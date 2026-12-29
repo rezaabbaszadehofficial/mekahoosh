@@ -1,0 +1,293 @@
+---
+import { url } from "../lib";
+import { ArrowLeft, Plus, RotateCcw } from "@lucide/astro";
+const points = [
+  { name: "سیب قرمز", green: 12, round: 94, color: "#fb6049", label: "سیب" },
+  { name: "گلابی", green: 82, round: 42, color: "#bace4f", label: "گلابی" },
+  { name: "سیب سبز", green: 76, round: 88, color: "#8bd64b", label: "سیب" },
+];
+const query = {
+  name: "میوهٔ تازه",
+  green: 80,
+  round: 92,
+  color: "#94d539",
+  label: "سیب",
+};
+---
+
+<section
+  class="fruit"
+  id="fruit"
+  data-points={JSON.stringify(points)}
+  data-query={JSON.stringify(query)}
+>
+  <small>آزمایش ۰۱ / نزدیک‌ترین همسایه</small>
+  <h2>چرا مکا سیب را گلابی می‌بیند؟</h2>
+  <p>
+    مکا نوع میوهٔ تازه را از روی شبیه‌ترین مثال حدس می‌زند. اول یک سیب سبز به
+    مثال‌ها اضافه کن. بعد ببین اگر مکا فقط رنگ را ببیند چه اتفاقی می‌افتد.
+  </p>
+  <div class="fruits">
+    {[query, ...points].map((p, i) => (
+      <div class="sample" hidden={i === 3}>
+        <span>{i === 0 ? "آزمون" : "آموزش"}</span>
+        <svg viewBox="0 0 100 104" width="82" height="86" aria-hidden="true">
+          <defs>
+            <radialGradient id={"glaze" + i} cx=".35" cy=".35" r=".7">
+              <stop stop-color="#ffecb6" />
+              <stop offset=".45" stop-color={p.color} />
+              <stop offset=".88" stop-color={p.color} />
+              <stop offset="1" stop-color="#293b19" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M50 33 Q52 15 43 7"
+            stroke="#bc8858"
+            stroke-width="5"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <path d="M51 20 Q55 2 76 8 Q72 24 51 20" fill="#6ccc74" />
+          <path
+            fill={"url(#glaze" + i + ")"}
+            d={
+              i === 2
+                ? "M50 19 C69 19 63 36 78 54 C110 97 38 114 19 84 C5 60 33 49 34 31 Q36 19 50 19"
+                : "M50 30 C4 8 -1 68 27 91 Q36 100 50 95 Q66 100 74 91 C101 68 95 8 50 30"
+            }
+          />
+          <path
+            d={i === 2 ? "M38 52 Q30 60 28 67" : "M21 51 Q22 40 32 38"}
+            stroke="white"
+            opacity=".55"
+            fill="none"
+            stroke-linecap="round"
+            stroke-width="4"
+          />
+        </svg>
+        <strong>{p.name}</strong>
+        <span>
+          سبزی {p.green.toLocaleString("fa")} · گردی{" "}
+          {p.round.toLocaleString("fa")}
+        </span>
+        {i !== 0 && <b class="distance"></b>}
+      </div>
+    ))}
+  </div>
+  <div class="switches">
+    <button class="btn" aria-pressed="false" id="add-apple">
+      <Plus size={18} />
+      <span>افزودن سیب سبز</span>
+    </button>
+    <label>
+      <input id="shape" type="checkbox" checked /> گردی هم حساب شود
+    </label>
+    <button id="restart-fruit" aria-label="بازنشانی تمرین میوه">
+      <RotateCcw size={19} />
+    </button>
+  </div>
+  <div class="result" role="status">
+    <strong id="guess"></strong>
+    <p id="reason"></p>
+  </div>
+  <noscript>برای آزمایش تعاملی، جاوااسکریپت مرورگر را فعال کن.</noscript>
+  <details>
+    <summary>مکا چطور فاصله را حساب کرد؟</summary>
+    <p>
+      هر دو ویژگی عددی فرضی بین صفر و صد دارند. فاصله برابر است با ریشهٔ دوم
+      مجموع مربع اختلاف‌ها. اگر گردی خاموش باشد، فقط قدر مطلق اختلاف سبزی را
+      می‌گیریم. فاصلهٔ کمتر یعنی شباهت بیشتر. در این مثال مدل اعداد را مقایسه
+      می‌کند و تصویر را پردازش نمی‌کند.
+    </p>
+  </details>
+  <a class="next" href={url("challenge/")}>
+    حالا خطای مدل موتور را پیدا کن <ArrowLeft size={17} />
+  </a>
+</section>
+<script>
+  const lab = document.querySelector<HTMLElement>("#fruit");
+  if (lab) {
+    type Fruit = { name: string; green: number; round: number; label: string };
+    const data: Fruit[] = JSON.parse(lab.dataset.points!);
+    const query: Fruit = JSON.parse(lab.dataset.query!);
+    const cards = Array.from(
+      lab.querySelectorAll<HTMLElement>(".sample"),
+    ).slice(1);
+    const add = lab.querySelector<HTMLButtonElement>("#add-apple")!;
+    const shape = lab.querySelector<HTMLInputElement>("#shape")!;
+    const guess = lab.querySelector<HTMLElement>("#guess")!;
+    const reason = lab.querySelector<HTMLElement>("#reason")!;
+    let extra = false;
+    function update() {
+      add.setAttribute("aria-pressed", String(extra));
+      add.querySelector("span")!.textContent = extra
+        ? "حذف سیب سبز"
+        : "افزودن سیب سبز";
+      cards[2].hidden = !extra;
+      const distances = data.map((x) =>
+        Math.hypot(
+          query.green - x.green,
+          shape.checked ? query.round - x.round : 0,
+        ),
+      );
+      const best = distances.indexOf(
+        Math.min(...distances.slice(0, extra ? 3 : 2)),
+      );
+      cards.forEach((card, i) => {
+        card.classList.toggle("nearest", i === best);
+        card.querySelector("b")!.textContent =
+          (i === best ? "نزدیک‌ترین · " : "فاصله ") +
+          distances[i].toLocaleString("fa", { maximumFractionDigits: 1 });
+      });
+      const hit = data[best].label === query.label;
+      guess.textContent =
+        "حدس مکا: " + data[best].label + "  ·  " + (hit ? "درست" : "اشتباه");
+      reason.textContent = hit
+        ? "سیب سبز از نظر رنگ و شکل به نمونهٔ تازه نزدیک‌تر است. تیک گردی را بردار و دوباره مقایسه کن."
+        : !shape.checked
+          ? "اختلاف سبزیِ گلابی فقط ۲ واحد است. رنگ به‌تنهایی گمراه‌کننده است. گردی را هم در نظر بگیر."
+          : "جواب درست سیب است. رنگ سیب قرمز با میوهٔ تازه خیلی فرق دارد. یک مثال متنوع‌تر اضافه کن.";
+    }
+    add.onclick = () => {
+      extra = !extra;
+      update();
+    };
+    shape.onchange = update;
+    lab.querySelector<HTMLButtonElement>("#restart-fruit")!.onclick = () => {
+      extra = false;
+      shape.checked = true;
+      update();
+    };
+    update();
+  }
+</script>
+<style>
+  .fruit {
+    background: linear-gradient(145deg, #142228, #101419 55%);
+    padding: clamp(14px, 3vw, 32px);
+    border: 1px solid #2e3942;
+    border-radius: 20px;
+    margin: 32px 0;
+    font-size: 16px;
+    line-height: 1.9;
+  }
+  .fruit h2 {
+    margin-top: 4px;
+    line-height: 1.6;
+  }
+  .fruits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .sample {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12px 4px;
+    gap: 3px;
+    background: #0a0f15;
+    border: 1px solid #303743;
+    border-radius: 14px;
+  }
+  .sample[hidden] {
+    display: none;
+  }
+  .sample:first-child {
+    border: 1px dashed #ff9a4f;
+    background: #211913;
+  }
+  .sample:first-child span:first-child {
+    color: #ffa365;
+  }
+  .sample span,
+  .distance {
+    font-size: 13px;
+    color: var(--soft);
+  }
+  .nearest {
+    border-color: #65dac7;
+    background: #102626;
+  }
+  .nearest .distance,
+  .next,
+  .result strong {
+    color: #76e9d8 !important;
+  }
+  .result {
+    border-right: 3px solid #67e5c7;
+    background: #0c141a;
+    border-radius: 8px;
+    padding: 12px 18px;
+  }
+  .result p {
+    margin: 3px 0;
+  }
+  .switches,
+  .switches label,
+  .next {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .switches {
+    margin: 20px 0;
+    gap: 16px;
+  }
+  .switches .btn {
+    margin: 0;
+    font-size: 15px;
+  }
+  .switches .btn[aria-pressed="true"] svg {
+    rotate: 45deg;
+  }
+  .switches input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--fire);
+  }
+  #restart-fruit {
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--soft);
+    width: 40px;
+    height: 40px;
+    border: 1px solid #454c54;
+    border-radius: 10px;
+    margin-inline-start: auto;
+  }
+  .next {
+    margin-top: 18px;
+    text-decoration: none !important;
+  }
+  @media (max-width: 750px) {
+    .fruits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sample span,
+    .distance {
+      font-size: 12px;
+    }
+    .switches {
+      gap: 10px;
+    }
+    .switches .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    .switches label {
+      font-size: 14px;
+      gap: 7px;
+    }
+    .fruit h2 {
+      font-size: 22px;
+    }
+    .fruit {
+      font-size: 15px;
+    }
+  }
+</style>

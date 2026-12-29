@@ -1,0 +1,509 @@
+---
+import { url } from "../lib";
+import {
+  Activity,
+  ArrowLeft,
+  Download,
+  FileText,
+  RotateCcw,
+} from "@lucide/astro";
+import { check, votesFor } from "../motor";
+import site from "../site.json";
+const fa = (n: number) => n.toLocaleString("fa");
+const samples = check.map((p, i) => ({
+  ...p,
+  n: i + 1,
+  score: 20 * votesFor(p, 5),
+}));
+const target = samples[3];
+const ideal = Math.min(...samples.filter((x) => x.y).map((x) => x.score));
+if (
+  ideal !== 40 ||
+  target.score !== ideal ||
+  !target.y ||
+  samples.length !== 10
+)
+  throw Error("داده موتور عوض شده است. تمرین چالش را بازبینی کن.");
+---
+
+<section
+  class="mission"
+  id="mission"
+  data-samples={JSON.stringify(samples)}
+  data-ideal={ideal}
+>
+  <div class="row cap">
+    <strong>
+      <Activity size={20} /> چالش مکا
+    </strong>
+    <div class="sequence" aria-hidden="true">
+      {[1, 2, 3].map((i) => (
+        <i class:list={{ lit: i === 1 }}></i>
+      ))}
+    </div>
+    <span id="phase">مرحله ۱ از ۳</span>
+  </div>
+  <div class="desk">
+    <div class="task">
+      <section data-step>
+        <h2 tabindex="-1">مکا چه چیزی را ندید؟</h2>
+        <p>
+          در نمونهٔ ۴، بازرسی یک مشکل پیدا کرد. از پنج همسایهٔ نزدیک این نمونه،
+          فقط دو تا برچسب مشکل دارند. مدل وقتی هشدار می‌دهد که سهم رأی‌ها به ۵۰٪
+          یا بیشتر برسد.
+        </p>
+        <h3>نتیجهٔ مدل برای نمونهٔ ۴ چیست؟</h3>
+        <button data-answer="false">هشدار درست</button>
+        <button data-answer="true">مشکل پنهان</button>
+        <button data-answer="false">هشدار اشتباه</button>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">آستانه را تنظیم کن</h2>
+        <p>
+          بالاترین آستانه‌ای را پیدا کن که هیچ مشکلی از چشم مدل پنهان نماند. خط
+          نارنجی را با نوار زیر جابه‌جا کن.
+        </p>
+        <label for="cutoff">
+          آستانهٔ هشدار <b id="readout">۵۰٪</b>
+        </label>
+        <input
+          id="cutoff"
+          type="range"
+          min="10"
+          max="100"
+          step="10"
+          value="50"
+          dir="ltr"
+        />
+        <div class="ends" dir="ltr">
+          <span>۱۰٪</span>
+          <span>۱۰۰٪</span>
+        </div>
+        <p id="live-count" role="status"></p>
+        <button class="btn" id="submit-cut">
+          ثبت آستانه <ArrowLeft size={18} />
+        </button>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">گزارش را بازبینی کن</h2>
+        <p>
+          یک دستیار نوشته «با آستانهٔ ۴۰٪، دیگر هیچ موتوری خراب نمی‌شود.» با توجه
+          به داده‌ها کدام جمله را جایگزین می‌کنی؟
+        </p>
+        <button data-answer="false">
+          مدل در همهٔ کارخانه‌ها دقیق عمل می‌کند.
+        </button>
+        <button data-answer="false">هر هشدار یعنی موتور حتماً خراب است.</button>
+        <button data-answer="true">
+          در این ده نمونه، همهٔ مشکل‌ها شناسایی شدند، اما هشدار اشتباه هم داشتیم.
+        </button>
+      </section>
+      <section data-step hidden>
+        <h2 tabindex="-1">گزارش تو آماده است</h2>
+        <p id="summary"></p>
+        <p id="score"></p>
+        <button class="btn" id="story">
+          <Download size={18} /> دریافت استوری PNG
+        </button>
+        <button class="btn secondary" id="report">
+          <FileText size={18} /> گزارش متنی
+        </button>
+        <button class="again" id="again">
+          <RotateCcw size={16} /> تکرار چالش
+        </button>
+      </section>
+      <p id="verdict" role="status"></p>
+      <button class="btn" id="advance" hidden>
+        مرحلهٔ بعد <ArrowLeft size={18} />
+      </button>
+      <noscript>برای پاسخ دادن، جاوااسکریپت مرورگر را فعال کن.</noscript>
+    </div>
+    <div class="monitor">
+      <div class="row">
+        <strong>سهم رأی به مشکل</strong>
+        <b dir="ltr">KNN &nbsp; / &nbsp; K = 5</b>
+      </div>
+      <div class="plot" dir="ltr" aria-hidden="true">
+        <div class="ticks">
+          {[0, 25, 50, 75, 100].map((v) => (
+            <span style={{ bottom: v + "%" }}>{fa(v)}٪</span>
+          ))}
+        </div>
+        <div class="bars">
+          {samples.map((p) => (
+            <div class:list={["column", { selected: p.n === 4 }]}>
+              <div
+                class:list={["bar-value", { fault: p.y }]}
+                style={{ height: p.score + "%" }}
+              >
+                <b>{fa(p.score)}</b>
+              </div>
+              <span>{fa(p.n)}</span>
+            </div>
+          ))}
+        </div>
+        <div id="limit"></div>
+      </div>
+      <p class="axis">شمارهٔ نمونه</p>
+      <div class="key">
+        <span>● عادی</span>
+        <span>◆ دارای مشکل</span>
+        <span>┄ آستانه</span>
+      </div>
+      <div class="reading">
+        <strong>نمونهٔ ۴</strong>
+        <span>دمای {fa(target.t)} درجهٔ سانتی‌گراد</span>
+        <span>لرزش {fa(target.v)} میلی‌متر بر ثانیه</span>
+      </div>
+      <details>
+        <summary>جدول داده‌ها و رأی مدل</summary>
+        <table>
+          <thead>
+            <tr>
+              <th>نمونه</th>
+              <th>بازرسی</th>
+              <th>رأی به مشکل</th>
+            </tr>
+          </thead>
+          <tbody>
+            {samples.map((p) => (
+              <tr>
+                <td>{fa(p.n)}</td>
+                <td>{p.y ? "مشکل" : "عادی"}</td>
+                <td>{fa(p.score)}٪</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </div>
+</section>
+<div class="under">
+  <p>
+    این تمرین از ۱۲ نمونهٔ آموزشی و ۱۰ نمونهٔ اعتبارسنجی شبیه‌سازی‌شده استفاده
+    می‌کند. سهم رأی همسایه‌ها احتمال قطعی خرابی نیست. نتیجه فقط برای یادگیری
+    است.
+  </p>
+  <div class="buttons">
+    <a class="btn secondary" href={url("learn/ml-03-alerts/#lab")}>
+      مقایسه در آزمایشگاه <ArrowLeft size={16} />
+    </a>
+    <a href={url("motors.csv")} download>
+      دادهٔ تمرین (CSV)
+    </a>
+    <a href={url("learn/ai-project/")}>پروژهٔ پایانی دوره ←</a>
+    <a href={url("workshop/")}>کارگاه پایتون و n8n ←</a>
+  </div>
+  <img hidden id="story-logo" src={url(site.logo)} alt="" />
+</div>
+<script>
+  import "../challenge";
+</script>
+<style>
+  .mission {
+    --mint: #78ebd5;
+    border: 1px solid #333a42;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(125deg, #10161b, #111316 60%);
+  }
+  .mission [hidden] {
+    display: none;
+  }
+  .cap {
+    background: #171b20;
+    padding: 14px clamp(15px, 3vw, 32px);
+    border-bottom: 1px solid #30353d;
+    font-size: 14px;
+  }
+  .cap strong,
+  .again,
+  .key,
+  .reading,
+  .ends,
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cap strong,
+  .monitor b,
+  #score,
+  #live-count,
+  .task label b {
+    color: var(--mint);
+  }
+  .sequence {
+    display: flex;
+    gap: 5px;
+  }
+  .sequence i {
+    width: clamp(14px, 4vw, 48px);
+    background: #424950;
+    height: 4px;
+    border-radius: 4px;
+  }
+  .sequence .lit {
+    background: var(--fire);
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    align-items: start;
+    gap: 24px;
+    padding: clamp(15px, 3vw, 32px);
+  }
+  .desk > * {
+    min-width: 0;
+  }
+  h2 {
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  h3 {
+    font-size: 16px;
+    margin: 18px 0 4px;
+  }
+  .task button {
+    margin-top: 10px;
+    justify-content: center;
+  }
+  [data-answer] {
+    display: block;
+    text-align: right;
+    width: 100%;
+    border: 1px solid #414a55;
+    border-radius: 12px;
+    background: #1a1f26;
+    color: white;
+    padding: 10px 16px;
+    line-height: 1.8;
+  }
+  [data-answer]:enabled:hover {
+    border-color: var(--fire);
+  }
+  [data-answer]:disabled {
+    cursor: default;
+  }
+  [data-answer].chosen {
+    border-color: #ff9979;
+    background: #3a201f;
+  }
+  [data-answer].correct {
+    border-color: var(--mint);
+    background: #112e2c;
+  }
+  #verdict:not(:empty),
+  #score {
+    margin: 14px 0 4px;
+    font-size: 15px;
+  }
+  #verdict:not(:empty) {
+    border-right: 3px solid var(--fire);
+    padding-right: 12px;
+    color: #ffe1c9;
+  }
+  #verdict.good {
+    color: var(--mint);
+    border-color: var(--mint);
+  }
+  .again {
+    background: none;
+    border: none;
+    color: var(--soft);
+    padding: 8px 0;
+  }
+  .monitor {
+    background:
+      radial-gradient(ellipse at 60% 0%, #102329, transparent 65%), #0a0f14;
+    border: 1px solid #29363e;
+    border-radius: 17px;
+    padding: 20px;
+    font-size: 14px;
+  }
+  .monitor b[dir] {
+    font: 600 12px monospace;
+    letter-spacing: 1px;
+  }
+  .plot {
+    position: relative;
+    margin: 36px 0 32px 32px;
+    height: 176px;
+  }
+  .ticks span {
+    position: absolute;
+    width: 100%;
+    border-bottom: 1px solid #27333d;
+    text-indent: -32px;
+    font-size: 11px;
+    line-height: 0;
+    color: #afb9c5;
+  }
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    height: 100%;
+  }
+  .column {
+    position: relative;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+  }
+  .column span {
+    white-space: nowrap;
+    position: absolute;
+    top: calc(100% + 4px);
+    color: var(--soft);
+    font-size: 13px;
+  }
+  .selected {
+    background: #ff822515;
+    outline: 1px solid #ff813777;
+    border-radius: 6px 6px 0 0;
+  }
+  .selected span {
+    color: var(--fire);
+    font-weight: bold;
+  }
+  .bar-value {
+    position: relative;
+    width: 52%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(#838fa8, #394151);
+  }
+  .bar-value.fault {
+    background: linear-gradient(#70f8de, #12766e);
+  }
+  .bar-value b {
+    white-space: nowrap;
+    line-height: 1.2;
+    z-index: 1;
+    background: #10191e;
+    border-radius: 3px;
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    translate: -50% 0;
+    font-size: 12px;
+    color: #d9e2f5;
+  }
+  .fault b {
+    color: var(--mint);
+  }
+  .bar-value:after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    left: 50%;
+    translate: -50% -50%;
+    top: 0;
+    border-radius: 50%;
+    background: #c9d4e9;
+  }
+  .fault:after {
+    border-radius: 0;
+    rotate: 45deg;
+    background: #adfff0;
+  }
+  #limit {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 50%;
+    border-top: 2px dashed var(--fire);
+  }
+  .monitor summary {font-size:14px}
+  .axis,
+  .key,
+  .ends {
+    font-size: 12px;
+    text-align: center;
+  }
+  .key {
+    justify-content: center;
+    flex-wrap: wrap;
+    color: #c9d4e9;
+    margin-top: 8px;
+  }
+  .key span:nth-child(2) {
+    color: var(--mint);
+  }
+  .key span:last-child,
+  .under a:not(.btn) {
+    color: #ffa365;
+  }
+  .reading {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    background: #182029;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-top: 16px;
+    color: #cbd5da;
+    font-size: 13px;
+  }
+  .reading strong {
+    color: #ffad70;
+  }
+  details {
+    padding: 10px 0 0;
+    border: none;
+    font-size: 13px;
+  }
+  table {
+    width: 100%;
+    text-align: center;
+  }
+  .under {
+    margin: 20px auto;
+    font-size: 14px;
+  }
+  label,
+  .ends {
+    justify-content: space-between;
+  }
+  label {
+    margin-top: 24px;
+  }
+  input {
+    accent-color: var(--fire);
+    cursor: pointer;
+    padding: 0;
+    height: 32px;
+    margin: 0;
+  }
+  #live-count {
+    margin-top: 14px;
+  }
+  @media (max-width: 780px) {
+    .desk {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .monitor {
+      padding: 14px;
+    }
+    .plot {
+      height: 142px;
+    }
+    .task {
+      font-size: 15px;
+    }
+    .cap {
+      gap: 7px;
+    }
+    .key {
+      gap: 7px;
+    }
+    .monitor .row {
+      gap: 6px;
+    }
+    .monitor b[dir] {
+      font-size: 10px;
+    }
+  }
+</style>

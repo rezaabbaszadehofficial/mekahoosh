@@ -1,0 +1,157 @@
+---
+import { kind, route, type Post, url } from "../lib";
+import { Download, FilePenLine } from "@lucide/astro";
+interface Props {
+  all: Post[];
+}
+const { all } = Astro.props;
+const items = all
+  .filter((p) => ["blog", "learn", "videos"].includes(kind(p)))
+  .map((p) => ({
+    title: p.data.title,
+    description: p.data.description,
+    path: route(p) + "/",
+    href: new URL(url(route(p) + "/"), Astro.site).href,
+  }));
+---
+
+<section id="drafts" data-items={JSON.stringify(items)}>
+  <small>تمرین در مرورگر · بدون نیاز به حساب</small>
+  <h2>
+    <FilePenLine size={22} /> پیش‌نویس خودت را بساز
+  </h2>
+  <p>
+    یکی از مطالب این نسخه را انتخاب کن. نشانی را پیش از استفاده روی سایت زنده
+    بررسی کن. ویرایش فقط در این صفحه می‌ماند.
+  </p>
+  <label for="draft-item">مطلب مرجع</label>
+  <select id="draft-item">
+    {items.map((p, i) => (
+      <option value={i}>{p.title}</option>
+    ))}
+  </select>
+  <a id="origin-post" href={url(items[0].path)}>
+    متن مرجع را بخوان ←
+  </a>
+  <label for="caption">متن پیشنهادی</label>
+  <textarea id="caption" rows="8" maxlength="1600"></textarea>
+  <div class="buttons">
+    <button type="button" id="write-caption" class="btn">
+      دریافت متن
+    </button>
+    <button type="button" class="btn secondary" id="undo-caption">
+      بازگردانی متن اولیه
+    </button>
+  </div>
+  <p role="status" id="draft-note"></p>
+  <a
+    class="btn secondary"
+    href={url("rss-review.json")}
+    download="mekahoosh-rss-review.json"
+  >
+    <Download size={18} />
+    دریافت گردش‌کار دستی n8n
+  </a>
+</section>
+<script>
+  const box = document.querySelector<HTMLElement>("#drafts");
+  if (box) {
+    const items: {
+      title: string;
+      description: string;
+      path: string;
+      href: string;
+    }[] = JSON.parse(box.dataset.items!);
+    const caption = box.querySelector("textarea")!,
+      pick = box.querySelector("select")!,
+      note = box.querySelector("#draft-note")!;
+    const edits = new Map<number, string>();
+    function write() {
+      const item = items[+pick.value];
+      const question = item.path.startsWith("videos/")
+        ? "بعد از تماشا، کدام بخش را دوست داری با هم تمرین کنیم؟"
+        : item.path.startsWith("learn/")
+          ? "اگر بخواهی این درس را در یک پروژه به کار ببری، از کجا شروع می‌کنی؟"
+          : "کدام فرض این تحلیل را باید با دادهٔ بیشتری بررسی کنیم؟";
+      caption.value =
+        edits.get(+pick.value) ??
+        [item.title, item.description, question, item.href, "#مکاهوش"].join(
+          "\n\n",
+        );
+      box!.querySelector<HTMLAnchorElement>("#origin-post")!.href = new URL(
+        item.href,
+      ).pathname;
+      note.textContent = "";
+    }
+    caption.oninput = () => {
+      edits.set(+pick.value, caption.value);
+      note.textContent = "";
+    };
+    pick.onchange = write;
+    write();
+    box.querySelector<HTMLButtonElement>("#undo-caption")!.onclick = () => {
+      edits.delete(+pick.value);
+      write();
+    };
+    box.querySelector<HTMLButtonElement>("#write-caption")!.onclick = () => {
+      if (!caption.value.trim()) {
+        note.textContent = "ابتدا متن را بنویس.";
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["\uFEFF" + caption.value], {
+          type: "text/plain;charset=utf-8",
+        }),
+      );
+      a.download = "mekahoosh-draft.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      note.textContent = "نسخهٔ متنی آماده شد. چیزی ارسال نشد.";
+    };
+  }
+</script>
+<style>
+  #drafts {
+    border: 1px solid #37464e;
+    border-radius: 18px;
+    margin-top: 24px;
+    background: #101820;
+    padding: clamp(15px, 3vw, 28px);
+    font-size: 16px;
+  }
+  #drafts h2 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+    line-height: 1.6;
+    font-size: 23px;
+  }
+  label {
+    display: block;
+    margin: 10px 0 6px;
+  }
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px;
+    color: white;
+    font: inherit;
+    background: #090e13;
+    border: 1px solid #6b8286;
+    border-radius: 10px;
+    min-width: 0;
+  }
+  textarea {
+    resize: vertical;
+    display: block;
+  }
+  #drafts .btn {
+    margin: 12px 0 0;
+  }
+  #origin-post,
+  #draft-note {
+    color: #84e4d4;
+  }
+</style>

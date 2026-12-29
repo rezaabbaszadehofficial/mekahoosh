@@ -5,7 +5,9 @@ const root = (process.env.SITE_URL || "http://localhost:4321").replace(
 );
 const pages = fs
   .readdirSync("dist", { recursive: true })
-  .filter((p) => p.endsWith("index.html") && !/^(404|search)\//.test(p));
+  .filter(
+    (p) => p.endsWith("index.html") && !/^(404|search|dashboard)\//.test(p),
+  );
 fs.writeFileSync(
   "dist/sitemap.xml",
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
@@ -56,24 +58,14 @@ fs.writeFileSync(
     icons,
   }),
 );
+// Download only public files, only after an explicit offline request.
 const files = fs
   .readdirSync("dist", { recursive: true })
   .filter(
     (p) =>
       fs.statSync("dist/" + p).isFile() &&
-      (/^(journey|learn\/(ml-01-data|ml-02-knn|ml-03-alerts|n8n)|blog\/motor-validation)\/index.html$/.test(
-        p,
-      ) ||
-        (/^_astro\/.*\.(woff2|js|css)$/.test(p) &&
-          !p.startsWith("_astro/arm.")) ||
-        [
-          "motors.csv",
-          "motor-report.json",
-          "icons/rubika.png",
-          "icons/eitaa.png",
-          "manifest.webmanifest",
-          settings.logo.slice(1),
-        ].includes(p)),
+      p !== "offline.js" &&
+      !p.endsWith(".map"),
   );
 const revision = createHash("sha256");
 for (const file of files)

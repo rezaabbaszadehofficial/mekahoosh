@@ -1,0 +1,77 @@
+---
+import { url } from "../lib";
+import { Bookmark } from "@lucide/astro";
+const { path } = Astro.props;
+---
+
+<div class="pin-tools" data-pagefind-ignore>
+  <button type="button" aria-pressed="false" id="save-pin" data-pin={path}>
+    <Bookmark size={17} />
+    <span>ذخیره در دفتر</span>
+  </button>
+  <a href={url("dashboard/")}>دفتر یادگیری من ←</a>
+  <span role="status"></span>
+</div>
+<script>
+  const pin = document.querySelector<HTMLButtonElement>("#save-pin");
+  if (pin) {
+    const key = "meka:pins:v1",
+      item = pin.dataset.pin!;
+    const read = (): string[] => JSON.parse(localStorage.getItem(key) || "[]");
+    const show = () => {
+      try {
+        const active = read().includes(item);
+        pin.setAttribute("aria-pressed", String(active));
+        pin.querySelector("span")!.textContent = active
+          ? "حذف از دفتر"
+          : "ذخیره در دفتر";
+      } catch {}
+    };
+    pin.onclick = () => {
+      try {
+        const current = read();
+        localStorage.setItem(
+          key,
+          JSON.stringify(
+            current.includes(item)
+              ? current.filter((id) => id !== item)
+              : [item, ...current],
+          ),
+        );
+        show();
+      } catch {
+        pin.parentElement!.querySelector("[role=status]")!.textContent =
+          "ذخیره در این مرورگر در دسترس نیست.";
+      }
+    };
+    window.addEventListener("pageshow", show);
+    window.addEventListener("storage", show);
+    show();
+  }
+</script>
+<style>
+  .pin-tools,
+  .pin-tools button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .pin-tools {
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .pin-tools button {
+    font: inherit;
+    background: #10171d;
+    border-radius: 12px;
+    color: white;
+    border: 1px solid #536775;
+    padding: 8px 13px;
+  }
+  .pin-tools button[aria-pressed="true"],
+  .pin-tools a {
+    color: #82e8d5;
+  }
+</style>

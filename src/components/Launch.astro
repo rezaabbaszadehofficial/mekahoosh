@@ -1,0 +1,104 @@
+---
+import { url, route, type Post } from "../lib";
+import { ArrowLeft, ScanSearch } from "@lucide/astro";
+interface Props {
+  latest?: Post;
+}
+const { latest } = Astro.props;
+---
+
+<div class="launch">
+  {latest && (
+    <a href={url(route(latest) + "/")}>
+      {latest.data.cover && (
+        <img src={url(latest.data.cover)} alt="" width="50" height="72" />
+      )}
+      <div>
+        <small>
+          ویدئوی تازه{" "}
+          {latest.data.slug === "ai-zero-01" && "· همراه تمرین تشخیص سیب"}
+        </small>
+        <strong>{latest.data.title}</strong>
+      </div>
+      <ArrowLeft size={19} />
+    </a>
+  )}
+  <a href={url("challenge/")}>
+    <span>
+      <ScanSearch size={30} />
+    </span>
+    <div>
+      <small>چالش مکا · ۳ مرحله</small>
+      <strong>خطای مدل را پیدا کن</strong>
+    </div>
+    <ArrowLeft size={19} />
+  </a>
+</div>
+<style>
+  .launch {
+    display: flex;
+    gap: 18px;
+    margin: 22px 0 34px;
+  }
+  .launch a {
+    flex: 1;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: linear-gradient(100deg, #101318, #102327);
+    border-radius: 16px;
+    padding: 14px 20px;
+    border: 1px solid #224346;
+  }
+  .launch a:last-child {
+    background: linear-gradient(100deg, #101318, #251b14);
+    border-color: #443025;
+  }
+  .launch a:hover {
+    border-color: var(--fire);
+  }
+  .launch a:first-child:not(:last-child) small {
+    color: #77ebd8;
+  }
+  .launch strong {
+    display: block;
+    font-size: 19px;
+  }
+  .launch img {
+    border-radius: 7px;
+    object-fit: cover;
+  }
+  .launch span {
+    width: 50px;
+    height: 60px;
+    color: var(--fire);
+    display: grid;
+    place-items: center;
+  }
+  .launch a > svg {
+    margin-inline-start: auto;
+  }
+  @media (max-width: 810px) {
+    .launch {
+      display: grid;
+      gap: 10px;
+    }
+    .launch strong {
+      font-size: 16px;
+    }
+    .launch a {
+      gap: 10px;
+      padding: 10px 12px;
+    }
+    .launch small {
+      font-size: 12px;
+    }
+    .launch img {
+      width: 42px;
+      height: 60px;
+    }
+    .launch span {
+      width: 42px;
+    }
+  }
+</style>

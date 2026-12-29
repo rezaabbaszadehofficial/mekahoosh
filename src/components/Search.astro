@@ -1,49 +1,124 @@
 ---
-import { url } from "../lib";
+import Reader from "./Reader.astro";
+import { url, labels } from "../lib";
+const aliases: Record<string, string[]> = {
+  about: ["رضا", "رضا عباس‌زاده", "درباره ما", "رزومه"],
+  contact: [
+    "ارتباط",
+    "ارتباط با ما",
+    "تماس با ما",
+    "همکاری",
+    "درخواست پروژه",
+    "سفارش",
+  ],
+  academy: ["دوره هوش مصنوعی", "آکادمی", "دوره جامع", "آموزش هوش مصنوعی"],
+  schools: ["مدرسه", "مدارس"],
+  portfolio: ["نمونه کار", "پروژه ها", "نمونه‌کارها"],
+  paths: ["انتخاب زبان", "مسیرها", "نقشه راه"],
+  labs: ["آزمایشگاه ها", "ابزارها"],
+  dashboard: [
+    "داشبورد",
+    "پنل من",
+    "دفتر من",
+    "نشانک",
+    "پیشرفت",
+    "پشتیبان",
+    "دفتر یادگیری",
+  ],
+  workshop: ["کارگاه", "تحلیل موتور", "پایتون برای مهندسان"],
+  services: ["خدمات", "سفارش طراحی"],
+  journey: ["مسیر موتور", "پایش موتور"],
+  videos: ["فیلم", "ویدیو", "ویدئو", "ریلز", "اینستاگرام"],
+  blog: ["وبلاگ", "مقاله"],
+  faq: ["سوالات متداول", "پرسش ها"],
+};
+const destinations = Object.keys(labels)
+  .filter((k) => !["404", "search"].includes(k))
+  .map((k) => ({
+    title: labels[k],
+    href: url(k + "/"),
+    terms: [labels[k], ...(aliases[k] || [])],
+  }));
 ---
 
 <label>
-  در درس‌ها، پروژه‌ها و مقاله‌ها جست‌وجو کن
+  در بخش‌های سایت، درس‌ها و مقاله‌ها جست‌وجو کن
   <input
     id="query"
     type="search"
-    placeholder="مثلاً چرخ‌دنده"
+    placeholder="مثلاً پایتون یا تماس"
     data-root={url()}
+    data-sections={JSON.stringify(destinations)}
   />
 </label>
 <p role="status" id="status"></p>
 <div id="results"></div>
+<Reader />
 <script is:inline type="module">
   const input = document.querySelector("#query"),
     out = document.querySelector("#results"),
-    status = document.querySelector("#status"),
-    root = input.dataset.root;
+    status = document.querySelector("#status");
+  const sections = JSON.parse(input.dataset.sections);
+  const normalize = (t) =>
+    t
+      .trim()
+      .toLowerCase()
+      .replaceAll("ي", "ی")
+      .replaceAll("ك", "ک")
+      .replace(/[\u200c\s]+/g, " ");
   let revision = 0;
   input.oninput = async () => {
     const current = ++revision,
-      q = input.value.trim().replaceAll("ي", "ی").replaceAll("ك", "ک");
+      q = normalize(input.value);
     out.replaceChildren();
     status.textContent = "";
     if (!q) return;
+    const visited = new Set();
+    function add(href, title, section = false) {
+      const path = new URL(href, location.href).pathname;
+      if (visited.has(path)) return;
+      visited.add(path);
+      const a = document.createElement("a");
+      a.href = href;
+      a.className = "item";
+      a.textContent = title;
+      if (section) {
+        const tag = document.createElement("small");
+        tag.textContent = "بخش سایت";
+        a.append(tag);
+      }
+      out.append(a);
+    }
+    const matches = sections
+      .map((item) => {
+        const terms = item.terms.map(normalize);
+        return {
+          ...item,
+          rank: terms.includes(q)
+            ? 2
+            : q.length >= 3 && terms.some((t) => t.startsWith(q))
+              ? 1
+              : 0,
+        };
+      })
+      .filter((x) => x.rank)
+      .sort((a, b) => b.rank - a.rank);
+    matches.forEach((x) => add(x.href, x.title, true));
+    status.textContent = "در حال جست‌وجو…";
     try {
-      const pf = await import(root + "pagefind/pagefind.js");
-      await pf.options({ baseUrl: root });
+      const pf = await import(input.dataset.root + "pagefind/pagefind.js");
+      await pf.options({ baseUrl: input.dataset.root });
       const { results } = await pf.search(q);
       const rows = await Promise.all(results.slice(0, 40).map((r) => r.data()));
       if (current !== revision) return;
-      status.textContent = rows.length
-        ? rows.length.toLocaleString("fa-IR") + " نتیجه"
+      rows.forEach((r) => add(r.url, r.meta.title));
+      status.textContent = visited.size
+        ? visited.size.toLocaleString("fa-IR") + " نتیجه"
         : "مطلبی پیدا نشد. واژه کوتاه‌تری را امتحان کن.";
-      for (const r of rows) {
-        const a = document.createElement("a");
-        a.textContent = r.meta.title;
-        a.className = "item";
-        a.href = r.url;
-        out.append(a);
-      }
     } catch {
-      status.textContent =
-        "نمایه جست‌وجو در دسترس نیست. نسخه ساخته‌شده سایت را باز کنید.";
+      if (current === revision)
+        status.textContent =
+          "جست‌وجوی متن درس‌ها در دسترس نیست. بخش‌های سایت را می‌توانی با نامشان پیدا کنی.";
     }
   };
 </script>
