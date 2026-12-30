@@ -483,3 +483,22 @@ content:
     - {name: description, type: text, label: تمرین, required: true}
     - {name: href, type: string, label: مسیر داخلی با اسلش پایانی, required: true}
     - {name: cta, type: string, label: متن پیوند, required: true}
+  - name: brandUrl
+    label: نشانی رسمی برند رسانه‌ای
+    type: string
+  - name: linkedin
+    label: لینک رسمی LinkedIn
+    type: string
+  - name: rubika
+    label: لینک رسمی روبیکا
+    type: string
+  - name: webhook
+    label: نشانی HTTPS وب‌هوک فرم تماس (خالی = بدون فرم)
+    type: string
+  - name: orderLinks
+    label: راه‌های سفارش مستقیم
+    type: object
+    list: true
+    fields:
+    - {name: label, type: string, label: عنوان, required: true}
+    - {name: url, type: string, label: نشانی کامل, required: true}
