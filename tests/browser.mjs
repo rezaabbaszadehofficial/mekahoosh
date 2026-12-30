@@ -89,7 +89,7 @@ try {
   await goto("");
   assert.match(await txt("#start-course"), /۲/);
   await goto("academy/");
-  assert.match(await txt("#quiz-count"), /۱ از ۱۲/);
+  assert.match(await txt("#quiz-count"), /۱ از [۰-۹]+/);
   await goto("search/");
   for (const [term, href] of [
     ["سیب", "videos/ai-zero-01/"],

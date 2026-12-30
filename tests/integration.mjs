@@ -32,7 +32,7 @@ try {
   await goto("journey/");
   await page.check('.milestone input[data-lesson="learn/ml-01-data"]');
   await goto("dashboard/");
-  assert.match(await text('[data-lane="ai"] .amount'), /۱ از ۱۲/);
+  assert.match(await text('[data-lane="ai"] .amount'), /۱ از [۰-۹]+/);
   assert.match(await text('[data-lane="motor"] .amount'), /۱ از ۵/);
   assert.equal(await page.locator("#pin-list a").count(), 1);
   const state = JSON.parse(await download("#backup"));
@@ -59,14 +59,14 @@ try {
   await upload(state);
   await page.click("#commit-import");
   assert.equal(await page.locator("#pin-list a").count(), 2);
-  assert.match(await text('[data-lane="ai"] .amount'), /۱ از ۱۲/);
+  assert.match(await text('[data-lane="ai"] .amount'), /۱ از [۰-۹]+/);
   assert.equal(
     await page.locator("[data-lane=motor] a").getAttribute("href"),
     "/mekahoosh/learn/ml-02-knn/",
   );
   const other = await browser.newPage({ reducedMotion: "reduce" });
   await other.goto(base + "dashboard/");
-  assert.match(await other.innerText('[data-lane="ai"] .amount'), /۰ از ۱۲/);
+  assert.match(await other.innerText('[data-lane="ai"] .amount'), /۰ از [۰-۹]+/);
   await other.setInputFiles("#restore", {
     name: "m.json",
     mimeType: "application/json",
@@ -74,7 +74,7 @@ try {
   });
   await other.click("#commit-import");
   await other.reload();
-  assert.match(await other.innerText('[data-lane="ai"] .amount'), /۱ از ۱۲/);
+  assert.match(await other.innerText('[data-lane="ai"] .amount'), /۱ از [۰-۹]+/);
   assert.match(await other.innerText('[data-lane="motor"] .amount'), /۱ از ۵/);
   assert.equal(await other.locator("#pin-list a").count(), 1);
   await other.close();

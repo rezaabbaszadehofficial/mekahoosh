@@ -4,6 +4,11 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const url = (s = "") => base + "/" + s.replace(/^\/+/, "");
 export const labels: Record<string, string> = {
   dashboard: "دفتر یادگیری من",
+  assistant: "دستیار صوتی مکاهوش",
+  news: "اتاق خبر هوش مصنوعی",
+  tools: "دانشنامه ابزارهای هوش مصنوعی",
+  "ai-tools": "راهنمای انتخاب ابزارهای هوش مصنوعی",
+  editorial: "مدیریت و تحریریه مکاهوش",
   workshop: "پایتون برای مهندسان؛ از دادهٔ موتور تا گزارش n8n",
   challenge: "خطای مدل را پیدا کن",
   paths: "برای پروژه هوش مصنوعی چه زبانی یاد بگیرم؟",
@@ -33,6 +38,8 @@ export const paths: Record<string, string> = {
   "طراحی سه‌بعدی": "cad",
   "هوش مصنوعی": "ai",
   "ارتباط تصویری": "design",
+  "اخبار هوش مصنوعی": "ai-news",
+  "ابزارهای هوش مصنوعی": "ai-tools",
 };
 export const cat = (c: string) =>
   "category/" + (paths[c] || c.trim().replace(/[^\p{L}\p{N}]+/gu, "-"));

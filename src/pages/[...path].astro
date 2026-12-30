@@ -40,6 +40,7 @@ import Episode from "../components/Episode.astro";
 import FruitLab from "../components/FruitLab.astro";
 import Launch from "../components/Launch.astro";
 import Assistant from "../components/Assistant.astro";
+import MekaVoice from "../components/MekaVoice.astro";
 import assistantConfig from "../assistant.json";
 import Dashboard from "../components/Dashboard.astro";
 import Pin from "../components/Pin.astro";
@@ -79,6 +80,7 @@ const course = all
   .sort((a, b) => a.data.chapter! - b.data.chapter!);
 const title = home ? s.seo : d?.title || category || labels[group];
 const desc =
+  (path === "assistant" && "دستیار صوتی مکاهوش؛ با ربات مکا به فارسی صحبت کن و محتوای آموزشی سایت را جست‌وجو کن.") ||
   (path === "dashboard" &&
     "ادامهٔ یادگیری، نشانک‌ها و انتقال پیشرفت بین مرورگرها با فایل شخصی.") ||
   (path === "services" &&
@@ -111,6 +113,10 @@ const nav = [
   "labs",
   "portfolio",
   "blog",
+  "news",
+  "assistant",
+  "tools",
+  "ai-tools",
   "about",
 ];
 const schema = [
@@ -383,6 +389,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 >
                   <span>شروع دوره هوش مصنوعی</span> <ArrowLeft size={19} />
                 </a>
+                <a class="btn secondary" href={url("assistant/")}> <Bot size={19} /> صحبت با مکا </a>
                 <a class="btn secondary" href="#agents">
                   <Bot size={19} />
                   شبیه‌سازی مکا
@@ -391,6 +398,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <a class="desk-link" href={url("dashboard/")}>
                 دفتر یادگیری من · پیشرفت و نشانک‌ها <ArrowLeft size={17} />
               </a>
+              <a class="desk-link" href={url("blog/mekahoosh-roadmap/")}>نقشهٔ جامع پروژهٔ مکاهوش <ArrowLeft size={17} /></a>
             </div>
             <figure>
               <img
@@ -414,6 +422,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </button>
             </figure>
           </section>
+          <MekaVoice knowledge={all.map((item) => ({ title: item.data.title, path: "/" + route(item) + "/", description: item.data.description || item.data.meta || item.data.category }))} />
           <dialog aria-labelledby="guide-title">
             <form method="dialog">
               <button class="btn secondary">بستن</button>
@@ -619,6 +628,45 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
           </div>
           <h1 data-pagefind-meta="title">{title}</h1>
           {path === "dashboard" && <Dashboard course={course} all={all} />}
+          {path === "assistant" && <MekaVoice knowledge={all.map((item) => ({ title: item.data.title, path: "/" + route(item) + "/", description: item.data.description || item.data.meta || item.data.category }))} />}
+          {path === "news" && (
+            <>
+              <p class="lead">خبرهای شرکت‌ها و آزمایشگاه‌های هوش مصنوعی؛ با تاریخ رویداد، خلاصه تحریریه و پیوند به منبع اولیه. خبرهای مهم پیش از انتشار بازبینی می‌شوند.</p>
+              <div class="buttons">
+                <a class="btn secondary" href="https://openai.com/news/">OpenAI</a>
+                <a class="btn secondary" href="https://www.anthropic.com/news">Anthropic</a>
+                <a class="btn secondary" href="https://blog.google/technology/google-labs/">Google AI</a>
+                <a class="btn secondary" href="https://mistral.ai/news/">Mistral</a>
+                <a class="btn secondary" href="https://huggingface.co/blog">Hugging Face</a>
+              </div>
+              <List items={all.filter((p) => kind(p) === "news")} />
+            </>
+          )}
+          {(path === "ai-tools" || path === "tools") && (
+            <>
+              <p class="lead">دانشنامه دسته‌بندی‌شده ابزارها و شرکت‌های هوش مصنوعی؛ از مدل‌های زبانی و پژوهش تا صدا، تصویر، ویدئو، برنامه‌نویسی و کاربردهای تخصصی صنعت.</p>
+              <div class="buttons">
+                <a class="btn secondary" href={url(cat("ابزارهای هوش مصنوعی") + "/")}>همه ابزارها</a>
+                <a class="btn secondary" href={url("learn/ai-tools-map/")}>نقشه اکوسیستم AI</a>
+              </div>
+              <List items={all.filter((p) => p.data.category === "ابزارهای هوش مصنوعی")} />
+            </>
+          )}
+          {path === "editorial" && (
+            <section class="promo">
+              <div>
+                <small>EDITORIAL OPERATIONS</small>
+                <h2>مدیریت محتوا با تاریخچه و تأیید انسانی</h2>
+                <p>خبرها، ابزارها و درس‌ها از فایل‌های Markdown نسخه‌بندی‌شده مدیریت می‌شوند. هر تغییر در شاخه مستقل ساخته می‌شود، CI را می‌گذراند و پس از تأیید مدیر منتشر می‌شود.</p>
+                <p>برای مدیریت، به مخزن GitHub و راهنمای عملیات تحریریه مراجعه کن. پنل وروددار هنوز پیکربندی نشده و هیچ فرم ورود نمایشی یا غیرامنیتی ساخته نشده است.</p>
+              </div>
+              <div class="buttons">
+                <a class="btn" href="https://github.com/rezaabbaszadehofficial/mekahoosh/tree/main/src/content/news">مدیریت خبرها</a>
+                <a class="btn secondary" href="https://github.com/rezaabbaszadehofficial/mekahoosh/tree/main/src/content/tools">مدیریت ابزارها</a>
+                <a class="btn secondary" href="https://github.com/rezaabbaszadehofficial/mekahoosh/blob/main/docs/AI-EDITORIAL-OPERATIONS-FA.md">راهنمای مدیر</a>
+              </div>
+            </section>
+          )}
           {(post || path === "challenge" || path === "workshop") && (
             <Pin path={path} />
           )}
@@ -1048,6 +1096,9 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             "faq",
             "contact",
             "privacy",
+            "news",
+            "ai-tools",
+            "editorial",
           ].map((k) => (
             <a href={url(k + "/")}>
               {k === "workshop"
