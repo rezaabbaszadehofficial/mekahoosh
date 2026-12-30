@@ -276,7 +276,6 @@ const { webhookUrl = "", knowledge } = Astro.props;
     padding: 2px;
     overflow: hidden;
     cursor: pointer;
-    cursor: pointer;
   }
   .mk-launcher img {
     display: block;
@@ -305,15 +304,19 @@ const { webhookUrl = "", knowledge } = Astro.props;
     display: none !important;
   }
   .mk-head {
+    position: relative;
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 12px;
+    min-width: 0;
     padding: 14px;
     border-bottom: 1px solid #303b48;
     background: #121820;
   }
   .mk-mark {
     display: block;
+    flex: 0 0 42px;
     width: 42px;
     height: 42px;
     border-radius: 13px;
@@ -322,6 +325,7 @@ const { webhookUrl = "", knowledge } = Astro.props;
   }
   .mk-title {
     display: grid;
+    flex: 1 1 auto;
     gap: 2px;
     min-width: 0;
   }
@@ -334,6 +338,9 @@ const { webhookUrl = "", knowledge } = Astro.props;
     font-size: 11px;
   }
   .mk-close {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 34px;
     margin-inline-start: auto;
     width: 34px;
     height: 34px;
