@@ -400,6 +400,8 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   s.hero === "/uploads/orbit-1080.webp"
                     ? url("uploads/orbit-600.webp") +
                       " 600w, " +
+                      url("uploads/orbit-800.webp") +
+                      " 800w, " +
                       url(s.hero) +
                       " 1080w"
                     : undefined
@@ -539,6 +541,15 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                     src={url(
                       "icons/school-" + i + (i === 4 ? ".svg" : ".webp"),
                     )}
+                    srcset={
+                      i === 0
+                        ? url("icons/school-0-160.webp") +
+                          " 160w, " +
+                          url("icons/school-0.webp") +
+                          " 300w"
+                        : undefined
+                    }
+                    sizes={i === 0 ? "80px" : undefined}
                     alt=""
                   />
                   <div>
@@ -797,6 +808,15 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                         src={url(
                           "icons/school-" + i + (i === 4 ? ".svg" : ".webp"),
                         )}
+                        srcset={
+                          i === 0
+                            ? url("icons/school-0-160.webp") +
+                              " 160w, " +
+                              url("icons/school-0.webp") +
+                              " 300w"
+                            : undefined
+                        }
+                        sizes={i === 0 ? "88px" : undefined}
                       />
                       <h2>{t}</h2>
                       <p>{sub}</p>
