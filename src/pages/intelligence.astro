@@ -3,7 +3,7 @@ import { url } from "../lib";
 import site from "../site.json";
 import "@fontsource-variable/vazirmatn";
 import "../style.css";
-import { ArrowLeft, ArrowUpLeft, Bot, BookOpen, BrainCircuit, ChartNoAxesCombined, Code2, Compass, Cpu, Database, FlaskConical, GraduationCap, Network, Workflow } from "@lucide/astro";
+import { ArrowLeft, ArrowUpLeft, Bot, BookOpen, BrainCircuit, Activity, Code2, Compass, Cpu, Database, FlaskConical, GraduationCap, Network, Workflow } from "@lucide/astro";
 const modules = [
   { id: "knowledge", title: "دانش مهندسی", en: "KNOWLEDGE", desc: "ورود به درس‌ها، مقاله‌ها و منابع منتشرشده مکاهوش؛ نقطه شروع برای یادگیری مستند.", icon: BookOpen, href: "search/", tag: "learning", state: "محتوای محلی", stateType: "ready" },
   { id: "agents", title: "ایجنت‌های تخصصی", en: "AGENT NETWORK", desc: "نقشه توسعه دستیارهای تخصصی برای مکانیک، رباتیک، تحلیل داده و برنامه‌نویسی؛ هنوز به مدل ابری متصل نیست.", icon: Bot, href: "academy/", tag: "ai", state: "نقشه راه", stateType: "planned" },
@@ -148,7 +148,7 @@ const modules = [
   </body>
 </html>
 <style>
-  .intelligence{--intel-cyan:#6bddff;--intel-line:#263544;padding-bottom:48px}
+  .intelligence header nav{display:flex;flex-wrap:wrap;gap:14px}.intelligence{--intel-cyan:#6bddff;--intel-line:#263544;padding-bottom:48px}
   .intel-hero{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center;padding:66px 0 44px}
   .hero-copy{max-width:620px}
   .eyebrow{flex-wrap:wrap}
@@ -183,7 +183,7 @@ const modules = [
   .module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
   .module-card{display:flex;flex-direction:column;min-height:235px;padding:19px;border:1px solid #263747;border-radius:17px;background:linear-gradient(145deg,#101d2a,#0a121c);transition:transform .2s,border-color .2s,background .2s}
   .module-card:hover{transform:translateY(-4px);border-color:#5ac8e8;background:linear-gradient(145deg,#142a39,#0a121c)}
-  .module-card[hidden]{display:none}
+  .module-card[hidden]{display:none!important}
   .module-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
   .module-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #365064;border-radius:12px;background:#10293a;color:var(--intel-cyan)}
   .module-state{font-size:10px;padding:3px 8px;border-radius:99px;border:1px solid #2c6251;color:#72dbad}
@@ -209,7 +209,7 @@ const modules = [
   .footer-row a{color:#d7e5ef}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   @media(max-width:1000px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.workflow-section,.roadmap{grid-template-columns:1fr;gap:22px}}
-  @media(max-width:760px){.intel-hero{grid-template-columns:1fr;padding:38px 0 30px;gap:24px}.hero-copy{text-align:center}.hero-copy .eyebrow,.hero-actions,.hero-facts{justify-content:center}.intel-hero h1{font-size:clamp(36px,10vw,52px)}.lead{font-size:15px}.brain-panel{padding:14px}.system-strip{grid-template-columns:repeat(2,1fr);gap:15px}.section-heading{align-items:stretch}.module-search{width:100%}.module-grid{grid-template-columns:1fr}.module-card{min-height:190px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-list{grid-template-columns:1fr}.closing{justify-content:center;text-align:center}.closing .buttons{justify-content:center}}
+  @media(max-width:760px){.intelligence header nav{display:none}.intel-hero{grid-template-columns:1fr;padding:38px 0 30px;gap:24px}.hero-copy{text-align:center}.hero-copy .eyebrow,.hero-actions,.hero-facts{justify-content:center}.intel-hero h1{font-size:clamp(36px,10vw,52px)}.lead{font-size:15px}.brain-panel{padding:14px}.system-strip{grid-template-columns:repeat(2,1fr);gap:15px}.section-heading{align-items:stretch}.module-search{width:100%}.module-grid{grid-template-columns:1fr}.module-card{min-height:190px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-list{grid-template-columns:1fr}.closing{justify-content:center;text-align:center}.closing .buttons{justify-content:center}}
   @media(prefers-reduced-motion:reduce){.module-card{transition:none}.module-card:hover{transform:none}}
 </style>
 <script>
