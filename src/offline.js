@@ -29,10 +29,13 @@ self.addEventListener("fetch", (event) => {
       } catch {
         const cache = await caches.open(version);
         // The build pre-caches same-origin static assets with generic GET requests.
-        // Module scripts and fonts can carry different request headers, so a Vary
-        // mismatch must not prevent serving the exact cached URL while offline.
-        // Asset URLs are content-hashed by Astro; keep URL matching exact.
-        const saved = await cache.match(req, { ignoreVary: true });
+        // Module scripts and fonts can carry different request headers, so ignore
+        // Vary mismatches. Pagefind also appends query strings to index requests;
+        // ignoreSearch lets those requests reuse the pre-cached static index files.
+        const saved = await cache.match(req, {
+          ignoreSearch: true,
+          ignoreVary: true,
+        });
         if (saved) return saved;
         if (req.mode === "navigate") {
           const missing = await cache.match(
