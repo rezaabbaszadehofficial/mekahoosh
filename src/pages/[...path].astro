@@ -1059,7 +1059,14 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
         </div>
       )}
     </footer>
-    {configuredChat && <Assistant webhookUrl={configuredChat.href} />}
+    <Assistant
+      webhookUrl={configuredChat?.href || ""}
+      knowledge={all.map((item) => ({
+        title: item.data.title,
+        path: "/" + route(item) + "/",
+        description: item.data.description || item.data.meta || item.data.category,
+      }))}
+    />
     <script>
       const start = document.querySelector<HTMLAnchorElement>("#start-course");
       if (start) {
