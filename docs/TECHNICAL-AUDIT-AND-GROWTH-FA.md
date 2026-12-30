@@ -33,6 +33,8 @@
 - نسخه TypeScript 7.1.2 در PR #17 رد شد: `npm ci` به علت ناسازگاری peer dependency شکست خورد؛ `@astrojs/check@0.9.12` فقط TypeScript 5 یا 6 را می‌پذیرد. از `--force` و `--legacy-peer-deps` استفاده نشود.
 - ارتقای `marked` در PR #19 آزمون پایه را گذراند، اما چون major است و مسیر تبدیل Markdown در سایت حساس است، تا اجرای آزمون رگرسیون محتوای فارسی و HTML sanitization نگه داشته شود.
 - شمارش ۹ هشدار، مربوط به نصب پیش از ارتقای Astro و sharp است. تا اجرای مجدد `npm audit` روی commit جدید، تعداد باقی‌مانده را اعلام نکنید.
+- ممیزی مجدد روی شاخه‌ای که Astro 7.5.3 و sharp 0.35.6 را دارد، ۵ هشدار باقی‌مانده نشان داد: ۳ high و ۲ moderate، بدون critical و low. مسیرهای گزارش‌شده: `css-select` (high)، `domutils` (high)، `svgo` (high)، `css-what` (moderate) و `astro` (moderate از مسیر `svgo`). این نتیجه مربوط به همان lockfile و تاریخ اجراست؛ پس از هر تغییر باید دوباره audit شود.
+- `astro check` پس از ارتقای Astro، هشدارهای deprecation برای خروجی `z` از `astro:content` داد. اصلاح import به `astro/zod` در PR #23 در انتظار CI است.
 
 ### یافته عملکردی از build
 
