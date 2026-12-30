@@ -108,7 +108,7 @@ const modules = [
         <div class="module-grid" id="module-grid">
           {modules.map((item) => (
             <a class="module-card" href={url(item.href)} data-module data-tags={item.tag} data-search={(item.title + " " + item.en + " " + item.desc).toLowerCase()}>
-              <div class="module-card-top"><span class="module-icon"><item.icon size={22}/></span><span class:list={["module-state", item.stateType]}>{item.state}</span></div>
+              <div class="module-card-top"><span class="module-icon">{item.id === "knowledge" ? <BookOpen size={22}/> : item.id === "agents" ? <Bot size={22}/> : item.id === "coaches" ? <GraduationCap size={22}/> : item.id === "skills" ? <Compass size={22}/> : item.id === "studio" ? <FlaskConical size={22}/> : item.id === "analytics" ? <Activity size={22}/> : item.id === "memory" ? <Database size={22}/> : <Workflow size={22}/>}</span><span class:list={["module-state", item.stateType]}>{item.state}</span></div>
               <span class="module-en">{item.en}</span>
               <h3>{item.title}</h3>
               <p>{item.desc}</p>
