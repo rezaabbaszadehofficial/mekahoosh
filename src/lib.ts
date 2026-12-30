@@ -36,6 +36,8 @@ export const paths: Record<string, string> = {
   "طراحی سه‌بعدی": "cad",
   "هوش مصنوعی": "ai",
   "ارتباط تصویری": "design",
+  "اخبار هوش مصنوعی": "ai-news",
+  "ابزارهای هوش مصنوعی": "ai-tools",
 };
 export const cat = (c: string) =>
   "category/" + (paths[c] || c.trim().replace(/[^\p{L}\p{N}]+/gu, "-"));
