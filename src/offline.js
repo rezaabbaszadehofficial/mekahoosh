@@ -28,7 +28,11 @@ self.addEventListener("fetch", (event) => {
         return await fetch(req);
       } catch {
         const cache = await caches.open(version);
-        const saved = await cache.match(req, { ignoreSearch: true });
+        // The build pre-caches same-origin static assets with generic GET requests.
+        // Module scripts and fonts can carry different request headers, so a Vary
+        // mismatch must not prevent serving the exact cached URL while offline.
+        // Asset URLs are content-hashed by Astro; keep URL matching exact.
+        const saved = await cache.match(req, { ignoreVary: true });
         if (saved) return saved;
         if (req.mode === "navigate") {
           const missing = await cache.match(
