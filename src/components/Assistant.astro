@@ -203,7 +203,14 @@ const { webhookUrl = "", knowledge } = Astro.props;
           }).filter(item => item.score > 0).sort((a,b) => b.score-a.score).slice(0,4);
           const sources = ranked.map(item => { const sourcePath = item.path.startsWith("/") ? item.path.slice(1) : item.path; return { url: new URL(sourcePath + "/", window.location.origin + prefix).href }; });
           const answer = ranked.length
-            ? "این بخش‌ها از محتوای منتشرشده مکاهوش به پرسشت نزدیک‌اند:\\n\\n" + ranked.map((item,i) => (i+1).toLocaleString("fa") + ". " + item.title + "\\n" + item.description).join("\\n\\n") + "\\n\\nبرای پاسخ دقیق‌تر، یکی از منابع زیر را باز کن و سؤال مشخص‌تری بپرس."
+            ? "این بخش‌ها از محتوای منتشرشده مکاهوش به پرسشت نزدیک‌اند:
+
+" + ranked.map((item,i) => (i+1).toLocaleString("fa") + ". " + item.title + "
+" + item.description).join("
+
+") + "
+
+برای پاسخ دقیق‌تر، یکی از منابع زیر را باز کن و سؤال مشخص‌تری بپرس."
             : "در محتوای فعلی مکاهوش نتیجهٔ دقیقی پیدا نکردم. نام درس، ابزار یا موضوع را کوتاه‌تر بنویس؛ مثلاً «پایتون»، «چرخ‌دنده»، «رباتیک» یا «یادگیری ماشین».";
           addMessage("assistant", answer, sources);
           history.push({role:"user",content:message},{role:"assistant",content:answer.slice(0,1200)});
@@ -305,15 +312,12 @@ const { webhookUrl = "", knowledge } = Astro.props;
     background: #121820;
   }
   .mk-mark {
-    display: grid;
-    place-items: center;
+    display: block;
     width: 42px;
     height: 42px;
     border-radius: 13px;
+    object-fit: cover;
     background: #24364a;
-    color: #ff802f;
-    font-size: 24px;
-    font-weight: 900;
   }
   .mk-title {
     display: grid;
