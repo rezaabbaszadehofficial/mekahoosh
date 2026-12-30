@@ -26,7 +26,9 @@ const get = async (sel) => {
 };
 try {
   await page.goto(process.env.PREVIEW || base + "workshop/");
-  assert.equal(await page.locator("[data-mk-assistant]").count(), 0);
+  const assistant = page.locator("[data-mk-assistant]");
+  assert.equal(await assistant.count(), 1);
+  assert.equal(await assistant.getAttribute("data-webhook"), "");
   await page.fill("#conclusion", "تمرین نمونه");
   for (const penalty of [5, 0, 1, 10]) {
     await page.reload();
