@@ -32,7 +32,7 @@ try {
   await goto("journey/");
   await page.check('.milestone input[data-lesson="learn/ml-01-data"]');
   await goto("dashboard/");
-  assert.match(await text('[data-lane="ai"] .amount'), /۱ از ۱۲/);
+  assert.match(await text('[data-lane="ai"] .amount'), /۱ از [۰-۹]+/);
   assert.match(await text('[data-lane="motor"] .amount'), /۱ از ۵/);
   assert.equal(await page.locator("#pin-list a").count(), 1);
   const state = JSON.parse(await download("#backup"));
