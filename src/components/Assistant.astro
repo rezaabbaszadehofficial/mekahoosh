@@ -1,9 +1,10 @@
 ---
 import { url } from "../lib";
 interface Props {
-  webhookUrl: string;
+  webhookUrl?: string;
+  knowledge: { title: string; path: string; description: string }[];
 }
-const { webhookUrl } = Astro.props;
+const { webhookUrl = "", knowledge } = Astro.props;
 ---
 
 <div
@@ -11,6 +12,7 @@ const { webhookUrl } = Astro.props;
   data-mk-assistant
   data-webhook={webhookUrl}
   data-site-root={url()}
+  data-knowledge={JSON.stringify(knowledge)}
 >
   <button
     class="mk-launcher"
@@ -42,8 +44,7 @@ const { webhookUrl } = Astro.props;
     <div class="mk-messages" role="log" aria-live="polite" data-messages>
       <div class="mk-msg assistant">
         <p>
-          سلام! 👋 درباره هوش مصنوعی، برنامه‌نویسی، مکانیک یا رباتیک سؤالت را
-          بپرس.
+          سلام! 👋 من مکا هستم. درباره درس‌ها، آزمایشگاه‌ها و مسیرهای مکاهوش بپرس تا راهنمایی‌ات کنم.
         </p>
       </div>
     </div>
@@ -65,8 +66,7 @@ const { webhookUrl } = Astro.props;
       </button>
     </form>
     <small class="mk-foot">
-      پیام و حداکثر ۸ پیام قبلی به n8n و OpenAI می‌رسند. اطلاعات محرمانه ننویس.
-      پاسخ را با منابع بسنج.
+      راهنمای محلی مکاهوش؛ پرسش‌ها در همین مرورگر جست‌وجو می‌شوند. پاسخ‌ها را با منابع بسنج.
     </small>
   </section>
 </div>
@@ -77,6 +77,8 @@ const { webhookUrl } = Astro.props;
   if (root) {
     const prefix = root.dataset.siteRoot!;
     const endpoint = root.dataset.webhook || "";
+    const knowledge: { title: string; path: string; description: string }[] =
+      JSON.parse(root.dataset.knowledge || "[]");
     const openButton = root.querySelector<HTMLButtonElement>("[data-open]")!;
     const closeButton = root.querySelector<HTMLButtonElement>("[data-close]")!;
     const panel = root.querySelector<HTMLElement>("[data-panel]")!;
@@ -163,10 +165,6 @@ const { webhookUrl } = Astro.props;
       event.preventDefault();
       const message = input.value.trim();
       if (!message || busy) return;
-      if (!endpoint.startsWith("https://")) {
-        status.textContent = "نشانی امن وبهوک تنظیم نشده است.";
-        return;
-      }
 
       busy = true;
       send.disabled = true;
@@ -179,6 +177,28 @@ const { webhookUrl } = Astro.props;
       input.style.height = "auto";
 
       try {
+        if (!endpoint.startsWith("https://")) {
+          const normalize = (value: string) => value
+            .normalize("NFC").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+            .toLowerCase().replace(/[\\u200c\\u200f]/g, " ");
+          const terms = normalize(message).match(/[\\p{L}\\p{N}]+/gu) || [];
+          const stop = new Set(["از","به","در","با","برای","را","که","این","آن","یک","و","یا","است","چیست","چطور","چگونه","میخواهم","میخوام"]);
+          const useful = [...new Set(terms.filter(t => t.length > 1 && !stop.has(t)))];
+          const ranked = knowledge.map(item => {
+            const haystack = normalize(item.title + " " + item.description + " " + item.path);
+            const score = useful.reduce((sum, term) => sum + (haystack.includes(term) ? (item.title.includes(term) ? 3 : 1) : 0), 0);
+            return { ...item, score };
+          }).filter(item => item.score > 0).sort((a,b) => b.score-a.score).slice(0,4);
+          const sources = ranked.map(item => ({url: new URL(item.path.replace(/^\\//,"") + "/", window.location.origin + prefix).href}));
+          const answer = ranked.length
+            ? "این بخش‌ها از محتوای منتشرشده مکاهوش به پرسشت نزدیک‌اند:\\n\\n" + ranked.map((item,i) => (i+1).toLocaleString("fa") + ". " + item.title + "\\n" + item.description).join("\\n\\n") + "\\n\\nبرای پاسخ دقیق‌تر، یکی از منابع زیر را باز کن و سؤال مشخص‌تری بپرس."
+            : "در محتوای فعلی مکاهوش نتیجهٔ دقیقی پیدا نکردم. نام درس، ابزار یا موضوع را کوتاه‌تر بنویس؛ مثلاً «پایتون»، «چرخ‌دنده»، «رباتیک» یا «یادگیری ماشین».";
+          addMessage("assistant", answer, sources);
+          history.push({role:"user",content:message},{role:"assistant",content:answer.slice(0,1200)});
+          if(history.length>12) history.splice(0,history.length-12);
+          status.textContent = "راهنمای محلی فعال است؛ اتصال ابری هنوز پیکربندی نشده.";
+          return;
+        }
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=UTF-8" },
