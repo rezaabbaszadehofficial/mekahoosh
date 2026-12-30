@@ -22,7 +22,7 @@ const { webhookUrl = "", knowledge } = Astro.props;
     aria-label="باز کردن دستیار مکاهوش"
     data-open
   >
-    ✦
+    <img src={url("images/meka-assistant-logo.svg")} alt="" width="56" height="56" />
   </button>
   <section
     class="mk-panel"
@@ -32,7 +32,7 @@ const { webhookUrl = "", knowledge } = Astro.props;
     data-panel
   >
     <header class="mk-head">
-      <span class="mk-mark">م</span>
+      <img class="mk-mark" src={url("images/meka-assistant-logo.svg")} alt="نشان مکا" width="42" height="42" />
       <span class="mk-title">
         <strong>دستیار هوشمند مکاهوش</strong>
         <small>همراه یادگیری و فناوری</small>
@@ -261,10 +261,10 @@ const { webhookUrl = "", knowledge } = Astro.props;
     background: #ff802f;
     color: #14100c;
     box-shadow: 0 10px 32px #0008;
-    font: 900 29px/1 sans-serif;
+    padding: 2px;\n    overflow: hidden;\n    cursor: pointer;
     cursor: pointer;
   }
-  .mk-panel {
+  .mk-launcher img {\n    display: block;\n    width: 100%;\n    height: 100%;\n    border-radius: 50%;\n  }\n  .mk-panel {
     position: fixed;
     z-index: 1001;
     right: 22px;
