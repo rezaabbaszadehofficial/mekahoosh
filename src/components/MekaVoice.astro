@@ -1,0 +1,214 @@
+---
+import { url } from "../lib";
+interface Props {
+  knowledge: { title: string; path: string; description: string }[];
+}
+const { knowledge } = Astro.props;
+---
+<section class="meka-voice" data-meka-voice data-root={url()} data-knowledge={JSON.stringify(knowledge)}>
+  <div class="voice-kicker"><span></span> MEKAHOOSH · VOICE ASSISTANT</div>
+  <h1>با مکا صحبت کن</h1>
+  <p class="voice-intro">دستیار مکاهوش برای پیدا کردن آموزش‌ها، ابزارها و مسیرهای یادگیری. دکمه میکروفون را بزن و فارسی صحبت کن.</p>
+
+  <div class="robot-stage" aria-label="ربات مکا در مرکز صفحه">
+    <div class="robot-orbit orbit-one"></div>
+    <div class="robot-orbit orbit-two"></div>
+    <div class="robot-glow"></div>
+    <svg class="meka-robot" viewBox="0 0 260 260" role="img" aria-labelledby="robot-title">
+      <title id="robot-title">ربات هوشمند مکا</title>
+      <defs>
+        <linearGradient id="robot-shell" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f8fbff"/><stop offset=".55" stop-color="#9eafc4"/><stop offset="1" stop-color="#52647c"/>
+        </linearGradient>
+        <linearGradient id="robot-face" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#152b40"/><stop offset="1" stop-color="#07121f"/>
+        </linearGradient>
+        <linearGradient id="robot-accent" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffc27b"/><stop offset="1" stop-color="#ff7138"/>
+        </linearGradient>
+        <filter id="robot-shadow"><feGaussianBlur stdDeviation="7"/></filter>
+      </defs>
+      <ellipse cx="130" cy="230" rx="70" ry="12" fill="#ff8c45" opacity=".22" filter="url(#robot-shadow)"/>
+      <path d="M130 20v19" stroke="#ff9a54" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="130" cy="15" r="9" fill="#ff9a54"/>
+      <path d="M82 76Q82 48 110 48h40q28 0 28 28v83q0 31-31 31h-34q-31 0-31-31z" fill="url(#robot-shell)" stroke="#e7eff8" stroke-width="3"/>
+      <path d="M91 91q0-25 24-25h30q24 0 24 25v54q0 24-24 24h-30q-24 0-24-24z" fill="url(#robot-face)" stroke="#40566e" stroke-width="3"/>
+      <ellipse cx="111" cy="116" rx="8" ry="11" fill="#8ee8ff"/>
+      <ellipse cx="149" cy="116" rx="8" ry="11" fill="#8ee8ff"/>
+      <path d="M111 141q19 16 38 0" fill="none" stroke="#ffad70" stroke-width="4" stroke-linecap="round"/>
+      <path d="M83 106H66q-14 0-14 15v20q0 14 14 14h17M177 106h17q14 0 14 15v20q0 14-14 14h-17" fill="none" stroke="url(#robot-shell)" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="61" cy="132" r="8" fill="#ff8d47"/><circle cx="199" cy="132" r="8" fill="#ff8d47"/>
+      <path d="M103 185v20q0 13 13 13h28q13 0 13-13v-20" fill="none" stroke="url(#robot-shell)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M95 217h70" stroke="url(#robot-accent)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M104 80h52" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <span class="robot-status" data-robot-status>آماده گفت‌وگو</span>
+  </div>
+
+  <div class="voice-console">
+    <button class="voice-mic" type="button" data-mic aria-label="شروع صحبت با مکا">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
+    </button>
+    <p class="voice-hint" data-hint>برای شروع، میکروفون نارنجی را لمس کن</p>
+    <div class="voice-transcript" aria-live="polite" role="status" data-transcript>صدای تو اینجا به متن تبدیل می‌شود.</div>
+    <form class="voice-text" data-form>
+      <label class="sr-only" for="meka-voice-input">یا پیام خود را بنویس</label>
+      <input id="meka-voice-input" data-input maxlength="500" placeholder="یا اینجا تایپ کن..." autocomplete="off"/>
+      <button type="submit">ارسال</button>
+    </form>
+    <div class="voice-answer" data-answer aria-live="polite">سلام! من مکا هستم. می‌توانم محتوای فعلی مکاهوش را برای پیدا کردن درس‌ها و ابزارها جست‌وجو کنم.</div>
+    <div class="voice-options">
+      <label><input type="checkbox" data-speak checked/> پاسخ را با صدا بخوان</label>
+      <span>راهنمای محلی · بدون اتصال به مدل ابری</span>
+    </div>
+  </div>
+  <p class="voice-privacy">با زدن دکمه میکروفون، مرورگر ممکن است برای تشخیص گفتار از سرویس صوتی خودش استفاده کند. مجوز میکروفون فقط پس از اقدام تو درخواست می‌شود. فعلاً پاسخ‌ها از محتوای منتشرشده مکاهوش پیدا می‌شوند؛ این صفحه هنوز به مدل ChatGPT یا API ابری وصل نیست.</p>
+</section>
+<script>
+  type Entry = { title: string; path: string; description: string };
+  type RecognitionResult = { isFinal: boolean; 0: { transcript: string } };
+  type RecognitionEvent = { resultIndex: number; results: ArrayLike<RecognitionResult> };
+  type Recognition = {
+    lang: string; interimResults: boolean; maxAlternatives: number;
+    onresult: ((event: RecognitionEvent) => void) | null;
+    onerror: ((event: { error: string }) => void) | null;
+    onend: (() => void) | null;
+    start: () => void; stop: () => void;
+  };
+  const root = document.querySelector<HTMLElement>("[data-meka-voice]");
+  if (root) {
+    const entries: Entry[] = JSON.parse(root.dataset.knowledge || "[]");
+    const prefix = root.dataset.root || "/";
+    const mic = root.querySelector<HTMLButtonElement>("[data-mic]")!;
+    const form = root.querySelector<HTMLFormElement>("[data-form]")!;
+    const input = root.querySelector<HTMLInputElement>("[data-input]")!;
+    const transcript = root.querySelector<HTMLElement>("[data-transcript]")!;
+    const answer = root.querySelector<HTMLElement>("[data-answer]")!;
+    const hint = root.querySelector<HTMLElement>("[data-hint]")!;
+    const robotStatus = root.querySelector<HTMLElement>("[data-robot-status]")!;
+    const speakToggle = root.querySelector<HTMLInputElement>("[data-speak]")!;
+    type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+    const speechWindow = window as SpeechWindow;
+    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    let recognition: Recognition | null = null;
+    let listening = false;
+
+    function speak(text: string) {
+      if (!speakToggle.checked || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.slice(0, 900));
+      utterance.lang = "fa-IR";
+      utterance.rate = 0.96;
+      window.speechSynthesis.speak(utterance);
+    }
+    function reply(question: string) {
+      const normalize = (value: string) => value.normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase().replace(/[\u200c\u200f]/g," ");
+      const stop = new Set(["از","به","در","با","برای","را","که","این","آن","یک","و","یا","است","چیست","چطور","چگونه","میخواهم","میخوام"]);
+      const terms = [...new Set((normalize(question).match(/[\p{L}\p{N}]+/gu) || []).filter(t=>t.length>1&&!stop.has(t)))];
+      const ranked = entries.map(item=>({item,score:terms.reduce((sum,t)=>sum+(normalize(item.title).includes(t)?4:normalize(item.description+" "+item.path).includes(t)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+      const result = ranked.length
+        ? "این مطالب مکاهوش به پرسشت نزدیک‌اند: " + ranked.map(x=>x.item.title+"؛ "+x.item.description+" ("+new URL(x.item.path.replace(/^\//,"").replace(/\/$/,"")+"/",location.origin+prefix).href+")").join(" | ")
+        : "در محتوای فعلی مکاهوش پاسخ دقیقی پیدا نکردم. می‌توانی موضوع را مشخص‌تر بگویی؛ مثلاً رباتیک، پایتون، هوش مصنوعی یا ابزارهای صوتی.";
+      answer.textContent = result;
+      robotStatus.textContent = "پاسخ آماده است";
+      speak(result);
+    }
+    function submit(text: string) {
+      const question = text.trim();
+      if (!question) return;
+      transcript.textContent = "تو گفتی: " + question;
+      input.value = "";
+      robotStatus.textContent = "در حال جست‌وجو در مکاهوش...";
+      reply(question);
+    }
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "fa-IR";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        let finalText = "";
+        let interim = "";
+        for (let i=event.resultIndex;i<event.results.length;i++) {
+          const part = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += part;
+          else interim += part;
+        }
+        transcript.textContent = finalText ? "تو گفتی: "+finalText : interim || "در حال شنیدن...";
+        if (finalText) submit(finalText);
+      };
+      recognition.onerror = (event) => {
+        listening = false;
+        mic.classList.remove("listening");
+        hint.textContent = event.error === "not-allowed" ? "اجازه میکروفون داده نشد؛ مجوز مرورگر را بررسی کن." : "تشخیص صدا متوقف شد. دوباره تلاش کن یا تایپ کن.";
+        robotStatus.textContent = "آماده گفت‌وگو";
+      };
+      recognition.onend = () => {
+        listening = false;
+        mic.classList.remove("listening");
+        if (robotStatus.textContent === "در حال شنیدن...") robotStatus.textContent = "آماده گفت‌وگو";
+      };
+      mic.addEventListener("click", () => {
+        if (!recognition) return;
+        if (listening) { recognition.stop(); return; }
+        try {
+          window.speechSynthesis?.cancel();
+          listening = true;
+          mic.classList.add("listening");
+          hint.textContent = "دارم گوش می‌دهم؛ صحبت کن...";
+          robotStatus.textContent = "در حال شنیدن...";
+          recognition.start();
+        } catch {
+          listening = false;
+          mic.classList.remove("listening");
+          hint.textContent = "میکروفون در دسترس نیست؛ صفحه را تازه‌سازی کن یا تایپ کن.";
+        }
+      });
+    } else {
+      mic.disabled = true;
+      hint.textContent = "مرورگر این دستگاه تشخیص گفتار را پشتیبانی نمی‌کند؛ از کادر نوشتن استفاده کن.";
+    }
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      submit(input.value);
+    });
+    window.addEventListener("pagehide", () => {
+      recognition?.stop();
+      window.speechSynthesis?.cancel();
+    });
+  }
+</script>
+<style>
+  .meka-voice{--voice-orange:#ff8a43;max-width:900px;margin:36px auto 70px;padding:clamp(18px,4vw,42px);border:1px solid #293b4d;border-radius:30px;background:radial-gradient(ellipse at 50% 35%,#17304a 0,#0b1624 48%,#080d15 100%);color:#f3f7fc;text-align:center;direction:rtl;overflow:hidden}
+  .voice-kicker{display:flex;justify-content:center;align-items:center;gap:9px;color:#ffc18f;font-size:11px;letter-spacing:2px;font-weight:800}
+  .voice-kicker span{width:7px;height:7px;border-radius:50%;background:#ff8a43;box-shadow:0 0 16px #ff8a43}
+  .meka-voice h1{margin:14px 0 7px;color:#fff;font-size:clamp(28px,5vw,42px)}
+  .voice-intro{max-width:580px;margin:0 auto;color:#b9c8d8;font-size:14px;line-height:2}
+  .robot-stage{height:310px;max-width:440px;margin:8px auto 0;position:relative;display:grid;place-items:center}
+  .meka-robot{position:relative;z-index:2;width:230px;max-width:65%;filter:drop-shadow(0 15px 25px #0008);animation:robot-float 4s ease-in-out infinite}
+  .robot-orbit{position:absolute;left:50%;top:50%;border:1px solid #6da4ce40;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg)}
+  .orbit-one{width:310px;height:125px}
+  .orbit-two{width:360px;height:165px;transform:translate(-50%,-50%) rotate(24deg);border-color:#ff9a5440}
+  .robot-glow{position:absolute;left:50%;top:58%;width:180px;height:180px;border-radius:50%;transform:translate(-50%,-50%);background:#ff8a431b;filter:blur(30px)}
+  .robot-status{position:absolute;z-index:3;bottom:3px;padding:6px 14px;border:1px solid #3d566c;border-radius:999px;background:#101e2c;color:#bfe7f3;font-size:11px}
+  .voice-console{max-width:610px;margin:12px auto 0;padding:22px;border:1px solid #31465a;border-radius:22px;background:#0a1420d9}
+  .voice-mic{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 10px;border:0;border-radius:50%;background:linear-gradient(145deg,#ffb36c,#ff7137);color:#17100c;box-shadow:0 0 0 9px #ff8a4318,0 8px 32px #ff81394d;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .voice-mic svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .voice-mic:hover{transform:scale(1.05)}
+  .voice-mic.listening{animation:mic-pulse 1.2s infinite;box-shadow:0 0 0 14px #ff8a4320,0 0 40px #ff8a43}
+  .voice-mic:disabled{opacity:.45;cursor:not-allowed}
+  .voice-hint{margin:8px 0 14px;color:#d4e2ed;font-size:13px}
+  .voice-transcript,.voice-answer{padding:13px 15px;border:1px solid #304459;border-radius:14px;background:#101e2b;color:#e6eff7;font-size:13px;line-height:2;text-align:right;overflow-wrap:anywhere}
+  .voice-answer{margin-top:10px;color:#c4d8e9}
+  .voice-text{display:flex;gap:8px;margin-top:12px}
+  .voice-text input{flex:1;min-width:0;padding:11px 13px;border:1px solid #41576b;border-radius:12px;background:#09111b;color:white;font:13px "Vazirmatn Variable",Tahoma,sans-serif}
+  .voice-text button{padding:9px 17px;border:0;border-radius:12px;background:#ff8a43;color:#21140d;font-weight:800;cursor:pointer}
+  .voice-options{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;color:#9fb4c7;font-size:11px}
+  .voice-options label{display:flex;align-items:center;gap:6px}
+  .voice-options input{accent-color:#ff8a43}
+  .voice-privacy{max-width:650px;margin:16px auto 0;color:#8498ac;font-size:10px;line-height:2}
+  @keyframes robot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @keyframes mic-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @media(max-width:600px){.meka-voice{margin:18px 0 48px;padding:18px 13px;border-radius:20px}.robot-stage{height:260px}.meka-robot{width:205px}.orbit-one{width:260px}.orbit-two{width:300px}.voice-console{padding:15px}.voice-options{justify-content:center}}
+  @media(prefers-reduced-motion:reduce){.meka-robot,.voice-mic.listening{animation:none}}
+</style>
