@@ -55,7 +55,7 @@ try {
   assert.ok(
     sourceLinks.every((href) => {
       const target = new URL(href);
-      return target.origin === location.origin && target.pathname.startsWith("/mekahoosh/");
+      return target.origin === origin && target.pathname.startsWith("/mekahoosh/");
     }),
     "Local sources must remain within the MekaHoosh site",
   );
