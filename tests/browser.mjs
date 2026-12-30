@@ -157,13 +157,21 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("#offline-state").textContent.includes("آماده"),
   );
-  await page.context().setOffline(true);
-  await goto("challenge/");
+  await page.waitForFunction(
+    async () => (await navigator.serviceWorker.ready).active?.state === "activated",
+    null,
+    { timeout: 10000 },
+  );
+  // A newly installed worker may not control the document that registered it.
+  // Reload once while online, then verify control before simulating offline mode.
+  await page.reload();
   await page.waitForFunction(
     () => Boolean(navigator.serviceWorker.controller),
     null,
     { timeout: 10000 },
   );
+  await page.context().setOffline(true);
+  await goto("challenge/");
   await page.waitForFunction(
     () => {
       const answer = document.querySelector(
