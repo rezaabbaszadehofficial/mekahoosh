@@ -5,6 +5,7 @@ export const url = (s = "") => base + "/" + s.replace(/^\/+/, "");
 export const labels: Record<string, string> = {
   dashboard: "دفتر یادگیری من",
   news: "اتاق خبر هوش مصنوعی",
+  tools: "دانشنامه ابزارهای هوش مصنوعی",
   "ai-tools": "دانشنامه ابزارهای هوش مصنوعی",
   editorial: "مدیریت و تحریریه مکاهوش",
   workshop: "پایتون برای مهندسان؛ از دادهٔ موتور تا گزارش n8n",
