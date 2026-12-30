@@ -264,18 +264,25 @@ const { webhookUrl = "", knowledge } = Astro.props;
   .mk-launcher {
     position: fixed;
     z-index: 1000;
-    right: 22px;
-    bottom: 22px;
-    width: 60px;
-    height: 60px;
-    border: 1px solid #ffae78;
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: auto;
+    bottom: max(18px, env(safe-area-inset-bottom, 0px));
+    width: 52px;
+    height: 52px;
+    border: 1px solid #52677b;
     border-radius: 50%;
-    background: #ff802f;
-    color: #14100c;
-    box-shadow: 0 10px 32px #0008;
-    padding: 2px;
+    background: #101c29;
+    color: #f6f8fc;
+    box-shadow: 0 6px 20px #0007;
+    padding: 3px;
     overflow: hidden;
     cursor: pointer;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .mk-launcher:hover,.mk-launcher:focus-visible {
+    transform: translateY(-2px);
+    border-color: #ffae78;
+    box-shadow: 0 9px 24px #0008;
   }
   .mk-launcher img {
     display: block;
@@ -286,8 +293,9 @@ const { webhookUrl = "", knowledge } = Astro.props;
   .mk-panel {
     position: fixed;
     z-index: 1001;
-    right: 22px;
-    bottom: 96px;
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: auto;
+    bottom: max(82px, calc(env(safe-area-inset-bottom, 0px) + 72px));
     width: min(410px, calc(100vw - 28px));
     height: min(620px, calc(100dvh - 126px));
     min-height: min(340px, calc(100dvh - 106px));
@@ -480,16 +488,18 @@ const { webhookUrl = "", knowledge } = Astro.props;
   }
   @media (max-width: 540px) {
     .mk-launcher {
-      right: 15px;
-      bottom: 15px;
-      width: 56px;
-      height: 56px;
+      left: max(12px, env(safe-area-inset-left, 0px));
+      right: auto;
+      bottom: max(14px, env(safe-area-inset-bottom, 0px));
+      width: 48px;
+      height: 48px;
     }
     .mk-panel {
-      right: 10px;
-      bottom: 82px;
-      width: calc(100vw - 20px);
-      height: min(630px, calc(100dvh - 100px));
+      left: max(10px, env(safe-area-inset-left, 0px));
+      right: auto;
+      bottom: max(72px, calc(env(safe-area-inset-bottom, 0px) + 64px));
+      width: min(390px, calc(100vw - 20px));
+      height: min(630px, calc(100dvh - 92px));
     }
   }
 </style>
