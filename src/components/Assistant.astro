@@ -48,6 +48,12 @@ const { webhookUrl = "", knowledge } = Astro.props;
         </p>
       </div>
     </div>
+    <nav class="mk-quick" aria-label="دسترسی سریع مکا">
+      <button type="button" data-prompt="مسیر یادگیری هوش مصنوعی را از صفر پیشنهاد بده">مسیر یادگیری</button>
+      <button type="button" data-prompt="درس‌ها و آموزش‌های پایتون مکاهوش را پیدا کن">درس‌های پایتون</button>
+      <button type="button" data-prompt="آزمایشگاه‌ها و ابزارهای تعاملی مکاهوش را معرفی کن">آزمایشگاه‌ها</button>
+      <button type="button" data-prompt="خدمات مهندسی و راه‌های ارتباط با مکاهوش را پیدا کن">خدمات و ارتباط</button>
+    </nav>
     <p class="mk-status" role="status" aria-live="polite" data-status></p>
     <form class="mk-form" data-form>
       <label class="sr-only" for="mk-ai-input">
@@ -145,6 +151,12 @@ const { webhookUrl = "", knowledge } = Astro.props;
     }
 
     openButton.addEventListener("click", () => setOpen(panel.hidden));
+    root.querySelectorAll<HTMLButtonElement>("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.prompt || "";
+        form.requestSubmit();
+      });
+    });
     closeButton.addEventListener("click", () => setOpen(false));
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !panel.hidden) setOpen(false);
@@ -373,6 +385,25 @@ const { webhookUrl = "", knowledge } = Astro.props;
     border: 1px solid #465565;
     border-radius: 20px;
     color: #ffc18b;
+  }
+  .mk-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 10px;
+  }
+  .mk-quick button {
+    border: 1px solid #35495a;
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: #101c27;
+    color: #bdebf0;
+    font: 11px/1.6 "Vazirmatn Variable", Tahoma, sans-serif;
+    cursor: pointer;
+  }
+  .mk-quick button:hover, .mk-quick button:focus-visible {
+    border-color: #ff923d;
+    outline: 2px solid #ff923d55;
   }
   .mk-status {
     min-height: 22px;
