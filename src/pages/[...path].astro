@@ -109,15 +109,10 @@ const nav = [
   "",
   "academy",
   "schools",
-  "learn",
   "labs",
   "portfolio",
   "blog",
-  "news",
-  "assistant",
   "tools",
-  "ai-tools",
-  "about",
 ];
 const schema = [
   {
@@ -389,16 +384,13 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 >
                   <span>شروع دوره هوش مصنوعی</span> <ArrowLeft size={19} />
                 </a>
-                <a class="btn secondary" href={url("assistant/")}> <Bot size={19} /> صحبت با مکا </a>
-                <a class="btn secondary" href="#agents">
-                  <Bot size={19} />
-                  شبیه‌سازی مکا
+                <a class="btn secondary" href={url("paths/")}>
+                  انتخاب مسیر یادگیری <ArrowLeft size={18} />
                 </a>
               </div>
               <a class="desk-link" href={url("dashboard/")}>
                 دفتر یادگیری من · پیشرفت و نشانک‌ها <ArrowLeft size={17} />
               </a>
-              <a class="desk-link" href={url("blog/mekahoosh-roadmap/")}>نقشهٔ جامع پروژهٔ مکاهوش <ArrowLeft size={17} /></a>
             </div>
             <figure>
               <img
@@ -417,100 +409,10 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                 height="1080"
                 fetchpriority="high"
               />
-              <button class="guide" aria-haspopup="dialog">
-                <Bot size={21} /> راهنمای مکا
-              </button>
             </figure>
           </section>
-          <dialog aria-labelledby="guide-title">
-            <form method="dialog">
-              <button class="btn secondary">بستن</button>
-            </form>
-            <h2 id="guide-title">چه چیزی را می‌خواهی امتحان کنی؟</h2>
-            <label for="intent">هدف یا موضوعت را بنویس</label>
-            <input
-              id="intent"
-              type="search"
-              placeholder="مثلاً اتوماسیون، ربات یا خرابی موتور"
-              maxlength="120"
-            />
-            <p id="advice" role="status">
-              بر اساس واژه‌های تو از میان تمرین‌های مکاهوش پیشنهاد می‌دهم.
-            </p>
-            {labs.map(([r, t, h, id]) => (
-              <a
-                class="item"
-                data-topic={t + " " + h + " " + r}
-                href={url(r + "/#" + id)}
-              >
-                {t}
-                <ArrowLeft />
-              </a>
-            ))}
-            <a
-              class="item"
-              data-topic="پایتون برنامه نویسی موتور کد python کارگاه گزارش n8n"
-              href={url("workshop/")}
-            >
-              کارگاه پایتون و n8n <ArrowLeft />
-            </a>
-            {[
-              [
-                "learn/python-data",
-                "پایتون python برنامه نویسی داده",
-                "اولین برنامه پایتون",
-              ],
-              [
-                "learn/sql-data",
-                "sql sqlite اس کیو ال پایگاه داده",
-                "درس SQL با دادهٔ موتور",
-              ],
-              [
-                "learn/ai-n8n",
-                "n8n chatgpt openai api دستیار اتصال",
-                "اتصال مدل زبانی به n8n",
-              ],
-              [
-                "videos/ai-zero-01",
-                "سیب میوه ویدیو ویدئو اینستاگرام ریلز",
-                "هوش مصنوعی از صفر با مثال سیب",
-              ],
-              [
-                "learn/ai-llm",
-                "llm مدل زبانی پاسخ متن",
-                "مدل زبانی چطور پاسخ می‌دهد؟",
-              ],
-            ]
-              .filter(([r]) => all.some((p) => route(p) === r))
-              .map(([r, text, title]) => (
-                <a class="item" data-topic={text} href={url(r + "/")}>
-                  {title}
-                  <ArrowLeft />
-                </a>
-              ))}
-            <a
-              class="item"
-              data-topic="پروژه هوش مصنوعی گزارش اتوماسیون خودکار n8n داده موتور"
-              href={url("journey/")}
-            >
-              مسیر پروژه موتور تا n8n <ArrowLeft />
-            </a>
-            <a
-              class="item"
-              data-topic="طراحی سفارش خدمات گرافیک موشن همکاری"
-              href={url("contact/#brief")}
-            >
-              درخواست همکاری <ArrowLeft />
-            </a>
-            <a class="item" href={url("search/#reader")}>
-              پیدا کردن پاسخ در متن مکاهوش <ArrowLeft />
-            </a>
-            <a class="item" href={url("schools/")}>
-              همه مسیرها <ArrowLeft />
-            </a>
-          </dialog>
+          <MekaVoice compact knowledge={all.map((item) => ({ title: item.data.title, path: "/" + route(item) + "/", description: item.data.description || item.data.meta || item.data.category }))} />
           <Launch latest={latest} />
-          <Network all={all} logo={s.logo} />
           <div class="entry">
             <a href={url("paths/")}>
               <span>از کجا شروع کنم؟</span> انتخاب زبان و پروژه هوش مصنوعی{" "}
@@ -521,17 +423,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <ArrowLeft size={18} />
             </a>
           </div>
-          <section class="intel-entry" aria-labelledby="intel-entry-title">
-            <div class="intel-entry-mark"><Bot size={25} /></div>
-            <div>
-              <small>MEKAHOOSH INTELLIGENCE · مرکز دانش و ابزار</small>
-              <h2 id="intel-entry-title">مغز هوشمند مکاهوش</h2>
-              <p>یک نقطه ورود برای آموزش، آزمایشگاه‌های مهندسی و نقشه راه سامانه‌های هوشمند؛ با وضعیت شفاف قابلیت‌های فعال و آینده.</p>
-            </div>
-            <a class="btn" href={url("intelligence/")}>کاوش اکوسیستم <ArrowLeft size={18} /></a>
-          </section>
           <Academy course={course} home />
-          <MekaVoice knowledge={all.map((item) => ({ title: item.data.title, path: "/" + route(item) + "/", description: item.data.description || item.data.meta || item.data.category }))} />
           <section class="block schools">
             <div class="row">
               <h2>مدارس تخصصی</h2>
@@ -599,6 +491,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               />
             </section>
           ))}
+          <Network all={all} logo={s.logo} />
           <section class="about block">
             <img
               src={url(s.portrait)}
@@ -1169,56 +1062,6 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
       }
       const menu = document.querySelector("nav")!,
         toggle = document.querySelector<HTMLButtonElement>("header button")!;
-      document
-        .querySelector(".guide")
-        ?.addEventListener("click", () =>
-          document.querySelector("dialog")?.showModal(),
-        );
-      const intent = document.querySelector<HTMLInputElement>("#intent");
-      if (intent) {
-        const options = Array.from(
-          document.querySelectorAll<HTMLElement>("dialog [data-topic]"),
-        );
-        intent.oninput = () => {
-          const terms = intent.value
-            .toLowerCase()
-            .replaceAll("ي", "ی")
-            .replaceAll("ك", "ک")
-            .replace("کوانتوم", "کیوبیت")
-            .replace("ماشین لرنینگ", "knn")
-            .replace("یادگیری ماشین", "knn")
-            .replace("python", "پایتون")
-            .split(/[^a-z0-9آ-ی]+/)
-            .filter(
-              (t) =>
-                t.length >= 3 &&
-                ![
-                  "روی",
-                  "برای",
-                  "چطور",
-                  "شروع",
-                  "کنم",
-                  "میخوام",
-                  "آموزش",
-                  "یک",
-                ].includes(t),
-            );
-          const scores = options.map(
-            (a) =>
-              terms.filter((t) => a.dataset.topic!.toLowerCase().includes(t))
-                .length,
-          );
-          const best = Math.max(...scores);
-          options.forEach(
-            (a, i) => (a.hidden = best > 0 && scores[i] !== best),
-          );
-          document.querySelector("#advice")!.textContent = best
-            ? "پیشنهاد من برای شروع"
-            : intent.value
-              ? "تطبیق دقیقی پیدا نکردم. از فهرست زیر انتخاب کن."
-              : "موضوعت را با تمرین‌های موجود تطبیق می‌دهم.";
-        };
-      }
       function show(open: boolean) {
         menu.classList.toggle("open", open);
         toggle.setAttribute("aria-expanded", String(open));
