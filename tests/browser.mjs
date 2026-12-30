@@ -16,6 +16,10 @@ page.on("pageerror", (err) => errors.push(err.message));
 page.on("console", (message) => {
   if (message.type() === "error") console.log("BROWSER_CONSOLE_ERROR", message.text());
 });
+page.on("requestfailed", (request) => {
+  if (request.url().includes("/_astro/") || request.url().includes("offline.js"))
+    console.log("BROWSER_REQUEST_FAILED", request.url(), request.failure()?.errorText);
+});
 page.on("response", (r) => {
   if (r.status() >= 400) errors.push([r.status(), r.url()]);
   if (r.url().endsWith("/offline.js"))
@@ -203,18 +207,43 @@ try {
   await goto("challenge/");
   const challengeDiagnostics = await page.evaluate(async () => {
     const cacheNames = await caches.keys();
+    const scriptElements = [...document.scripts];
+    const scripts = await Promise.all(scriptElements.map(async (script) => {
+      const src = script.src;
+      const cacheHits = [];
+      if (src) {
+        for (const name of cacheNames) {
+          const cache = await caches.open(name);
+          const response = await cache.match(src, { ignoreSearch: true });
+          if (response) cacheHits.push({
+            cache: name,
+            status: response.status,
+            contentType: response.headers.get("content-type"),
+            contentLength: response.headers.get("content-length"),
+          });
+        }
+      }
+      return {
+        src,
+        type: script.type,
+        async: script.async,
+        defer: script.defer,
+        cacheHits,
+      };
+    }));
     const cacheSummaries = await Promise.all(cacheNames.map(async (name) => {
       const cache = await caches.open(name);
       const requests = await cache.keys();
-      return { name, count: requests.length, challengeHtml: requests.some((r) => r.url.endsWith("/challenge/")) };
+      return {
+        name,
+        count: requests.length,
+        challengeHtml: requests.some((r) => r.url.endsWith("/challenge/")),
+        challengeScripts: requests
+          .map((r) => r.url)
+          .filter((url) => url.includes("/_astro/Challenge")),
+      };
     }));
     const answerButtons = [...document.querySelectorAll('#mission [data-answer="true"]')];
-    const scripts = [...document.scripts].map((script) => ({
-      src: script.src,
-      type: script.type,
-      async: script.async,
-      defer: script.defer,
-    }));
     const resources = performance.getEntriesByType("resource")
       .filter((entry) => entry.initiatorType === "script")
       .map((entry) => ({ name: entry.name, duration: Math.round(entry.duration), transferSize: entry.transferSize }));
