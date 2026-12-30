@@ -40,6 +40,7 @@ import Episode from "../components/Episode.astro";
 import FruitLab from "../components/FruitLab.astro";
 import Launch from "../components/Launch.astro";
 import Assistant from "../components/Assistant.astro";
+import MekaVoice from "../components/MekaVoice.astro";
 import assistantConfig from "../assistant.json";
 import Dashboard from "../components/Dashboard.astro";
 import Pin from "../components/Pin.astro";
@@ -79,6 +80,7 @@ const course = all
   .sort((a, b) => a.data.chapter! - b.data.chapter!);
 const title = home ? s.seo : d?.title || category || labels[group];
 const desc =
+  (path === "assistant" && "دستیار صوتی مکاهوش؛ با ربات مکا به فارسی صحبت کن و محتوای آموزشی سایت را جست‌وجو کن.") ||
   (path === "dashboard" &&
     "ادامهٔ یادگیری، نشانک‌ها و انتقال پیشرفت بین مرورگرها با فایل شخصی.") ||
   (path === "services" &&
@@ -112,6 +114,7 @@ const nav = [
   "portfolio",
   "blog",
   "news",
+  "assistant",
   "tools",
   "ai-tools",
   "about",
@@ -622,6 +625,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
           </div>
           <h1 data-pagefind-meta="title">{title}</h1>
           {path === "dashboard" && <Dashboard course={course} all={all} />}
+          {path === "assistant" && <MekaVoice knowledge={all.map((item) => ({ title: item.data.title, path: "/" + route(item) + "/", description: item.data.description || item.data.meta || item.data.category }))} />}
           {path === "news" && (
             <>
               <p class="lead">خبرهای شرکت‌ها و آزمایشگاه‌های هوش مصنوعی؛ با تاریخ رویداد، خلاصه تحریریه و پیوند به منبع اولیه. خبرهای مهم پیش از انتشار بازبینی می‌شوند.</p>
