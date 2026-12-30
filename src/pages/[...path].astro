@@ -422,8 +422,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               </button>
             </figure>
           </section>
-          <MekaVoice knowledge={all.map((item) => ({ title: item.data.title, path: "/" + route(item) + "/", description: item.data.description || item.data.meta || item.data.category }))} />
-          <dialog aria-labelledby="guide-title">
+                    <dialog aria-labelledby="guide-title">
             <form method="dialog">
               <button class="btn secondary">بستن</button>
             </form>
@@ -532,6 +531,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
             <a class="btn" href={url("intelligence/")}>کاوش اکوسیستم <ArrowLeft size={18} /></a>
           </section>
           <Academy course={course} home />
+          <MekaVoice knowledge={all.map((item) => ({ title: item.data.title, path: "/" + route(item) + "/", description: item.data.description || item.data.meta || item.data.category }))} />
           <section class="block schools">
             <div class="row">
               <h2>مدارس تخصصی</h2>
@@ -642,15 +642,28 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <List items={all.filter((p) => kind(p) === "news")} />
             </>
           )}
-          {(path === "ai-tools" || path === "tools") && (
+          {path === "tools" && (
             <>
-              <p class="lead">دانشنامه دسته‌بندی‌شده ابزارها و شرکت‌های هوش مصنوعی؛ از مدل‌های زبانی و پژوهش تا صدا، تصویر، ویدئو، برنامه‌نویسی و کاربردهای تخصصی صنعت.</p>
+              <p class="lead">دانشنامه ابزارهای هوش مصنوعی؛ فهرست ابزارها و شرکت‌ها برای جست‌وجو، شناخت کاربردها و مقایسه اولیه. برای انتخاب ابزار متناسب با مسئله‌ات از راهنمای انتخاب استفاده کن.</p>
               <div class="buttons">
-                <a class="btn secondary" href={url(cat("ابزارهای هوش مصنوعی") + "/")}>همه ابزارها</a>
+                <a class="btn secondary" href={url("ai-tools/")}>راهنمای انتخاب ابزار</a>
                 <a class="btn secondary" href={url("learn/ai-tools-map/")}>نقشه اکوسیستم AI</a>
               </div>
               <List items={all.filter((p) => p.data.category === "ابزارهای هوش مصنوعی")} />
             </>
+          )}
+          {path === "ai-tools" && (
+            <section class="promo">
+              <div>
+                <small>AI TOOL SELECTOR · راهنمای انتخاب</small>
+                <h2>از مسئله شروع کن، نه از نام ابزار</h2>
+                <p>اگر هنوز نمی‌دانی کدام ابزار مناسب کارت است، ابتدا نقشه اکوسیستم را ببین و سپس ابزارها را در دانشنامه بررسی کن. این صفحه فعلاً راهنمای مسیر است و ادعای پیشنهاددهنده هوشمند یا رتبه‌بندی خودکار ندارد.</p>
+              </div>
+              <div class="buttons">
+                <a class="btn" href={url("learn/ai-tools-map/")}>مشاهده نقشه اکوسیستم</a>
+                <a class="btn secondary" href={url("tools/")}>ورود به دانشنامه ابزارها</a>
+              </div>
+            </section>
           )}
           {path === "editorial" && (
             <section class="promo">
@@ -1055,11 +1068,14 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
                   <Versions />
                 </>
               ) : (
+                {#if false}{/if}
                 <List
                   items={
                     path === "videos"
                       ? filtered.filter((p) => p !== latest)
-                      : filtered
+                      : ["news", "tools", "ai-tools"].includes(path)
+                        ? []
+                        : filtered
                   }
                 />
               )}
