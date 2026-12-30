@@ -13,21 +13,8 @@ const page = await browser.newPage({
 page.setDefaultTimeout(7500);
 const errors = [];
 page.on("pageerror", (err) => errors.push(err.message));
-page.on("console", (message) => {
-  if (message.type() === "error") console.log("BROWSER_CONSOLE_ERROR", message.text());
-});
-page.on("requestfailed", (request) => {
-  if (request.url().includes("/_astro/") || request.url().includes("offline.js"))
-    console.log("BROWSER_REQUEST_FAILED", request.url(), request.failure()?.errorText);
-});
 page.on("response", (r) => {
   if (r.status() >= 400) errors.push([r.status(), r.url()]);
-  if (r.url().endsWith("/offline.js"))
-    console.log("OFFLINE_SCRIPT_RESPONSE", r.status(), r.headers()["content-type"]);
-});
-page.on("requestfailed", (r) => {
-  if (r.url().includes("offline.js"))
-    console.log("OFFLINE_SCRIPT_REQUEST_FAILED", r.url(), r.failure()?.errorText);
 });
 const goto = async (path) => {
   await page.goto(base + path);
@@ -170,102 +157,26 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("#offline-state").textContent.includes("آماده"),
   );
-  const offlineSnapshot = async (label) => {
-    const snapshot = await page.evaluate(async () => {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      const ready = await navigator.serviceWorker.ready;
-      return {
-        href: location.href,
-        origin: location.origin,
-        controller: navigator.serviceWorker.controller?.scriptURL || null,
-        ready: ready.active
-          ? { scriptURL: ready.active.scriptURL, state: ready.active.state }
-          : null,
-        registrations: registrations.map((registration) => ({
-          scope: registration.scope,
-          active: registration.active
-            ? { scriptURL: registration.active.scriptURL, state: registration.active.state }
-            : null,
-          installing: registration.installing
-            ? { scriptURL: registration.installing.scriptURL, state: registration.installing.state }
-            : null,
-          waiting: registration.waiting
-            ? { scriptURL: registration.waiting.scriptURL, state: registration.waiting.state }
-            : null,
-        })),
-        caches: await caches.keys(),
-        stateText: document.querySelector("#offline-state")?.textContent || "",
-      };
-    });
-    console.log(label, JSON.stringify(snapshot));
-  };
-  await offlineSnapshot("OFFLINE_DEBUG_AFTER_INSTALL");
+  await page.waitForFunction(
+    async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return (
+        registration?.active?.state === "activated" &&
+        navigator.serviceWorker.controller?.scriptURL === registration.active.scriptURL
+      );
+    },
+    null,
+    { timeout: 10000 },
+  );
+  // Ensure the newly activated worker controls this document before going offline.
   await page.reload();
-  await page.waitForTimeout(500);
-  await offlineSnapshot("OFFLINE_DEBUG_AFTER_RELOAD");
+  await page.waitForFunction(
+    () => Boolean(navigator.serviceWorker.controller),
+    null,
+    { timeout: 10000 },
+  );
   await page.context().setOffline(true);
   await goto("challenge/");
-  const challengeDiagnostics = await page.evaluate(async () => {
-    const cacheNames = await caches.keys();
-    const scriptElements = [...document.scripts];
-    const scripts = await Promise.all(scriptElements.map(async (script) => {
-      const src = script.src;
-      const cacheHits = [];
-      if (src) {
-        for (const name of cacheNames) {
-          const cache = await caches.open(name);
-          const response = await cache.match(src, { ignoreSearch: true });
-          if (response) cacheHits.push({
-            cache: name,
-            status: response.status,
-            contentType: response.headers.get("content-type"),
-            contentLength: response.headers.get("content-length"),
-          });
-        }
-      }
-      return {
-        src,
-        type: script.type,
-        async: script.async,
-        defer: script.defer,
-        cacheHits,
-      };
-    }));
-    const cacheSummaries = await Promise.all(cacheNames.map(async (name) => {
-      const cache = await caches.open(name);
-      const requests = await cache.keys();
-      return {
-        name,
-        count: requests.length,
-        challengeHtml: requests.some((r) => r.url.endsWith("/challenge/")),
-        challengeScripts: requests
-          .map((r) => r.url)
-          .filter((url) => url.includes("/_astro/Challenge")),
-      };
-    }));
-    const answerButtons = [...document.querySelectorAll('#mission [data-answer="true"]')];
-    const resources = performance.getEntriesByType("resource")
-      .filter((entry) => entry.initiatorType === "script")
-      .map((entry) => ({ name: entry.name, duration: Math.round(entry.duration), transferSize: entry.transferSize }));
-    return {
-      readyState: document.readyState,
-      online: navigator.onLine,
-      controller: navigator.serviceWorker.controller?.scriptURL || null,
-      title: document.title,
-      missionPresent: Boolean(document.querySelector("#mission")),
-      answerButtons: answerButtons.map((button) => ({
-        text: button.textContent?.trim(),
-        hidden: button.hidden,
-        disabled: button.disabled,
-        handlerType: typeof button.onclick,
-      })),
-      advanceHidden: document.querySelector("#advance")?.hidden,
-      scripts,
-      resources,
-      cacheSummaries,
-    };
-  });
-  console.log("OFFLINE_CHALLENGE_DIAGNOSTICS", JSON.stringify(challengeDiagnostics));
   await page.waitForFunction(
     () => {
       const answer = document.querySelector('#mission [data-answer="true"]');
