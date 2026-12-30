@@ -159,7 +159,30 @@ try {
   );
   await page.context().setOffline(true);
   await goto("challenge/");
-  await click("[data-answer=true]:visible");
+  await page.waitForFunction(
+    () => Boolean(navigator.serviceWorker.controller),
+    null,
+    { timeout: 10000 },
+  );
+  await page.waitForFunction(
+    () => {
+      const answer = document.querySelector<HTMLButtonElement>(
+        '#mission [data-answer="true"]',
+      );
+      return answer instanceof HTMLButtonElement && typeof answer.onclick === "function";
+    },
+    null,
+    { timeout: 10000 },
+  );
+  await click('#mission [data-answer="true"]:visible');
+  await page.waitForFunction(
+    () => {
+      const next = document.querySelector<HTMLButtonElement>("#advance");
+      return next instanceof HTMLButtonElement && !next.hidden;
+    },
+    null,
+    { timeout: 5000 },
+  );
   assert(await page.locator("#advance").isVisible());
   await goto("workshop/");
   await page.press("#penalty", "ArrowRight");
