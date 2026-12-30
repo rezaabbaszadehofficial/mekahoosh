@@ -157,9 +157,40 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("#offline-state").textContent.includes("آماده"),
   );
+  await page.waitForFunction(
+    async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return (
+        registration?.active?.state === "activated" &&
+        navigator.serviceWorker.controller?.scriptURL === registration.active.scriptURL
+      );
+    },
+    null,
+    { timeout: 10000 },
+  );
+  // Ensure the newly activated worker controls this document before going offline.
+  await page.reload();
+  await page.waitForFunction(
+    () => Boolean(navigator.serviceWorker.controller),
+    null,
+    { timeout: 10000 },
+  );
   await page.context().setOffline(true);
   await goto("challenge/");
-  await click("[data-answer=true]:visible");
+  await page.waitForFunction(
+    () => {
+      const answer = document.querySelector('#mission [data-answer="true"]');
+      return answer instanceof HTMLButtonElement && typeof answer.onclick === "function";
+    },
+    null,
+    { timeout: 10000 },
+  );
+  await click('#mission [data-answer="true"]:visible');
+  await page.waitForFunction(
+    () => document.querySelector("#advance")?.hidden === false,
+    null,
+    { timeout: 5000 },
+  );
   assert(await page.locator("#advance").isVisible());
   await goto("workshop/");
   await page.press("#penalty", "ArrowRight");

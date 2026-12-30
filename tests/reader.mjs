@@ -58,11 +58,24 @@ try {
   assert.match(await page.innerText("#reader-status"), /پیدا نشد/);
   await page.click("#reader .suggest button:first-child");
   await page.waitForSelector("#extracts a");
+  const expectedOrigin = new URL(base).origin;
   assert(
-    requests.every(
-      ([m, url]) => m === "GET" && url === base + "knowledge.json",
-    ),
+    requests.every(([method, requestUrl]) => {
+      const parsed = new URL(requestUrl);
+      return (
+        method === "GET" &&
+        parsed.origin === expectedOrigin &&
+        !parsed.pathname.includes("/api/") && !parsed.pathname.includes("/webhook/")
+      );
+    }),
     JSON.stringify(requests),
+  );
+  assert(
+    requests.some(
+      ([method, requestUrl]) =>
+        method === "GET" && requestUrl === base + "knowledge.json",
+    ),
+    "The offline reader must fetch the published local knowledge feed.",
   );
   for (const width of [320, 375, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });

@@ -7,9 +7,10 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     env:
       SITE_URL: https://rezaabbaszadehofficial.github.io/mekahoosh
+      QA_URL: http://127.0.0.1:8124/mekahoosh/
       ASTRO_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v6
@@ -31,7 +32,7 @@ jobs:
           console.log("npm audit totals:", JSON.stringify(meta));
           for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
             const via = (item.via ?? []).map((entry) =>
-              typeof entry === "string" ? entry : entry.title + " [" + entry.range + "]"
+              typeof entry === "string" ? entry : entry.title + " [" + entry.range + "] " + (entry.url || "")
             );
             console.log(JSON.stringify({
               package: name,
@@ -47,3 +48,34 @@ jobs:
       - run: npm run build
       - run: python3 tests/site.py
       - run: node tests/assistant.mjs
+      - name: Install Chromium for browser regression tests
+        run: npx playwright-core install --with-deps chromium
+      - name: Set Chromium executable
+        shell: bash
+        run: |
+          echo "CHROME=$(node --input-type=module -e 'import { chromium } from "playwright-core"; process.stdout.write(chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Run browser, reader, integration, widget and workshop tests
+        shell: bash
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 8124 > "$RUNNER_TEMP/meka-preview.log" 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          node --input-type=module <<'NODE'
+          const url = process.env.QA_URL;
+          for (let attempt = 0; attempt < 60; attempt++) {
+            try {
+              const response = await fetch(url);
+              if (response.ok) {
+                console.log("Astro preview is ready:", url);
+                process.exit(0);
+              }
+            } catch {}
+            await new Promise((resolve) => setTimeout(resolve, 500));
+          }
+          throw new Error("Astro preview did not become ready at " + url);
+          NODE
+          node tests/browser.mjs
+          node tests/reader.mjs
+          node tests/integration.mjs
+          node tests/widget.mjs
+          node tests/workshop.mjs

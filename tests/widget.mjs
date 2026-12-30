@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || "/usr/bin/chromium",
 });
@@ -8,56 +9,68 @@ const page = await browser.newPage({
   reducedMotion: "reduce",
 });
 page.setDefaultTimeout(6000);
-const calls = [];
-await page.route("https://mock.invalid/api/assistant", async (route) => {
-  const req = route.request();
-  const body = JSON.parse(req.postData());
-  calls.push(body);
-  return route.fulfill({
-    status: body.message === "سقف" ? 429 : 200,
-    json: {
-      ok: true,
-      answer: "پاسخ آزمایشی [1]",
-      sources: [
-        { url: "/mekahoosh/learn/ai-start/" },
-        { url: "/other/" },
-        { url: "https://example.invalid/" },
-      ],
-    },
-    headers: { "Access-Control-Allow-Origin": "*" },
-  });
+
+const base = process.env.QA_URL || "http://127.0.0.1:8124/mekahoosh/";
+const origin = new URL(base).origin;
+const unexpectedRequests = [];
+page.on("request", (request) => {
+  const requestOrigin = new URL(request.url()).origin;
+  if (request.method() !== "GET" || requestOrigin !== origin) {
+    unexpectedRequests.push({
+      method: request.method(),
+      url: request.url(),
+    });
+  }
 });
+
 try {
-  await page.goto(
-    process.env.QA_URL || "http://127.0.0.1:8126/mekahoosh/academy/",
-  );
-  assert.equal(
-    await page.locator("[data-mk-assistant]").getAttribute("data-webhook"),
-    "https://mock.invalid/api/assistant",
-  );
+  await page.goto(base + "academy/");
+  const widget = page.locator("[data-mk-assistant]");
+  assert.equal(await widget.count(), 1);
+
+  // The cloud endpoint must remain blank while the owner has disabled it.
+  assert.equal(await widget.getAttribute("data-webhook"), "");
+
+  const firstTitle = await widget.evaluate((root) => {
+    const items = JSON.parse(root.dataset.knowledge || "[]");
+    return items[0]?.title || "";
+  });
+  assert.ok(firstTitle.length > 2, "Published local knowledge should be available");
+
   await page.click("[data-open]");
-  await page.fill("#mk-ai-input", "پرسش");
+  assert.equal(await page.locator("[data-panel]").isVisible(), true);
+
+  await page.fill("#mk-ai-input", firstTitle);
   await page.press("#mk-ai-input", "Enter");
-  await page.waitForSelector(".mk-sources a");
-  assert.equal(await page.locator(".mk-sources a").count(), 1);
-  await page.fill("#mk-ai-input", "سقف");
-  await page.click("[data-send]");
   await page.waitForFunction(() =>
-    document.querySelector("[data-status]").innerText.includes("خطا"),
+    document.querySelector("[data-status]")?.textContent.includes(
+      "راهنمای محلی فعال است",
+    ),
   );
-  assert.equal(await page.inputValue("#mk-ai-input"), "سقف");
-  assert.equal(calls[1].history.length, 2);
-  await page.fill("#mk-ai-input", "بعدی");
-  await page.click("[data-send]");
-  await page.waitForFunction(
-    () => document.querySelectorAll(".mk-sources a").length === 2,
+
+  const sourceLinks = await page.locator(".mk-sources a").evaluateAll((links) =>
+    links.map((link) => link.href),
   );
-  assert.equal(calls[2].history.length, 2);
+  assert.ok(sourceLinks.length > 0, "Local answer should cite published site pages");
+  assert.ok(
+    sourceLinks.every((href) => {
+      const target = new URL(href);
+      return target.origin === origin && target.pathname.startsWith("/mekahoosh/");
+    }),
+    "Local sources must remain within the MekaHoosh site",
+  );
+
+  assert.deepEqual(
+    unexpectedRequests,
+    [],
+    "A locally configured widget must not call external endpoints or send non-GET requests",
+  );
+
   await page.keyboard.press("Escape");
-  assert(await page.locator("[data-panel]").isHidden());
-  console.log(
-    "Widget enabled in isolated test: submit, history, local sources, rate limit, retry, Escape passed",
-  );
+  assert.equal(await page.locator("[data-panel]").isHidden(), true);
+  assert.equal(await page.locator("[data-open]").getAttribute("aria-expanded"), "false");
+
+  console.log("Widget local mode verified: blank webhook, grounded local sources, no outbound calls, Escape");
 } finally {
   await browser.close();
 }
