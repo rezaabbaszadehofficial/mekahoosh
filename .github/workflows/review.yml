@@ -7,7 +7,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       SITE_URL: https://rezaabbaszadehofficial.github.io/mekahoosh
       QA_URL: http://127.0.0.1:8124/mekahoosh/
@@ -79,3 +79,12 @@ jobs:
           node tests/integration.mjs
           node tests/widget.mjs
           node tests/workshop.mjs
+          node scripts/performance.mjs
+      - name: Upload Lighthouse JSON baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mekahoosh-lighthouse-baseline
+          path: artifacts/lighthouse/
+          if-no-files-found: warn
+          retention-days: 7
