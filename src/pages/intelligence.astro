@@ -139,6 +139,20 @@ const modules = [
           <div class="roadmap-item"><span>فاز ۰۴</span><b>ایجنت‌ها و اتوماسیون</b><small>نیازمند زیرساخت و تأیید مالک</small></div>
         </div>
       </section>
+      <section class="robot-preview" aria-labelledby="robot-title">
+        <div class="robot-art">
+          <div class="robot-orbit orbit-one"></div><div class="robot-orbit orbit-two"></div>
+          <div class="robot-core"><img src={url("images/meka-assistant-logo.svg")} alt="طرح مفهومی ربات مکا با نشان چرخ‌دنده نارنجی و شبکه فیروزه‌ای" width="220" height="220" loading="lazy" /></div>
+          <span class="robot-node node-a">MEKA / 01</span><span class="robot-node node-b">LOCAL PROTOTYPE</span>
+        </div>
+        <div class="robot-copy">
+          <span class="kicker">MEKA ROBOT · VISUAL CONCEPT</span>
+          <h2 id="robot-title">مکا؛ چهره آشنای هوش مکاهوش</h2>
+          <p>این پیش‌نمایش، جهت هنری نسخه آینده دستیار است: هویت مکانیکی، نگاه فیروزه‌ای، جزئیات نارنجی و زبان بصری هماهنگ با آزمایشگاه مکاهوش.</p>
+          <ul><li>ظاهر مفهومی مستقل از موتور پاسخ‌گویی</li><li>بدون اتصال به API یا ارسال پیام</li><li>آماده بازبینی پیش از جایگزینی آیکون دستیار</li></ul>
+          <span class="robot-status">نمونه طراحی · هنوز فعال نشده</span>
+        </div>
+      </section>
       <section class="closing">
         <div><span class="kicker">ENGINEERING × INTELLIGENCE</span><h2>از یادگیری به ساختن برس.</h2><p>یک درس را انتخاب کن، یک آزمایش انجام بده و نتیجه‌ات را به یک خروجی قابل بررسی تبدیل کن.</p></div>
         <div class="buttons"><a class="btn" href={url("academy/")}>شروع یادگیری <ArrowLeft size={17}/></a><a class="btn secondary" href={url("contact/")}>ارتباط و همکاری <ArrowLeft size={17}/></a></div>
@@ -203,13 +217,25 @@ const modules = [
   .roadmap-item{display:grid;gap:5px;padding:15px;border:1px solid #293847;border-radius:13px;background:#0b141f}
   .roadmap-item span{font:10px monospace;color:#8ca5b8}.roadmap-item b{font-size:13px}.roadmap-item small{font-size:11px;color:var(--soft)}
   .roadmap-item.done{border-color:#28634f}.roadmap-item.done small{color:#6ed7a7}.roadmap-item.next{border-color:#4a6074}
+  .robot-preview{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:36px;margin:12px 0 52px;padding:26px;border:1px solid #294454;border-radius:22px;background:radial-gradient(ellipse at 18% 50%,#153446,#0b131d 65%)}
+  .robot-art{position:relative;min-height:290px;display:grid;place-items:center;overflow:hidden}
+  .robot-core{position:relative;z-index:2;width:220px;height:220px;display:grid;place-items:center;border:1px solid #467186;border-radius:38%;background:radial-gradient(circle,#1b3c4b 0%,#0a111a 72%);box-shadow:0 0 65px #16cde42b}
+  .robot-core img{width:min(78%,220px);height:auto;filter:drop-shadow(0 10px 24px #0009)}
+  .robot-orbit{position:absolute;width:250px;height:250px;border:1px solid #55d5e044;border-radius:50%;transform:rotate(-25deg) scaleX(1.35)}
+  .orbit-two{width:285px;height:180px;border-color:#ff9b4b55;transform:rotate(35deg) scaleX(1.15)}
+  .robot-node{position:absolute;z-index:3;padding:5px 9px;border:1px solid #3c6576;border-radius:99px;background:#09131d;color:#9feaff;font:9px monospace;letter-spacing:1px}
+  .node-a{top:12%;right:8%}.node-b{bottom:12%;left:5%;color:#ffc18b;border-color:#785332}
+  .robot-copy h2{font-size:clamp(23px,3vw,34px);margin:10px 0}
+  .robot-copy p{color:#aebdca;line-height:2}
+  .robot-copy ul{padding-right:20px;color:#c4d2de;font-size:13px;line-height:2.1}
+  .robot-status{display:inline-flex;margin-top:8px;padding:6px 12px;border:1px solid #72512f;border-radius:99px;color:#ffc18b;font-size:11px}
   .closing{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:26px;border:1px solid #315164;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#15384a,#0b1520 60%)}
   .closing p{font-size:14px}.closing .buttons{margin:0}
   .footer-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
   .footer-row a{color:#d7e5ef}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  @media(max-width:1000px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.workflow-section,.roadmap{grid-template-columns:1fr;gap:22px}}
-  @media(max-width:760px){.intelligence .bar{height:auto;min-height:70px;flex-wrap:wrap;padding-block:10px}.intelligence header nav{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.intel-hero{grid-template-columns:1fr;padding:38px 0 30px;gap:24px}.hero-copy{text-align:center}.hero-copy .eyebrow,.hero-actions,.hero-facts{justify-content:center}.intel-hero h1{font-size:clamp(36px,10vw,52px)}.lead{font-size:15px}.brain-panel{padding:14px}.system-strip{grid-template-columns:repeat(2,1fr);gap:15px}.section-heading{align-items:stretch}.module-search{width:100%}.module-grid{grid-template-columns:1fr}.module-card{min-height:190px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-list{grid-template-columns:1fr}.closing{justify-content:center;text-align:center}.closing .buttons{justify-content:center}}
+  @media(max-width:1000px){.robot-preview{grid-template-columns:1fr}.robot-art{min-height:250px}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.workflow-section,.roadmap{grid-template-columns:1fr;gap:22px}}
+  @media(max-width:760px){.robot-preview{padding:18px}.robot-art{min-height:230px}.robot-core{width:180px;height:180px}.robot-orbit{width:210px;height:210px}.orbit-two{width:240px;height:155px}.intelligence .bar{height:auto;min-height:70px;flex-wrap:wrap;padding-block:10px}.intelligence header nav{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.intel-hero{grid-template-columns:1fr;padding:38px 0 30px;gap:24px}.hero-copy{text-align:center}.hero-copy .eyebrow,.hero-actions,.hero-facts{justify-content:center}.intel-hero h1{font-size:clamp(36px,10vw,52px)}.lead{font-size:15px}.brain-panel{padding:14px}.system-strip{grid-template-columns:repeat(2,1fr);gap:15px}.section-heading{align-items:stretch}.module-search{width:100%}.module-grid{grid-template-columns:1fr}.module-card{min-height:190px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-list{grid-template-columns:1fr}.closing{justify-content:center;text-align:center}.closing .buttons{justify-content:center}}
   @media(prefers-reduced-motion:reduce){.module-card{transition:none}.module-card:hover{transform:none}}
 </style>
 <script>
