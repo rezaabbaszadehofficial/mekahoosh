@@ -189,7 +189,7 @@ const { webhookUrl = "", knowledge } = Astro.props;
             const score = useful.reduce((sum, term) => sum + (haystack.includes(term) ? (item.title.includes(term) ? 3 : 1) : 0), 0);
             return { ...item, score };
           }).filter(item => item.score > 0).sort((a,b) => b.score-a.score).slice(0,4);
-          const sources = ranked.map(item => ({url: new URL(item.path.startsWith("/") ? item.path.slice(1) : item.path + "/", window.location.origin + prefix).href}));
+          const sources = ranked.map(item => { const sourcePath = item.path.startsWith("/") ? item.path.slice(1) : item.path; return { url: new URL(sourcePath + "/", window.location.origin + prefix).href }; });
           const answer = ranked.length
             ? "این بخش‌ها از محتوای منتشرشده مکاهوش به پرسشت نزدیک‌اند:\\n\\n" + ranked.map((item,i) => (i+1).toLocaleString("fa") + ". " + item.title + "\\n" + item.description).join("\\n\\n") + "\\n\\nبرای پاسخ دقیق‌تر، یکی از منابع زیر را باز کن و سؤال مشخص‌تری بپرس."
             : "در محتوای فعلی مکاهوش نتیجهٔ دقیقی پیدا نکردم. نام درس، ابزار یا موضوع را کوتاه‌تر بنویس؛ مثلاً «پایتون»، «چرخ‌دنده»، «رباتیک» یا «یادگیری ماشین».";
