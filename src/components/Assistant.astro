@@ -22,7 +22,7 @@ const { webhookUrl = "", knowledge } = Astro.props;
     aria-label="باز کردن دستیار مکاهوش"
     data-open
   >
-    ✦
+    <img src={url("images/meka-assistant-logo.svg")} alt="" width="56" height="56" />
   </button>
   <section
     class="mk-panel"
@@ -32,7 +32,7 @@ const { webhookUrl = "", knowledge } = Astro.props;
     data-panel
   >
     <header class="mk-head">
-      <span class="mk-mark">م</span>
+      <img class="mk-mark" src={url("images/meka-assistant-logo.svg")} alt="نشان مکا" width="42" height="42" />
       <span class="mk-title">
         <strong>دستیار هوشمند مکاهوش</strong>
         <small>همراه یادگیری و فناوری</small>
@@ -48,6 +48,12 @@ const { webhookUrl = "", knowledge } = Astro.props;
         </p>
       </div>
     </div>
+    <nav class="mk-quick" aria-label="دسترسی سریع مکا">
+      <button type="button" data-prompt="مسیر یادگیری هوش مصنوعی را از صفر پیشنهاد بده">مسیر یادگیری</button>
+      <button type="button" data-prompt="درس‌ها و آموزش‌های پایتون مکاهوش را پیدا کن">درس‌های پایتون</button>
+      <button type="button" data-prompt="آزمایشگاه‌ها و ابزارهای تعاملی مکاهوش را معرفی کن">آزمایشگاه‌ها</button>
+      <button type="button" data-prompt="خدمات مهندسی و راه‌های ارتباط با مکاهوش را پیدا کن">خدمات و ارتباط</button>
+    </nav>
     <p class="mk-status" role="status" aria-live="polite" data-status></p>
     <form class="mk-form" data-form>
       <label class="sr-only" for="mk-ai-input">
@@ -145,6 +151,12 @@ const { webhookUrl = "", knowledge } = Astro.props;
     }
 
     openButton.addEventListener("click", () => setOpen(panel.hidden));
+    root.querySelectorAll<HTMLButtonElement>("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.prompt || "";
+        form.requestSubmit();
+      });
+    });
     closeButton.addEventListener("click", () => setOpen(false));
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !panel.hidden) setOpen(false);
@@ -261,10 +273,10 @@ const { webhookUrl = "", knowledge } = Astro.props;
     background: #ff802f;
     color: #14100c;
     box-shadow: 0 10px 32px #0008;
-    font: 900 29px/1 sans-serif;
+    padding: 2px;\n    overflow: hidden;\n    cursor: pointer;
     cursor: pointer;
   }
-  .mk-panel {
+  .mk-launcher img {\n    display: block;\n    width: 100%;\n    height: 100%;\n    border-radius: 50%;\n  }\n  .mk-panel {
     position: fixed;
     z-index: 1001;
     right: 22px;
@@ -273,7 +285,7 @@ const { webhookUrl = "", knowledge } = Astro.props;
     height: min(620px, calc(100dvh - 126px));
     min-height: min(340px, calc(100dvh - 106px));
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
     overflow: hidden;
     border: 1px solid #303b48;
     border-radius: 20px;
@@ -373,6 +385,25 @@ const { webhookUrl = "", knowledge } = Astro.props;
     border: 1px solid #465565;
     border-radius: 20px;
     color: #ffc18b;
+  }
+  .mk-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 10px;
+  }
+  .mk-quick button {
+    border: 1px solid #35495a;
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: #101c27;
+    color: #bdebf0;
+    font: 11px/1.6 "Vazirmatn Variable", Tahoma, sans-serif;
+    cursor: pointer;
+  }
+  .mk-quick button:hover, .mk-quick button:focus-visible {
+    border-color: #ff923d;
+    outline: 2px solid #ff923d55;
   }
   .mk-status {
     min-height: 22px;
