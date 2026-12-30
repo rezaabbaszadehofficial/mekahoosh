@@ -120,11 +120,15 @@ try {
       );
     }
     await page.goto(base);
-    await page.click(".guide");
-    await page.fill("#intent", "sql");
-    assert(
-      await page.locator("dialog a[href$='/learn/sql-data/']").isVisible(),
+    assert(await page.locator(".meka-voice-compact .robot-stage").isVisible());
+    assert.equal(
+      await page.locator(".meka-voice-compact .voice-cta").getAttribute("href"),
+      "/mekahoosh/assistant/",
     );
+    const launcher = await page.locator(".mk-launcher").boundingBox();
+    assert(launcher && launcher.x < (await page.evaluate(() => innerWidth)) / 2);
+    await page.goto(base + "assistant/");
+    assert(await page.locator(".meka-voice:not(.meka-voice-compact) .voice-console").isVisible());
   }
   for (const route of process.env.PREVIEW
     ? [""]
