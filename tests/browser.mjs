@@ -13,6 +13,9 @@ const page = await browser.newPage({
 page.setDefaultTimeout(7500);
 const errors = [];
 page.on("pageerror", (err) => errors.push(err.message));
+page.on("console", (message) => {
+  if (message.type() === "error") console.log("BROWSER_CONSOLE_ERROR", message.text());
+});
 page.on("response", (r) => {
   if (r.status() >= 400) errors.push([r.status(), r.url()]);
   if (r.url().endsWith("/offline.js"))
@@ -198,7 +201,56 @@ try {
   await offlineSnapshot("OFFLINE_DEBUG_AFTER_RELOAD");
   await page.context().setOffline(true);
   await goto("challenge/");
-  await click("[data-answer=true]:visible");
+  const challengeDiagnostics = await page.evaluate(async () => {
+    const cacheNames = await caches.keys();
+    const cacheSummaries = await Promise.all(cacheNames.map(async (name) => {
+      const cache = await caches.open(name);
+      const requests = await cache.keys();
+      return { name, count: requests.length, challengeHtml: requests.some((r) => r.url.endsWith("/challenge/")) };
+    }));
+    const answerButtons = [...document.querySelectorAll('#mission [data-answer="true"]')];
+    const scripts = [...document.scripts].map((script) => ({
+      src: script.src,
+      type: script.type,
+      async: script.async,
+      defer: script.defer,
+    }));
+    const resources = performance.getEntriesByType("resource")
+      .filter((entry) => entry.initiatorType === "script")
+      .map((entry) => ({ name: entry.name, duration: Math.round(entry.duration), transferSize: entry.transferSize }));
+    return {
+      readyState: document.readyState,
+      online: navigator.onLine,
+      controller: navigator.serviceWorker.controller?.scriptURL || null,
+      title: document.title,
+      missionPresent: Boolean(document.querySelector("#mission")),
+      answerButtons: answerButtons.map((button) => ({
+        text: button.textContent?.trim(),
+        hidden: button.hidden,
+        disabled: button.disabled,
+        handlerType: typeof button.onclick,
+      })),
+      advanceHidden: document.querySelector("#advance")?.hidden,
+      scripts,
+      resources,
+      cacheSummaries,
+    };
+  });
+  console.log("OFFLINE_CHALLENGE_DIAGNOSTICS", JSON.stringify(challengeDiagnostics));
+  await page.waitForFunction(
+    () => {
+      const answer = document.querySelector('#mission [data-answer="true"]');
+      return answer instanceof HTMLButtonElement && typeof answer.onclick === "function";
+    },
+    null,
+    { timeout: 10000 },
+  );
+  await click('#mission [data-answer="true"]:visible');
+  await page.waitForFunction(
+    () => document.querySelector("#advance")?.hidden === false,
+    null,
+    { timeout: 5000 },
+  );
   assert(await page.locator("#advance").isVisible());
   await goto("workshop/");
   await page.press("#penalty", "ArrowRight");
