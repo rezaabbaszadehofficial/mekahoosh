@@ -8,10 +8,6 @@ const { knowledge, compact = false } = Astro.props;
 ---
 <section class:list={["meka-voice", compact && "meka-voice-compact"]} data-meka-voice data-root={url()} data-knowledge={JSON.stringify(knowledge)}>
   <div class="voice-kicker"><span></span> {compact ? "MEKAHOOSH · LEARNING GUIDE" : "MEKAHOOSH · VOICE ASSISTANT"}</div>
-  <h2>{compact ? "مکا؛ راهنمای مسیر یادگیری تو" : "با مکا صحبت کن"}</h2>
-  <p class="voice-intro">{compact ? "برای پیدا کردن درس، ابزار یا مسیر مناسب از مکا کمک بگیر." : "دستیار مکاهوش برای پیدا کردن آموزش‌ها، ابزارها و مسیرهای یادگیری. دکمه میکروفون را بزن و فارسی صحبت کن."}</p>
-  {compact && <a class="voice-cta" href={url("assistant/")}>گفت‌وگو با مکا <span aria-hidden="true">←</span></a>}
-
   <div class="robot-stage" aria-label="ربات مکا در مرکز صفحه">
     <div class="robot-orbit orbit-one"></div>
     <div class="robot-orbit orbit-two"></div>
@@ -46,6 +42,9 @@ const { knowledge, compact = false } = Astro.props;
     </svg>
     <span class="robot-status" data-robot-status>آماده گفت‌وگو</span>
   </div>
+  <h2>{compact ? "مکا؛ راهنمای مسیر یادگیری تو" : "با مکا صحبت کن"}</h2>
+  <p class="voice-intro">{compact ? "برای پیدا کردن درس، ابزار یا مسیر مناسب از مکا کمک بگیر." : "دستیار مکاهوش برای پیدا کردن آموزش‌ها، ابزارها و مسیرهای یادگیری. دکمه میکروفون را بزن و فارسی صحبت کن."}</p>
+  {compact && <a class="voice-cta" href={url("assistant/")}>گفت‌وگو با مکا <span aria-hidden="true">←</span></a>}
 
   <div class="voice-console">
     <button class="voice-mic" type="button" data-mic aria-label="شروع صحبت با مکا">
