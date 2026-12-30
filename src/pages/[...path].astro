@@ -112,6 +112,7 @@ const nav = [
   "portfolio",
   "blog",
   "news",
+  "tools",
   "ai-tools",
   "about",
 ];
@@ -634,7 +635,7 @@ const reels = socials.find((l) => l.url.includes("instagram.com/"));
               <List items={all.filter((p) => kind(p) === "news")} />
             </>
           )}
-          {path === "ai-tools" && (
+          {(path === "ai-tools" || path === "tools") && (
             <>
               <p class="lead">دانشنامه دسته‌بندی‌شده ابزارها و شرکت‌های هوش مصنوعی؛ از مدل‌های زبانی و پژوهش تا صدا، تصویر، ویدئو، برنامه‌نویسی و کاربردهای تخصصی صنعت.</p>
               <div class="buttons">
