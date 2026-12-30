@@ -15,6 +15,12 @@ const errors = [];
 page.on("pageerror", (err) => errors.push(err.message));
 page.on("response", (r) => {
   if (r.status() >= 400) errors.push([r.status(), r.url()]);
+  if (r.url().endsWith("/offline.js"))
+    console.log("OFFLINE_SCRIPT_RESPONSE", r.status(), r.headers()["content-type"]);
+});
+page.on("requestfailed", (r) => {
+  if (r.url().includes("offline.js"))
+    console.log("OFFLINE_SCRIPT_REQUEST_FAILED", r.url(), r.failure()?.errorText);
 });
 const goto = async (path) => {
   await page.goto(base + path);
@@ -157,6 +163,39 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("#offline-state").textContent.includes("آماده"),
   );
+  const offlineSnapshot = async (label) => {
+    const snapshot = await page.evaluate(async () => {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      const ready = await navigator.serviceWorker.ready;
+      return {
+        href: location.href,
+        origin: location.origin,
+        controller: navigator.serviceWorker.controller?.scriptURL || null,
+        ready: ready.active
+          ? { scriptURL: ready.active.scriptURL, state: ready.active.state }
+          : null,
+        registrations: registrations.map((registration) => ({
+          scope: registration.scope,
+          active: registration.active
+            ? { scriptURL: registration.active.scriptURL, state: registration.active.state }
+            : null,
+          installing: registration.installing
+            ? { scriptURL: registration.installing.scriptURL, state: registration.installing.state }
+            : null,
+          waiting: registration.waiting
+            ? { scriptURL: registration.waiting.scriptURL, state: registration.waiting.state }
+            : null,
+        })),
+        caches: await caches.keys(),
+        stateText: document.querySelector("#offline-state")?.textContent || "",
+      };
+    });
+    console.log(label, JSON.stringify(snapshot));
+  };
+  await offlineSnapshot("OFFLINE_DEBUG_AFTER_INSTALL");
+  await page.reload();
+  await page.waitForTimeout(500);
+  await offlineSnapshot("OFFLINE_DEBUG_AFTER_RELOAD");
   await page.context().setOffline(true);
   await goto("challenge/");
   await click("[data-answer=true]:visible");
