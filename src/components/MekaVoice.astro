@@ -7,7 +7,7 @@ const { knowledge } = Astro.props;
 ---
 <section class="meka-voice" data-meka-voice data-root={url()} data-knowledge={JSON.stringify(knowledge)}>
   <div class="voice-kicker"><span></span> MEKAHOOSH · VOICE ASSISTANT</div>
-  <h1>با مکا صحبت کن</h1>
+  <h2>با مکا صحبت کن</h2>
   <p class="voice-intro">دستیار مکاهوش برای پیدا کردن آموزش‌ها، ابزارها و مسیرهای یادگیری. دکمه میکروفون را بزن و فارسی صحبت کن.</p>
 
   <div class="robot-stage" aria-label="ربات مکا در مرکز صفحه">
@@ -182,7 +182,7 @@ const { knowledge } = Astro.props;
   .meka-voice{--voice-orange:#ff8a43;max-width:900px;margin:36px auto 70px;padding:clamp(18px,4vw,42px);border:1px solid #293b4d;border-radius:30px;background:radial-gradient(ellipse at 50% 35%,#17304a 0,#0b1624 48%,#080d15 100%);color:#f3f7fc;text-align:center;direction:rtl;overflow:hidden}
   .voice-kicker{display:flex;justify-content:center;align-items:center;gap:9px;color:#ffc18f;font-size:11px;letter-spacing:2px;font-weight:800}
   .voice-kicker span{width:7px;height:7px;border-radius:50%;background:#ff8a43;box-shadow:0 0 16px #ff8a43}
-  .meka-voice h1{margin:14px 0 7px;color:#fff;font-size:clamp(28px,5vw,42px)}
+  .meka-voice h2{margin:14px 0 7px;color:#fff;font-size:clamp(28px,5vw,42px)}
   .voice-intro{max-width:580px;margin:0 auto;color:#b9c8d8;font-size:14px;line-height:2}
   .robot-stage{height:310px;max-width:440px;margin:8px auto 0;position:relative;display:grid;place-items:center}
   .meka-robot{position:relative;z-index:2;width:230px;max-width:65%;filter:drop-shadow(0 15px 25px #0008);animation:robot-float 4s ease-in-out infinite}
