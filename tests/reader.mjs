@@ -65,7 +65,7 @@ try {
       return (
         method === "GET" &&
         parsed.origin === expectedOrigin &&
-        !/\\/(?:api|webhook)(?:\\/|$)/i.test(parsed.pathname)
+        !parsed.pathname.includes("/api/") && !parsed.pathname.includes("/webhook/")
       );
     }),
     JSON.stringify(requests),
