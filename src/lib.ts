@@ -4,6 +4,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const url = (s = "") => base + "/" + s.replace(/^\/+/, "");
 export const labels: Record<string, string> = {
   dashboard: "دفتر یادگیری من",
+  assistant: "دستیار صوتی مکاهوش",
   news: "اتاق خبر هوش مصنوعی",
   tools: "دانشنامه ابزارهای هوش مصنوعی",
   "ai-tools": "راهنمای انتخاب ابزارهای هوش مصنوعی",
