@@ -1,0 +1,242 @@
+---
+import { url } from "../lib";
+import site from "../site.json";
+import "@fontsource-variable/vazirmatn";
+import "../style.css";
+import { ArrowLeft, ArrowUpLeft, Bot, BookOpen, BrainCircuit, ChartNoAxesCombined, Code2, Compass, Cpu, Database, FlaskConical, GraduationCap, Network, Workflow } from "@lucide/astro";
+const modules = [
+  { id: "knowledge", title: "دانش مهندسی", en: "KNOWLEDGE", desc: "ورود به درس‌ها، مقاله‌ها و منابع منتشرشده مکاهوش؛ نقطه شروع برای یادگیری مستند.", icon: BookOpen, href: "search/", tag: "learning", state: "محتوای محلی", stateType: "ready" },
+  { id: "agents", title: "ایجنت‌های تخصصی", en: "AGENT NETWORK", desc: "نقشه توسعه دستیارهای تخصصی برای مکانیک، رباتیک، تحلیل داده و برنامه‌نویسی؛ هنوز به مدل ابری متصل نیست.", icon: Bot, href: "academy/", tag: "ai", state: "نقشه راه", stateType: "planned" },
+  { id: "coaches", title: "مربی‌های یادگیری", en: "COACHES", desc: "مسیرهای پیشنهادی برای شروع، تمرین و پیشرفت مرحله‌ای در موضوعات مهندسی و هوش مصنوعی.", icon: GraduationCap, href: "paths/", tag: "learning", state: "راهنمای محلی", stateType: "ready" },
+  { id: "skills", title: "مهارت‌ها و مسیرها", en: "SKILLS", desc: "مهارت‌ها را به پروژه‌های کوچک، تمرین‌ها و خروجی قابل ارائه در نمونه‌کار تبدیل کن.", icon: Compass, href: "schools/", tag: "engineering", state: "محتوای محلی", stateType: "ready" },
+  { id: "studio", title: "استودیوی آزمایشگاه", en: "ENGINEERING STUDIO", desc: "آزمایش‌های تعاملی، محاسبه‌گرها و کارگاه تحلیل داده را در مرورگر اجرا کن؛ بدون اتصال پولی.", icon: FlaskConical, href: "labs/", tag: "engineering", state: "ابزارهای سایت", stateType: "ready" },
+  { id: "analytics", title: "تحلیل و ارزیابی", en: "ANALYTICS", desc: "چارچوب آینده برای سنجش کیفیت پاسخ، دقت محاسبات و پیشرفت پروژه‌ها؛ داده ساختگی نمایش داده نمی‌شود.", icon: ChartNoAxesCombined, href: "workshop/", tag: "engineering", state: "در نقشه راه", stateType: "planned" },
+  { id: "memory", title: "دفتر دانش شخصی", en: "PERSONAL MEMORY", desc: "پیگیری محلی پیشرفت درس‌ها و نشانک‌ها در دفتر یادگیری؛ داده شخصی به سرویس ابری ارسال نمی‌شود.", icon: Database, href: "dashboard/", tag: "learning", state: "محلی در مرورگر", stateType: "ready" },
+  { id: "terminal", title: "کد و اتوماسیون", en: "CODE & AUTOMATION", desc: "کارگاه پایتون، نمونه گردش‌کارها و مستندات n8n برای یادگیری و آزمایش کنترل‌شده.", icon: Workflow, href: "workshop/", tag: "ai", state: "نمونه‌های آموزشی", stateType: "ready" },
+];
+---
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#060b12" />
+    <title>مغز هوشمند مکاهوش | Meka Intelligence</title>
+    <meta name="description" content="مرکز یکپارچه دانش، آموزش، ابزارهای مهندسی و نقشه راه هوش مصنوعی مکاهوش؛ با دسترسی به قابلیت‌های محلی و بدون اتصال پولی." />
+    <link rel="canonical" href={new URL(url("intelligence/"), Astro.site).href} />
+    <link rel="icon" href={url(site.logo)} />
+    <meta property="og:title" content="Meka Intelligence | مغز هوشمند مکاهوش" />
+    <meta property="og:description" content="مرکز دانش و ابزارهای مهندسی مکاهوش" />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#main">رفتن به محتوا</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href={url()}>
+          <img src={url(site.logo)} width="46" height="46" alt="" />
+          <span>{site.name}<b>{site.latin}</b></span>
+        </a>
+        <nav aria-label="ناوبری اصلی">
+          <a href={url()}>خانه</a>
+          <a href={url("academy/")}>آکادمی</a>
+          <a href={url("labs/")}>آزمایشگاه</a>
+          <a href={url("services/")}>خدمات</a>
+        </nav>
+        <div class="actions">
+          <a class="btn outline" href={url("contact/")}>ارتباط با ما <ArrowUpLeft size={17} /></a>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap intelligence">
+      <section class="intel-hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><i></i> MEKAHOOSH INTELLIGENCE <span class="preview-pill">پیش‌نمایش معماری</span></div>
+          <h1>دانش مهندسی را<br /><em>به هم متصل کن.</em></h1>
+          <p class="lead">یک نقطه ورود برای آموزش، مهندسی، آزمایش و توسعه سیستم‌های هوشمند. از مسئله واقعی شروع کن، ابزار مناسب را انتخاب کن و نتیجه را مستند بساز.</p>
+          <div class="hero-actions">
+            <a class="btn" href={url("schools/")}>کشف مسیرهای تخصصی <ArrowLeft size={18} /></a>
+            <a class="btn secondary" href={url("workshop/")}>رفتن به آزمایشگاه <FlaskConical size={18} /></a>
+          </div>
+          <div class="hero-facts">
+            <div><strong>۸</strong><span>حوزه در نقشه سامانه</span></div>
+            <div><strong>۰</strong><span>اتصال پولی فعال</span></div>
+            <div><strong>۱۰۰٪</strong><span>بدون نیاز به API برای این صفحه</span></div>
+          </div>
+        </div>
+        <div class="brain-panel" aria-label="تصویر مفهومی شبکه دانش مکاهوش">
+          <div class="brain-top"><span><i></i> KNOWLEDGE MAP</span><small>LOCAL PREVIEW / 01</small></div>
+          <svg class="network-art" viewBox="0 0 620 430" role="img" aria-labelledby="net-title net-desc">
+            <title id="net-title">شبکه مفهومی دانش مکاهوش</title>
+            <desc id="net-desc">گره‌های متصل نماد ارتباط میان مهندسی، آموزش، آزمایش و هوش مصنوعی هستند.</desc>
+            <defs>
+              <radialGradient id="glow"><stop stop-color="#6bddff" stop-opacity=".9"/><stop offset="1" stop-color="#6bddff" stop-opacity="0"/></radialGradient>
+              <linearGradient id="line"><stop stop-color="#ff802d" stop-opacity=".12"/><stop offset=".5" stop-color="#6bddff" stop-opacity=".7"/><stop offset="1" stop-color="#ff802d" stop-opacity=".12"/></linearGradient>
+            </defs>
+            <g stroke="url(#line)" stroke-width="1.25" fill="none">
+              <path d="M75 210 150 100 255 145 330 55 430 125 540 85 M75 210 165 315 255 145 310 350 430 125 500 290 540 85 M150 100 165 315 330 55 310 350 540 85 M75 210 255 145 430 125 500 290 M165 315 310 350 500 290 M150 100 330 55 540 85 M255 145 310 350 430 125"/>
+              <path d="M75 210 310 350 540 85 M150 100 430 125 500 290 M165 315 255 145 540 85" opacity=".55"/>
+            </g>
+            <g fill="#6bddff">
+              <circle cx="75" cy="210" r="5"/><circle cx="150" cy="100" r="5"/><circle cx="255" cy="145" r="8"/><circle cx="330" cy="55" r="5"/><circle cx="430" cy="125" r="7"/><circle cx="540" cy="85" r="5"/><circle cx="165" cy="315" r="6"/><circle cx="310" cy="350" r="7"/><circle cx="500" cy="290" r="5"/>
+            </g>
+            <g fill="#ff802d"><circle cx="255" cy="145" r="17" opacity=".18"/><circle cx="430" cy="125" r="19" opacity=".16"/><circle cx="310" cy="350" r="20" opacity=".14"/></g>
+            <g fill="#dbeaf6" font-size="12" font-family="sans-serif"><text x="54" y="190">AI</text><text x="126" y="80">DATA</text><text x="225" y="125">MECH</text><text x="309" y="34">LEARN</text><text x="414" y="103">ROBOTICS</text><text x="510" y="64">TOOLS</text><text x="136" y="345">RESEARCH</text><text x="285" y="382">LAB</text><text x="476" y="317">AUTOMATION</text></g>
+          </svg>
+          <div class="brain-caption"><BrainCircuit size={22}/><span><b>یک اکوسیستم، چند مسیر</b><small>این گراف تصویر مفهومی است؛ اتصال زنده به پایگاه داده ادعا نمی‌شود.</small></span></div>
+        </div>
+      </section>
+
+      <section class="system-strip" aria-label="وضعیت فعلی">
+        <div><span class="signal"></span><b>هسته محلی مکاهوش</b><small>قابل استفاده</small></div>
+        <div><span class="signal planned"></span><b>ایجنت ابری</b><small>غیرفعال</small></div>
+        <div><span class="signal planned"></span><b>اتوماسیون n8n</b><small>آماده‌سازی؛ بدون انتشار</small></div>
+        <div><span class="signal planned"></span><b>API پولی</b><small>متصل نیست</small></div>
+      </section>
+
+      <section class="module-section">
+        <div class="section-heading">
+          <div><span class="kicker">ECOSYSTEM MODULES</span><h2>ماژول‌های مکاهوش</h2><p>از امکانات موجود استفاده کن و قابلیت‌های آینده را شفاف بشناس.</p></div>
+          <label class="module-search"><span class="sr-only">جست‌وجو در ماژول‌ها</span><input id="module-search" type="search" placeholder="جست‌وجوی ماژول..." autocomplete="off" /></label>
+        </div>
+        <div class="filters" role="group" aria-label="فیلتر ماژول‌ها">
+          <button type="button" class="filter active" data-filter="all" aria-pressed="true">همه</button>
+          <button type="button" class="filter" data-filter="learning" aria-pressed="false">آموزش</button>
+          <button type="button" class="filter" data-filter="engineering" aria-pressed="false">مهندسی</button>
+          <button type="button" class="filter" data-filter="ai" aria-pressed="false">هوش مصنوعی</button>
+        </div>
+        <div class="module-grid" id="module-grid">
+          {modules.map((item) => (
+            <a class="module-card" href={url(item.href)} data-module data-tags={item.tag} data-search={(item.title + " " + item.en + " " + item.desc).toLowerCase()}>
+              <div class="module-card-top"><span class="module-icon"><item.icon size={22}/></span><span class:list={["module-state", item.stateType]}>{item.state}</span></div>
+              <span class="module-en">{item.en}</span>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+              <span class="module-link">ورود به بخش <ArrowLeft size={16}/></span>
+            </a>
+          ))}
+        </div>
+        <p id="empty-state" class="empty-state" hidden>ماژولی با این عبارت پیدا نشد. عبارت دیگری را امتحان کن.</p>
+      </section>
+
+      <section class="workflow-section">
+        <div class="workflow-copy"><span class="kicker">FROM QUESTION TO RESULT</span><h2>مسیر کار، از مسئله تا خروجی</h2><p>مکاهوش باید به جای نمایش تعداد زیادی قابلیت، کاربر را در یک مسیر روشن هدایت کند: فهم مسئله، یادگیری ابزار، آزمایش، ارزیابی و مستندسازی.</p><a class="btn secondary" href={url("journey/")}>مشاهده مسیر پروژه <ArrowLeft size={17}/></a></div>
+        <div class="steps">
+          <div><span>۰۱</span><b>تعریف مسئله</b><small>هدف، ورودی و محدودیت‌ها</small></div>
+          <div><span>۰۲</span><b>انتخاب دانش</b><small>درس، منبع و ابزار مناسب</small></div>
+          <div><span>۰۳</span><b>آزمایش</b><small>محاسبه و بررسی فرض‌ها</small></div>
+          <div><span>۰۴</span><b>اعتبارسنجی</b><small>مقایسه نتیجه با معیار</small></div>
+          <div><span>۰۵</span><b>مستندسازی</b><small>گزارش، کد و نمونه‌کار</small></div>
+        </div>
+      </section>
+
+      <section class="roadmap">
+        <div><span class="kicker">BUILT IN PHASES</span><h2>نقشه توسعه مسئولانه</h2><p>قابلیت‌های پیشرفته فقط پس از آزمون، تأمین زیرساخت و تأیید هزینه فعال خواهند شد.</p></div>
+        <div class="roadmap-list">
+          <div class="roadmap-item done"><span>فاز ۰۱</span><b>دانش و ابزارهای محلی</b><small>موجود در سایت</small></div>
+          <div class="roadmap-item next"><span>فاز ۰۲</span><b>یکپارچه‌سازی تجربه کاربری</b><small>در حال طراحی</small></div>
+          <div class="roadmap-item"><span>فاز ۰۳</span><b>ارزیابی و بازیابی دانش</b><small>نیازمند پیاده‌سازی و آزمون</small></div>
+          <div class="roadmap-item"><span>فاز ۰۴</span><b>ایجنت‌ها و اتوماسیون</b><small>نیازمند زیرساخت و تأیید مالک</small></div>
+        </div>
+      </section>
+      <section class="closing">
+        <div><span class="kicker">ENGINEERING × INTELLIGENCE</span><h2>از یادگیری به ساختن برس.</h2><p>یک درس را انتخاب کن، یک آزمایش انجام بده و نتیجه‌ات را به یک خروجی قابل بررسی تبدیل کن.</p></div>
+        <div class="buttons"><a class="btn" href={url("academy/")}>شروع یادگیری <ArrowLeft size={17}/></a><a class="btn secondary" href={url("contact/")}>ارتباط و همکاری <ArrowLeft size={17}/></a></div>
+      </section>
+    </main>
+    <footer><div class="wrap footer-row"><a href={url()}>{site.name} · {site.latin}</a><span>طراحی مستقل مکاهوش · نسخه نمایشی بدون اتصال ابری</span><a href={url()}>بازگشت به خانه ↑</a></div></footer>
+  </body>
+</html>
+<style>
+  .intelligence{--intel-cyan:#6bddff;--intel-line:#263544;padding-bottom:48px}
+  .intel-hero{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center;padding:66px 0 44px}
+  .hero-copy{max-width:620px}
+  .eyebrow{flex-wrap:wrap}
+  .preview-pill{border:1px solid #73512f;border-radius:99px;padding:3px 11px;color:#ffbd83;font-size:12px}
+  .intel-hero h1{font-size:clamp(38px,5vw,66px);line-height:1.35;margin:22px 0}
+  .intel-hero h1 em{color:var(--intel-cyan);font-style:normal}
+  .lead{max-width:570px;font-size:17px;line-height:2.1}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+  .hero-facts{display:flex;flex-wrap:wrap;gap:26px;margin-top:34px}
+  .hero-facts div{display:grid;gap:2px;border-inline-start:1px solid var(--line);padding-inline-start:16px}
+  .hero-facts strong{font:800 25px/1.3 "Vazirmatn Variable";color:#fff}
+  .hero-facts span{font-size:12px;color:var(--soft)}
+  .brain-panel{border:1px solid #254052;background:radial-gradient(ellipse at 50% 45%,#102b3b 0%,#091522 48%,#080e16 100%);border-radius:24px;padding:18px 22px;box-shadow:0 24px 80px #0008;overflow:hidden}
+  .brain-top{display:flex;justify-content:space-between;align-items:center;color:#8aa7b8;font:11px/1.5 monospace;letter-spacing:1px}
+  .brain-top span{display:flex;align-items:center;gap:8px}.brain-top i,.signal{display:inline-block;width:7px;height:7px;border-radius:50%;background:#59dca8;box-shadow:0 0 12px #59dca8}
+  .brain-top small{color:#7d91a3}
+  .network-art{display:block;width:100%;height:auto;max-height:360px;margin:6px auto}
+  .brain-caption{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff18;padding-top:13px;color:var(--intel-cyan)}
+  .brain-caption span{display:grid}.brain-caption b{color:#eaf6ff;font-size:13px}.brain-caption small{font-size:11px;color:#94a9b8}
+  .system-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-block:1px solid var(--line);padding:17px 0;margin:6px 0 48px}
+  .system-strip>div{display:grid;grid-template-columns:10px 1fr;column-gap:9px;align-items:center}
+  .system-strip .signal{grid-row:span 2}.system-strip .planned{background:#d39a55;box-shadow:0 0 10px #d39a5566}
+  .system-strip b{font-size:13px}.system-strip small{font-size:11px;color:var(--soft)}
+  .section-heading{display:flex;justify-content:space-between;align-items:end;gap:22px;flex-wrap:wrap}
+  .kicker{color:var(--intel-cyan);font:11px/1.6 monospace;letter-spacing:1.8px}
+  .section-heading h2,.workflow-copy h2,.roadmap h2,.closing h2{margin:8px 0;font-size:clamp(25px,3vw,36px)}
+  .section-heading p,.workflow-copy p,.roadmap>div:first-child p,.closing p{color:var(--soft);max-width:650px}
+  .module-search{width:min(300px,100%)}.module-search input{margin:0;border-color:#35485a;background:#0a121d}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:23px 0 17px}
+  .filter{font:inherit;font-size:13px;color:#b8c7d4;background:#0d1824;border:1px solid #2c3b4b;border-radius:99px;padding:7px 17px}
+  .filter.active,.filter:hover{background:#123044;border-color:#4db8d8;color:#dff8ff}
+  .module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+  .module-card{display:flex;flex-direction:column;min-height:235px;padding:19px;border:1px solid #263747;border-radius:17px;background:linear-gradient(145deg,#101d2a,#0a121c);transition:transform .2s,border-color .2s,background .2s}
+  .module-card:hover{transform:translateY(-4px);border-color:#5ac8e8;background:linear-gradient(145deg,#142a39,#0a121c)}
+  .module-card[hidden]{display:none}
+  .module-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .module-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #365064;border-radius:12px;background:#10293a;color:var(--intel-cyan)}
+  .module-state{font-size:10px;padding:3px 8px;border-radius:99px;border:1px solid #2c6251;color:#72dbad}
+  .module-state.planned{border-color:#72542f;color:#f2bb79}
+  .module-en{font:10px/1.5 monospace;letter-spacing:1.4px;color:#7f9bad}
+  .module-card h3{font-size:17px;margin:5px 0 7px}
+  .module-card p{font-size:12px;line-height:1.9;color:#aab9c7}
+  .module-link{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:14px;color:#8de4ff;font-size:12px}
+  .empty-state{padding:24px;text-align:center;border:1px dashed #46586a;border-radius:14px;margin-top:12px}
+  .workflow-section{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;padding:58px 0;margin-top:34px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .workflow-copy .btn{margin-top:22px}
+  .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:center}
+  .steps div{min-height:142px;padding:13px 10px;border:1px solid #2c3c4c;border-radius:13px;background:#0d1722;display:flex;flex-direction:column;gap:7px}
+  .steps span{font:12px monospace;color:#ffad6e}.steps b{font-size:13px}.steps small{font-size:10px;line-height:1.7;color:var(--soft)}
+  .roadmap{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;padding:56px 0}
+  .roadmap-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .roadmap-item{display:grid;gap:5px;padding:15px;border:1px solid #293847;border-radius:13px;background:#0b141f}
+  .roadmap-item span{font:10px monospace;color:#8ca5b8}.roadmap-item b{font-size:13px}.roadmap-item small{font-size:11px;color:var(--soft)}
+  .roadmap-item.done{border-color:#28634f}.roadmap-item.done small{color:#6ed7a7}.roadmap-item.next{border-color:#4a6074}
+  .closing{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:26px;border:1px solid #315164;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#15384a,#0b1520 60%)}
+  .closing p{font-size:14px}.closing .buttons{margin:0}
+  .footer-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+  .footer-row a{color:#d7e5ef}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media(max-width:1000px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.workflow-section,.roadmap{grid-template-columns:1fr;gap:22px}}
+  @media(max-width:760px){.intel-hero{grid-template-columns:1fr;padding:38px 0 30px;gap:24px}.hero-copy{text-align:center}.hero-copy .eyebrow,.hero-actions,.hero-facts{justify-content:center}.intel-hero h1{font-size:clamp(36px,10vw,52px)}.lead{font-size:15px}.brain-panel{padding:14px}.system-strip{grid-template-columns:repeat(2,1fr);gap:15px}.section-heading{align-items:stretch}.module-search{width:100%}.module-grid{grid-template-columns:1fr}.module-card{min-height:190px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-list{grid-template-columns:1fr}.closing{justify-content:center;text-align:center}.closing .buttons{justify-content:center}}
+  @media(prefers-reduced-motion:reduce){.module-card{transition:none}.module-card:hover{transform:none}}
+</style>
+<script>
+  const search = document.querySelector<HTMLInputElement>("#module-search");
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-module]")];
+  const filters = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const empty = document.querySelector<HTMLElement>("#empty-state");
+  let activeFilter = "all";
+  function applyModuleFilter() {
+    const term = (search?.value || "").trim().toLocaleLowerCase("fa");
+    let visible = 0;
+    for (const card of cards) {
+      const categoryMatch = activeFilter === "all" || card.dataset.tags === activeFilter;
+      const textMatch = !term || (card.dataset.search || "").includes(term);
+      card.hidden = !(categoryMatch && textMatch);
+      if (!card.hidden) visible++;
+    }
+    if (empty) empty.hidden = visible > 0;
+  }
+  search?.addEventListener("input", applyModuleFilter);
+  filters.forEach((button) => button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter || "all";
+    filters.forEach((item) => {
+      const selected = item === button;
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    applyModuleFilter();
+  }));
+</script>
