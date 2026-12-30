@@ -2,13 +2,15 @@
 import { url } from "../lib";
 interface Props {
   knowledge: { title: string; path: string; description: string }[];
+  compact?: boolean;
 }
-const { knowledge } = Astro.props;
+const { knowledge, compact = false } = Astro.props;
 ---
-<section class="meka-voice" data-meka-voice data-root={url()} data-knowledge={JSON.stringify(knowledge)}>
-  <div class="voice-kicker"><span></span> MEKAHOOSH · VOICE ASSISTANT</div>
-  <h2>با مکا صحبت کن</h2>
-  <p class="voice-intro">دستیار مکاهوش برای پیدا کردن آموزش‌ها، ابزارها و مسیرهای یادگیری. دکمه میکروفون را بزن و فارسی صحبت کن.</p>
+<section class:list={["meka-voice", compact && "meka-voice-compact"]} data-meka-voice data-root={url()} data-knowledge={JSON.stringify(knowledge)}>
+  <div class="voice-kicker"><span></span> {compact ? "MEKAHOOSH · LEARNING GUIDE" : "MEKAHOOSH · VOICE ASSISTANT"}</div>
+  <h2>{compact ? "مکا؛ راهنمای مسیر یادگیری تو" : "با مکا صحبت کن"}</h2>
+  <p class="voice-intro">{compact ? "برای پیدا کردن درس، ابزار یا مسیر مناسب از مکا کمک بگیر." : "دستیار مکاهوش برای پیدا کردن آموزش‌ها، ابزارها و مسیرهای یادگیری. دکمه میکروفون را بزن و فارسی صحبت کن."}</p>
+  {compact && <a class="voice-cta" href={url("assistant/")}>گفت‌وگو با مکا <span aria-hidden="true">←</span></a>}
 
   <div class="robot-stage" aria-label="ربات مکا در مرکز صفحه">
     <div class="robot-orbit orbit-one"></div>
@@ -207,8 +209,21 @@ const { knowledge } = Astro.props;
   .voice-options label{display:flex;align-items:center;gap:6px}
   .voice-options input{accent-color:#ff8a43}
   .voice-privacy{max-width:650px;margin:16px auto 0;color:#8498ac;font-size:10px;line-height:2}
+  .meka-voice-compact{max-width:760px;margin:0 auto 26px;padding:14px 20px 16px;border-radius:22px;background:linear-gradient(115deg,#0b1420 0%,#101d2b 55%,#171a1d 100%);border:1px solid #26384a;box-shadow:0 12px 34px #0002}
+  .meka-voice-compact .voice-kicker{font-size:10px;letter-spacing:1.5px}
+  .meka-voice-compact h2{margin:5px 0 2px;font-size:clamp(20px,2.4vw,27px)}
+  .meka-voice-compact .voice-intro{font-size:13px;line-height:1.8}
+  .meka-voice-compact .robot-stage{height:172px;max-width:330px;margin:0 auto}
+  .meka-voice-compact .meka-robot{width:138px;max-width:60%}
+  .meka-voice-compact .orbit-one{width:230px;height:94px}
+  .meka-voice-compact .orbit-two{width:270px;height:120px}
+  .meka-voice-compact .robot-glow{width:130px;height:130px}
+  .meka-voice-compact .robot-status{bottom:0;padding:3px 10px}
+  .meka-voice-compact .voice-console,.meka-voice-compact .voice-privacy{display:none}
+  .voice-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:8px 16px;border-radius:999px;background:#ff8a43;color:#17100c;font-size:13px;font-weight:800}
+  .voice-cta:hover{background:#ffad70;transform:translateY(-1px)}
   @keyframes robot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
   @keyframes mic-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-  @media(max-width:600px){.meka-voice{margin:18px 0 48px;padding:18px 13px;border-radius:20px}.robot-stage{height:260px}.meka-robot{width:205px}.orbit-one{width:260px}.orbit-two{width:300px}.voice-console{padding:15px}.voice-options{justify-content:center}}
+  @media(max-width:600px){.meka-voice{margin:14px 0 24px;padding:15px 13px;border-radius:18px}.robot-stage{height:260px}.meka-robot{width:205px}.orbit-one{width:260px}.orbit-two{width:300px}.voice-console{padding:15px}.voice-options{justify-content:center}.meka-voice-compact{margin:0 auto 20px;padding:12px 10px}.meka-voice-compact .robot-stage{height:142px}.meka-voice-compact .meka-robot{width:118px}.meka-voice-compact .orbit-one{width:190px}.meka-voice-compact .orbit-two{width:220px}}
   @media(prefers-reduced-motion:reduce){.meka-robot,.voice-mic.listening{animation:none}}
 </style>
