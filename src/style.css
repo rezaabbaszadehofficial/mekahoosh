@@ -1269,3 +1269,34 @@ dialog #advice {
 .prose th{background:var(--panel);color:#89e8da}
 .prose td:last-child{unicode-bidi:plaintext}
 @media(max-width:500px){.prose table{font-size:14px}.desk-link{font-size:14px}}
+
+/* Navigation audit: preserve readable Persian labels on desktop. */
+@media (min-width: 1001px) {
+  .bar {
+    min-height: 84px;
+    height: auto;
+    padding-block: 9px;
+    gap: 12px;
+  }
+  .brand,
+  .actions {
+    flex: 0 0 auto;
+  }
+  nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    column-gap: clamp(9px, 1.15vw, 18px);
+    row-gap: 5px;
+    line-height: 1.55;
+  }
+  nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    padding-block: 2px;
+  }
+}
