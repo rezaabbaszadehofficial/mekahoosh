@@ -180,8 +180,8 @@ const { webhookUrl = "", knowledge } = Astro.props;
         if (!endpoint.startsWith("https://")) {
           const normalize = (value: string) => value
             .normalize("NFC").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
-            .toLowerCase().replace(/[\\u200c\\u200f]/g, " ");
-          const terms = normalize(message).match(/[\\p{L}\\p{N}]+/gu) || [];
+            .toLowerCase().replace(/[\u200c\u200f]/g, " ");
+          const terms = normalize(message).match(/[\p{L}\p{N}]+/gu) || [];
           const stop = new Set(["از","به","در","با","برای","را","که","این","آن","یک","و","یا","است","چیست","چطور","چگونه","میخواهم","میخوام"]);
           const useful = [...new Set(terms.filter(t => t.length > 1 && !stop.has(t)))];
           const ranked = knowledge.map(item => {
