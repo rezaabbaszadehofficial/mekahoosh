@@ -7,6 +7,20 @@ interface Props {
 }
 const { items, home } = Astro.props;
 const Heading = home ? "h3" : "h2";
+const responsiveCovers: Record<string, { srcset: string; sizes: string }> = {
+  "/uploads/chatgpt.webp": {
+    srcset: `${url("uploads/chatgpt-800.webp")} 800w, ${url("uploads/chatgpt.webp")} 1100w`,
+    sizes: "(max-width:600px) 94vw, 540px",
+  },
+  "/uploads/gpt-n8n.webp": {
+    srcset: `${url("uploads/gpt-n8n-800.webp")} 800w, ${url("uploads/gpt-n8n.webp")} 1100w`,
+    sizes: "(max-width:600px) 94vw, 540px",
+  },
+  "/uploads/ai-zero-01.jpg": {
+    srcset: `${url("uploads/ai-zero-01-180.webp")} 180w, ${url("uploads/ai-zero-01.jpg")} 360w`,
+    sizes: "(max-width:850px) 44px, 100px",
+  },
+};
 ---
 
 <div class="list">
@@ -24,6 +38,8 @@ const Heading = home ? "h3" : "h2";
           <img
             loading="lazy"
             src={url(p.data.cover)}
+            srcset={responsiveCovers[p.data.cover]?.srcset}
+            sizes={responsiveCovers[p.data.cover]?.sizes}
             alt={p.data.alt || ""}
             width="100"
             height="76"
