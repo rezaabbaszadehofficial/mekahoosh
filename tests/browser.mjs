@@ -166,7 +166,7 @@ try {
   );
   await page.waitForFunction(
     () => {
-      const answer = document.querySelector<HTMLButtonElement>(
+      const answer = document.querySelector(
         '#mission [data-answer="true"]',
       );
       return answer instanceof HTMLButtonElement && typeof answer.onclick === "function";
@@ -177,7 +177,7 @@ try {
   await click('#mission [data-answer="true"]:visible');
   await page.waitForFunction(
     () => {
-      const next = document.querySelector<HTMLButtonElement>("#advance");
+      const next = document.querySelector("#advance");
       return next instanceof HTMLButtonElement && !next.hidden;
     },
     null,
